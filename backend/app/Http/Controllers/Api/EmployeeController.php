@@ -13,20 +13,28 @@ class EmployeeController extends Controller
         protected EmployeeService $employeeService
     ){}
 
-    public function index(Request $request)
+    // public function index(Request $request)
+    // {
+    //     return EmployeeResource::collection(
+    //         $this->employeeService->getEmployees(
+    //             $request->all()
+    //         )
+    //     );
+
+    //     //  return $this->successResponse(
+    //     //     $employees,
+    //     //     'Employees fetched successfully'
+    //     // );
+    // }
+
+   
+   public function index(EmployeeListRequest $request)
     {
-        return EmployeeResource::collection(
-            $this->employeeService->getEmployees(
-                $request->all()
-            )
-        );
+        $employees = $this->employeeService
+            ->getEmployees($request->validated());
 
-        //  return $this->successResponse(
-        //     $employees,
-        //     'Employees fetched successfully'
-        // );
+        return EmployeeResource::collection($employees);
     }
-
     public function store(StoreEmployeeRequest $request)
     {
         // $employee = $this->employeeService
