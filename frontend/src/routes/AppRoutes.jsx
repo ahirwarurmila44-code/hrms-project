@@ -1,12 +1,10 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-
 import Login from "../pages/Auth/Login";
 import Register from "../pages/Auth/Register";
-
 import Dashboard from "../pages/Dashboard/Dashboard";
 import EmployeeList from "../pages/Employee/EmployeeList";
-
 import ProtectedRoute from "./ProtectedRoute";
+import EmployeeCreate from "../pages/Employee/EmployeeCreate";
 
 const AppRoutes = () => {
     return (
@@ -44,6 +42,15 @@ const AppRoutes = () => {
                 element={
                     <ProtectedRoute>
                         <EmployeeList />
+                    </ProtectedRoute>
+                }
+            />
+
+            <Route
+                path="/employees/create"
+                element={
+                    <ProtectedRoute>
+                        <EmployeeCreate />
                     </ProtectedRoute>
                 }
             />
