@@ -15,10 +15,10 @@ export default function TableSkeleton() {
 
                         <td
                             key={col}
-                            className="p-4"
+                            className="p-2"
                         >
 
-                            <Skeleton height={20} />
+                            <Skeleton height={5} />
 
                         </td>
 

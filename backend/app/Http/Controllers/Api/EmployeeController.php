@@ -3,76 +3,61 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Traits\ApiResponse;
+use App\Http\Requests\Employee\EmployeeListRequest;
+use App\Http\Resources\EmployeeResource;
+use App\Services\EmployeeService;
+use Illuminate\Http\JsonResponse;
 
 class EmployeeController extends Controller
 {
-     use ApiResponse;
-    public function __construct(
-        protected EmployeeService $employeeService
-    ){}
+    /**
+     * Employee Service
+     */
+    protected EmployeeService $employeeService;
 
-    // public function index(Request $request)
-    // {
-    //     return EmployeeResource::collection(
-    //         $this->employeeService->getEmployees(
-    //             $request->all()
-    //         )
-    //     );
-
-    //     //  return $this->successResponse(
-    //     //     $employees,
-    //     //     'Employees fetched successfully'
-    //     // );
-    // }
-
-   
-   public function index(EmployeeListRequest $request)
+    /**
+     * Constructor
+     */
+    public function __construct(EmployeeService $employeeService)
     {
-        $employees = $this->employeeService
-            ->getEmployees($request->validated());
-
-        return EmployeeResource::collection($employees);
+        $this->employeeService = $employeeService;
     }
-    public function store(StoreEmployeeRequest $request)
+
+    /**
+     * Employee Listing
+     */
+    public function index(EmployeeListRequest $request): JsonResponse
     {
-        // $employee = $this->employeeService
-        //     ->create($request->validated());
-
-        // return new EmployeeResource($employee);
-
-         $employee = $this->employeeService->store($request->validated());
-
-        return $this->successResponse(
-            $employee,
-            'Employee created successfully',
-            201
+        $employees = $this->employeeService->getEmployees(
+            $request->validated()
         );
-    }
-
-    public function show(Employee $employee)
-    {
-        return new EmployeeResource($employee);
-    }
-
-    public function update(
-        UpdateEmployeeRequest $request,
-        Employee $employee
-    ) {
-
-        $employee = $this->employeeService
-            ->update($employee,$request->validated());
-
-        return new EmployeeResource($employee);
-    }
-
-    public function destroy(Employee $employee)
-    {
-        $this->employeeService->delete($employee);
 
         return response()->json([
-            'message'=>'Employee deleted successfully.'
-        ]);
+            'success' => true,
+            'message' => 'Employees fetched successfully.',
+            'data' => EmployeeResource::collection($employees),
+            'meta' => [
+                'current_page' => $employees->currentPage(),
+                'last_page'    => $employees->lastPage(),
+                'per_page'     => $employees->perPage(),
+                'total'        => $employees->total(),
+                'from'         => $employees->firstItem(),
+                'to'           => $employees->lastItem(),
+            ],
+        ], 200);
+    }
+
+    /**
+     * Employee Details
+     */
+    public function show(int $id): JsonResponse
+    {
+        $employee = $this->employeeService->getEmployee($id);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Employee fetched successfully.',
+            'data' => new EmployeeResource($employee),
+        ], 200);
     }
 }

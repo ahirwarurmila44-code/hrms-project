@@ -1,8 +1,8 @@
 const Navbar = () => {
     return (
-        <header className="bg-white shadow px-6 py-4">
-            <h1 className="text-xl font-bold">
-                HRMS Dashboard
+        <header className="bg-white shadow px-2 py-1">
+            <h1 className="text-sm font-bold">
+                HRMS Employees
             </h1>
         </header>
     );

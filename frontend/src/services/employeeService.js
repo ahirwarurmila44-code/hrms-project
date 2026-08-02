@@ -1,39 +1,40 @@
 import axios from "axios";
 
-const API = axios.create({
-    baseURL: "http://127.0.0.1:8000/api",
-    withCredentials: true,
-});
+import api from "../api/api";
 
-await API.get("/sanctum/csrf-cookie");
+const employeeService = {
+    // Get all employees
+    // getEmployees(params = {}) {
+    //     return api.get("/employees", { params });
+    // },
 
-await API.post("/login", {
-    email,
-    password,
-});
+    getEmployees(params = {}) {
+        return api.get("/employees", { params })
+            .then((response) => {
+                console.log("Full Response:", response);
+                return response;
+            });
+    },
 
-const response = await API.get("/api/user");
-console.log(response.data);
+    // Get one employee
+    getEmployee(id) {
+        return api.get(`/employees/${id}`);
+    },
 
-export const getEmployees = (params) =>
-    API.get("/employees", { params });
+    // Create employee
+    createEmployee(data) {
+        return api.post("/employees", data);
+    },
 
-export const getEmployee = (id) =>
-    API.get(`/employees/${id}`);
+    // Update employee
+    updateEmployee(id, data) {
+        return api.put(`/employees/${id}`, data);
+    },
 
-export const createEmployee = (data) =>
-    API.post("/employees", data, {
-        headers: {
-            "Content-Type": "multipart/form-data",
-        },
-    });
+    // Delete employee
+    deleteEmployee(id) {
+        return api.delete(`/employees/${id}`);
+    },
+};
 
-export const updateEmployee = (id, data) =>
-    API.post(`/employees/${id}?_method=PUT`, data, {
-        headers: {
-            "Content-Type": "multipart/form-data",
-        },
-    });
-
-export const deleteEmployee = (id) =>
-    API.delete(`/employees/${id}`);
+export default employeeService;

@@ -1,54 +1,42 @@
+import axios from "axios";
 import api from "../api/api";
 
 const authService = {
-
     async login(credentials) {
-        // Get CSRF Cookie
-        await api.get("/sanctum/csrf-cookie");
+        // CSRF cookie is NOT under /api
+        await axios.get(
+            "http://127.0.0.1:8000/sanctum/csrf-cookie",
+            { withCredentials: true }
+        );
 
-        const response = await api.post("/api/auth/login", credentials);
+        const response = await api.post("/auth/login", credentials);
 
         return response.data.data;
     },
 
-    /**
-     * Register User
-     */
     async register(data) {
-        try {
-            await api.get("/sanctum/csrf-cookie");
+        await axios.get(
+            "http://127.0.0.1:8000/sanctum/csrf-cookie",
+            { withCredentials: true }
+        );
 
-            const response = await api.post("/api/auth/register", data);
+        const response = await api.post("/auth/register", data);
 
-            return response.data.data;
-        } catch (error) {
-            console.log("Register Error:", error.response);
-
-            throw error;
-        }
+        return response.data.data;
     },
 
-    /**
-     *  Current Logged in User
-     */
-    
     async dashboard() {
-        const response =  await api.get("/api/auth/dashboard");
-
+        const response = await api.get("/auth/dashboard");
         return response.data.data;
     },
 
     async profile() {
-        const response =  await api.get("/api/auth/profile");
-
+        const response = await api.get("/auth/profile");
         return response.data.data;
     },
 
-    /**
-     * Logout
-     */
     async logout() {
-        return api.post("/api/auth/logout");
+        return api.post("/auth/logout");
     },
 };
 

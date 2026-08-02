@@ -13,8 +13,36 @@ return new class extends Migration
     {
         Schema::create('employees', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
-        });
+            $table->string('employee_code')->unique();
+
+            $table->string('first_name');
+
+            $table->string('last_name');
+
+            $table->string('email')->unique();
+
+            $table->string('phone',20)->nullable();
+
+            $table->foreignId('department_id')->nullable()->constrained();
+
+            $table->foreignId('designation_id')->nullable()->constrained();
+
+            $table->foreignId('manager_id')->nullable()->constrained('employees');
+            
+            $table->date('joining_date')->nullable();
+
+            $table->enum('status',[
+                'active',
+                'inactive'
+            ])->default('active');
+
+            $table->string('photo')->nullable();
+
+            // $table->timestamps();
+
+            $table->softDeletes();
+                    $table->timestamps();
+                });
     }
 
     /**

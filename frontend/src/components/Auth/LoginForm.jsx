@@ -43,9 +43,59 @@ const LoginForm = () => {
         return newErrors;
     };
 
+    // const handleSubmit = async (e) => {
+    //     e.preventDefault();
+    //     // await api.get('/sanctum/csrf-cookie');
+    //     await axios.get(
+    //         "http://127.0.0.1:8000/sanctum/csrf-cookie",
+    //         {
+    //             withCredentials: true,
+    //         }
+    //     );
+    //     const validationErrors = validate();
+
+    //     if (Object.keys(validationErrors).length > 0) {
+    //         setErrors(validationErrors);
+    //         return;
+    //     }
+
+    //     try {
+    //         setLoading(true);
+
+    //         await login(formData);
+
+    //     } catch (error) {
+    //         console.log("Full Error:", error);
+
+    //         if (error.response) {
+    //             console.log("Status:", error.response.status);
+    //             console.log("Data:", error.response.data);
+
+    //             if (error.response.status === 422) {
+    //                 setErrors(error.response.data.errors || {});
+    //                 setServerError(error.response.data.message || "Validation failed.");
+    //             } else if (error.response.status === 401) {
+    //                 setServerError("Invalid email or password.");
+    //             } else if (error.response.status === 419) {
+    //                 setServerError("CSRF token mismatch.");
+    //             } else if (error.response.status === 500) {
+    //                 setServerError(error.response.data.message || "Server error.");
+    //             } else {
+    //                 setServerError(`Error ${error.response.status}`);
+    //             }
+    //         } else if (error.request) {
+    //             setServerError("Laravel server is not responding.");
+    //         } else {
+    //             setServerError(error.message);
+    //         }
+    //     } finally {
+    //         setLoading(false);
+    //     }
+    // };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
-        await api.get('/sanctum/csrf-cookie');
+
         const validationErrors = validate();
 
         if (Object.keys(validationErrors).length > 0) {
@@ -59,34 +109,11 @@ const LoginForm = () => {
             await login(formData);
 
         } catch (error) {
-            console.log("Full Error:", error);
 
-            if (error.response) {
-                console.log("Status:", error.response.status);
-                console.log("Data:", error.response.data);
-
-                if (error.response.status === 422) {
-                    setErrors(error.response.data.errors || {});
-                    setServerError(error.response.data.message || "Validation failed.");
-                } else if (error.response.status === 401) {
-                    setServerError("Invalid email or password.");
-                } else if (error.response.status === 419) {
-                    setServerError("CSRF token mismatch.");
-                } else if (error.response.status === 500) {
-                    setServerError(error.response.data.message || "Server error.");
-                } else {
-                    setServerError(`Error ${error.response.status}`);
-                }
-            } else if (error.request) {
-                setServerError("Laravel server is not responding.");
-            } else {
-                setServerError(error.message);
-            }
         } finally {
             setLoading(false);
         }
     };
-
     return (
 
         <>

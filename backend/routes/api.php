@@ -6,6 +6,8 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 // use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Api\Profile\ProfileController;
 use App\Http\Controllers\Api\Dashboard\DashboardController;
+use App\Http\Controllers\Api\Employees\EmployeeController;
+  use App\Http\Controllers\Api\Departments\DepartmentController;
 
 // require __DIR__.'/auth.php';
 // require __DIR__.'/employee.php';
@@ -29,3 +31,17 @@ Route::prefix('auth')->group(function () {
     });
 
 });
+
+ // Employees Routes
+Route::prefix('employees')->group(function () {
+
+    Route::get('/', [EmployeeController::class, 'index']);
+
+    Route::get('/{id}', [EmployeeController::class, 'show']);
+
+});
+
+Route::get(
+    '/departments/dropdown',
+    [DepartmentController::class, 'dropdown']
+);

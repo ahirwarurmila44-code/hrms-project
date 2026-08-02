@@ -2,33 +2,117 @@
 
 namespace App\Http\Requests\Employee;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class EmployeeListRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Determine whether the user is authorized to make this request.
      */
     public function authorize(): bool
     {
-        return false;
+        // Later we will replace this with a Permission check.
+        return true;
     }
 
     /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
+     * Validation rules.
      */
     public function rules(): array
     {
         return [
-            'search' => 'nullable|string',
-            'department' => 'nullable|integer',
-            'status' => 'nullable|integer',
-            'page' => 'nullable|integer|min:1',
-            'sort' => 'nullable|string',
+
+            // Search keyword
+            'search' => [
+                'nullable',
+                'string',
+                'max:100'
+            ],
+
+            // Department ID
+            'department' => [
+                'nullable',
+                'integer',
+                'exists:departments,id'
+            ],
+
+            // Designation ID
+            'designation' => [
+                'nullable',
+                'integer',
+                'exists:designations,id'
+            ],
+
+            // Employee Status
+            'status' => [
+                'nullable',
+                'boolean'
+            ],
+
+            // Sort Column
+            'sort' => [
+                'nullable',
+                'string',
+                'in:employee_code,first_name,joining_date,created_at'
+            ],
+
+            // Sort Direction
+            'direction' => [
+                'nullable',
+                'in:asc,desc'
+            ],
+
+            // Records per page
+            'per_page' => [
+                'nullable',
+                'integer',
+                'min:5',
+                'max:100'
+            ],
+
+            // Page Number
+            'page' => [
+                'nullable',
+                'integer',
+                'min:1'
+            ],
+
             'direction' => 'nullable|in:asc,desc'
+
+        ];
+    }
+
+    /**
+     * Default values for missing query parameters.
+     */
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+
+            'sort' => $this->sort ?? 'employee_code',
+
+            'direction' => $this->direction ?? 'asc',
+
+            'per_page' => $this->per_page ?? 10,
+
+        ]);
+    }
+
+    /**
+     * Custom validation messages.
+     */
+    public function messages(): array
+    {
+        return [
+
+            'department.exists' => 'Selected department does not exist.',
+
+            'designation.exists' => 'Selected designation does not exist.',
+
+            'sort.in' => 'Invalid sorting column.',
+
+            'direction.in' => 'Sort direction must be asc or desc.',
+
         ];
     }
 }
