@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Http\Controllers\Api\Employees;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Employee\EmployeeListRequest;
+use App\Http\Resources\EmployeeResource;
+use App\Services\EmployeeService;
+use Illuminate\Http\JsonResponse;
+
+class EmployeeController extends Controller
+{
+    /**
+     * Employee Service
+     */
+    protected EmployeeService $employeeService;
+
+    /**
+     * Constructor
+     */
+    public function __construct(EmployeeService $employeeService)
+    {
+        $this->employeeService = $employeeService;
+    }
+
+    /**
+     * Employee Listing
+     */
+    public function index(EmployeeListRequest $request): JsonResponse
+    {
+        $employees = $this->employeeService->getEmployees(
+            $request->validated()
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Employees fetched successfully.',
+            'data' => EmployeeResource::collection($employees),
+            'meta' => [
+                'current_page' => $employees->currentPage(),
+                'last_page'    => $employees->lastPage(),
+                'per_page'     => $employees->perPage(),
+                'total'        => $employees->total(),
+                'from'         => $employees->firstItem(),
+                'to'           => $employees->lastItem(),
+            ],
+        ], 200);
+    }
+
+    /**
+     * Employee Details
+     */
+    public function show(int $id): JsonResponse
+    {
+        $employee = $this->employeeService->getEmployee($id);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Employee fetched successfully.',
+            'data' => new EmployeeResource($employee),
+        ], 200);
+    }
+}
