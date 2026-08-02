@@ -1,35 +1,31 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-// use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Api\Auth\AuthController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 // use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\Api\Profile\ProfileController;
+use App\Http\Controllers\Api\Dashboard\DashboardController;
 
-/*
-|--------------------------------------------------------------------------
-| Public Routes
-|--------------------------------------------------------------------------
-*/
+// require __DIR__.'/auth.php';
+// require __DIR__.'/employee.php';
+// require __DIR__.'/department.php';
+// require __DIR__.'/attendance.php';
+// require __DIR__.'/payroll.php';
+// require __DIR__.'/leave.php';
+// require __DIR__.'/recruitment.php';
 
-Route::post('/login', [AuthController::class, 'login']);
-Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLink']);
-Route::post('/reset-password', [ResetPasswordController::class, 'resetPassword']);
+Route::prefix('auth')->group(function () {
 
-/*
-|--------------------------------------------------------------------------
-| Protected Routes
-|--------------------------------------------------------------------------
-*/
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/login', [AuthController::class, 'login']);
 
-Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware('auth:sanctum')->group(function () {
 
-    Route::post('/logout', [AuthController::class, 'logout']);
-    Route::post('/logout', [AuthController::class, 'logout']);
-    Route::get('/profile', [AuthController::class, 'profile']);
+        Route::get('/profile', [ProfileController::class, 'profile']);
+        Route::get('/dashboard', [DashboardController::class, 'index']);
+        Route::post('/logout', [AuthController::class, 'logout']);
 
-    // employee routes
-
-    Route::apiResource('employees', EmployeeController::class);
+    });
 
 });

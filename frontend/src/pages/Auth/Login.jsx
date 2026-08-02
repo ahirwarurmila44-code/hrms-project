@@ -1,14 +1,14 @@
 import { Navigate } from "react-router-dom";
-import LoginForm from "../../components/Auth/LoginForm";
 import { useAuth } from "../../context/AuthContext";
+import LoginForm from "../../components/Auth/LoginForm";
 
-const Login = () => {
+export default function Login() {
     const { user, loading } = useAuth();
 
     if (loading) {
         return (
-            <div className="min-vh-100 d-flex justify-content-center align-items-center">
-                <h5>Loading...</h5>
+            <div className="flex h-screen items-center justify-center">
+                Loading...
             </div>
         );
     }
@@ -18,22 +18,14 @@ const Login = () => {
     }
 
     return (
-        <div className="container-fluid min-vh-100 d-flex justify-content-center align-items-center bg-light">
-            <div className="row w-100 justify-content-center">
-                <div className="col-md-5 col-lg-4">
-                    <div className="card shadow">
-                        <div className="card-body p-4">
-                            <h3 className="text-center mb-4">
-                                HRMS Login
-                            </h3>
+         <div className="min-h-screen bg-[#f7f3eb] flex items-center justify-center p-8">
+             {/* /* Login Card */ }
 
-                            <LoginForm />
-                        </div>
-                    </div>
+                <div className="absolute left-1/2 top-1/2 z-20 w-[370px] -translate-x-1/2 -translate-y-1/2 rounded-3xl bg-white p-10 shadow-2xl">
+
+                    <LoginForm />
+
                 </div>
-            </div>
         </div>
     );
-};
-
-export default Login;
+}
