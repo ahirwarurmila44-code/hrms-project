@@ -15,6 +15,65 @@ const LoginForm = () => {
     const [serverError, setServerError] = useState("");
     const [loading, setLoading] = useState(false);
 
+    
+    const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    const validationErrors = validate();
+
+    if (Object.keys(validationErrors).length > 0) {
+        setErrors(validationErrors);
+        return;
+    }
+
+    try {
+        setLoading(true);
+        setServerError("");
+
+        // Get CSRF Cookie FIRST
+        // await api.get("/sanctum/csrf-cookie");
+         await api.get(
+            "http://127.0.0.1:8000/sanctum/csrf-cookie",
+            {
+                withCredentials: true,
+            }
+        );
+
+        // Then Login
+        await login(formData);
+
+    } catch (error) {
+        console.error(error);
+
+        if (error.response) {
+            switch (error.response.status) {
+                case 401:
+                    setServerError("Invalid email or password.");
+                    break;
+
+                case 419:
+                    setServerError("CSRF Token Mismatch.");
+                    break;
+
+                case 422:
+                    setErrors(error.response.data.errors || {});
+                    setServerError(error.response.data.message);
+                    break;
+
+                case 500:
+                    setServerError("Internal Server Error.");
+                    break;
+
+                default:
+                    setServerError(error.response.data.message || "Something went wrong.");
+            }
+        } else {
+            setServerError("Unable to connect to Laravel server.");
+        }
+    } finally {
+        setLoading(false);
+    }
+};
     const handleChange = (e) => {
         setFormData({
             ...formData,
@@ -93,27 +152,27 @@ const LoginForm = () => {
     //     }
     // };
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
+    // const handleSubmit = async (e) => {
+    //     e.preventDefault();
 
-        const validationErrors = validate();
+    //     const validationErrors = validate();
 
-        if (Object.keys(validationErrors).length > 0) {
-            setErrors(validationErrors);
-            return;
-        }
+    //     if (Object.keys(validationErrors).length > 0) {
+    //         setErrors(validationErrors);
+    //         return;
+    //     }
 
-        try {
-            setLoading(true);
+    //     try {
+    //         setLoading(true);
 
-            await login(formData);
+    //         await login(formData);
 
-        } catch (error) {
+    //     } catch (error) {
 
-        } finally {
-            setLoading(false);
-        }
-    };
+    //     } finally {
+    //         setLoading(false);
+    //     }
+    // };
     return (
 
         <>

@@ -1,40 +1,50 @@
-import axios from "axios";
-
 import api from "../api/api";
 
 const employeeService = {
-    // Get all employees
-    // getEmployees(params = {}) {
-    //     return api.get("/employees", { params });
-    // },
 
+    // Get all employees
     getEmployees(params = {}) {
-        return api.get("/employees", { params })
-            .then((response) => {
-                console.log("Full Response:", response);
-                return response;
-            });
+        return api.get("/employees", { params });
     },
 
-    // Get one employee
+    // Get employee
     getEmployee(id) {
         return api.get(`/employees/${id}`);
     },
 
     // Create employee
     createEmployee(data) {
-        return api.post("/employees", data);
+        return api.post("/employees", data, {
+            headers: {
+                "Content-Type": "multipart/form-data",
+            },
+        });
     },
 
     // Update employee
     updateEmployee(id, data) {
-        return api.put(`/employees/${id}`, data);
+        return api.post(`/employees/${id}`, data, {
+            headers: {
+                "Content-Type": "multipart/form-data",
+            },
+        });
     },
 
     // Delete employee
     deleteEmployee(id) {
         return api.delete(`/employees/${id}`);
     },
+
+    // Department Dropdown
+    getDepartments() {
+        return api.get("/departments/dropdown");
+    },
+
+    // Designation Dropdown
+    getDesignations() {
+        return api.get("/designations/dropdown");
+    },
+
 };
 
 export default employeeService;

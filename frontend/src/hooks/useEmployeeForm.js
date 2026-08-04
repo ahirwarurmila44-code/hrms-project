@@ -1,8 +1,12 @@
 import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { employeeSchema } from "../schemas/employeeSchema";
 
 export default function useEmployeeForm() {
 
     return useForm({
+
+        resolver: zodResolver(employeeSchema),
 
         defaultValues: {
 
@@ -17,8 +21,6 @@ export default function useEmployeeForm() {
             phone: "",
 
             gender: "",
-
-            date_of_birth: "",
 
             joining_date: "",
 

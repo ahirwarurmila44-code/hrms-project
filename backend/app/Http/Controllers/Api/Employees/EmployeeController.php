@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api\Employees;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Employee\EmployeeListRequest;
+use App\Http\Requests\Employee\StoreEmployeeRequest;
+use App\Http\Requests\Employee\UpdateEmployeeRequest;
 use App\Http\Resources\EmployeeResource;
 use App\Services\EmployeeService;
 use Illuminate\Http\JsonResponse;
@@ -44,7 +46,23 @@ class EmployeeController extends Controller
                 'from'         => $employees->firstItem(),
                 'to'           => $employees->lastItem(),
             ],
-        ], 200);
+        ]);
+    }
+
+    /**
+     * Store Employee
+     */
+    public function store(StoreEmployeeRequest $request): JsonResponse
+    {
+        $employee = $this->employeeService->store(
+            $request->validated()
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Employee created successfully.',
+            'data' => new EmployeeResource($employee),
+        ], 201);
     }
 
     /**
@@ -58,6 +76,39 @@ class EmployeeController extends Controller
             'success' => true,
             'message' => 'Employee fetched successfully.',
             'data' => new EmployeeResource($employee),
-        ], 200);
+        ]);
+    }
+
+    /**
+     * Update Employee
+     */
+    public function update(
+        UpdateEmployeeRequest $request,
+        int $id
+    ): JsonResponse {
+
+        $employee = $this->employeeService->update(
+            $id,
+            $request->validated()
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Employee updated successfully.',
+            'data' => new EmployeeResource($employee),
+        ]);
+    }
+
+    /**
+     * Delete Employee
+     */
+    public function destroy(int $id): JsonResponse
+    {
+        $this->employeeService->delete($id);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Employee deleted successfully.',
+        ]);
     }
 }
