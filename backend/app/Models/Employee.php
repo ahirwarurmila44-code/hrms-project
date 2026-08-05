@@ -11,16 +11,28 @@ class Employee extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
+
         'employee_code',
         'first_name',
         'last_name',
         'email',
         'phone',
+
+        'gender',
+        'dob',
+        'address',
+
         'department_id',
         'designation_id',
+        'manager_id',
+
         'joining_date',
         'status',
+
+        'password',
+
         'photo',
+
     ];
 
     /**

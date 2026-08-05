@@ -23,6 +23,10 @@ export const employeeSchema = z
             .min(10, "Phone number must be at least 10 digits")
             .max(15),
 
+        dob: z
+            .string()
+            .min(1, "Date of Birth is required"),
+            
         gender: z
             .string()
             .min(1, "Please select gender"),

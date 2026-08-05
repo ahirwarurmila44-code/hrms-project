@@ -34,25 +34,15 @@ export default function EmployeeForm() {
     };
 
     const loadDesignations = async () => {
-
         try {
-
             const response = await employeeService.getDesignations();
-
             setDesignations(response.data.data);
-
         } catch (error) {
-
             console.error(error);
-
         }
-
     };
 
     const onSubmit = async (data) => {
-
-        console.log("SUCCESS");
-        console.log(data);
 
         try {
 
@@ -60,11 +50,34 @@ export default function EmployeeForm() {
 
             const formData = new FormData();
 
-            Object.keys(data).forEach((key) => {
+            Object.entries(data).forEach(([key, value]) => {
 
-                formData.append(key, data[key]);
+                if (key === "photo") {
+
+                    if (value instanceof File) {
+                        formData.append("photo", value);
+                    }
+
+                } else if (
+                    key === "department_id" ||
+                    key === "designation_id"
+                ) {
+
+                    formData.append(key, Number(value));
+
+                } else {
+
+                    formData.append(key, value);
+
+                }
 
             });
+
+            // console.log("========= FORM DATA =========");
+
+            for (const pair of formData.entries()) {
+                console.log(pair[0], pair[1]);
+            }
 
             const response = await employeeService.createEmployee(formData);
 
@@ -79,6 +92,16 @@ export default function EmployeeForm() {
             if (error.response?.status === 422) {
 
                 console.log(error.response.data.errors);
+
+                Object.entries(error.response.data.errors).forEach(
+                    ([field, messages]) => {
+
+                        console.log(field, messages[0]);
+
+                    }
+                );
+
+                alert("Validation Failed");
 
             } else {
 
@@ -96,11 +119,11 @@ export default function EmployeeForm() {
 
     const onError = (errors) => {
 
-        console.log("FAILED");
+        console.log("Validation Failed");
 
         Object.entries(errors).forEach(([key, value]) => {
 
-            console.log(`${key} => ${value.message}`);
+            console.log(`${key}: ${value.message}`);
 
         });
 
@@ -114,7 +137,6 @@ export default function EmployeeForm() {
         >
 
             <ImageUpload
-                register={register}
                 setValue={setValue}
             />
 
@@ -156,9 +178,17 @@ export default function EmployeeForm() {
                     error={errors.phone}
                 />
 
+                <DateField
+                    label="Date of Birth"
+                    name="dob"
+                    register={register}
+                    error={errors.dob}
+                />
+
                 {/* Gender */}
 
                 <div>
+
                     <label className="block mb-1 font-medium">
                         Gender
                     </label>
@@ -178,11 +208,13 @@ export default function EmployeeForm() {
                             {errors.gender.message}
                         </p>
                     )}
+
                 </div>
 
                 {/* Department */}
 
                 <div>
+
                     <label className="block mb-1 font-medium">
                         Department
                     </label>
@@ -209,11 +241,13 @@ export default function EmployeeForm() {
                             {errors.department_id.message}
                         </p>
                     )}
+
                 </div>
 
                 {/* Designation */}
 
                 <div>
+
                     <label className="block mb-1 font-medium">
                         Designation
                     </label>
@@ -240,6 +274,7 @@ export default function EmployeeForm() {
                             {errors.designation_id.message}
                         </p>
                     )}
+
                 </div>
 
                 <DateField
@@ -248,6 +283,30 @@ export default function EmployeeForm() {
                     register={register}
                     error={errors.joining_date}
                 />
+
+                {/* Status */}
+
+                <div>
+
+                    <label className="block mb-1 font-medium">
+                        Status
+                    </label>
+
+                    <select
+                        {...register("status")}
+                        className="w-full border rounded-lg p-2"
+                    >
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+
+                    {errors.status && (
+                        <p className="text-red-500 text-sm">
+                            {errors.status.message}
+                        </p>
+                    )}
+
+                </div>
 
                 <InputField
                     label="Password"
@@ -272,6 +331,7 @@ export default function EmployeeForm() {
                 <button
                     type="button"
                     className="px-5 py-2 border rounded-lg"
+                    onClick={() => reset()}
                 >
                     Cancel
                 </button>
@@ -279,7 +339,7 @@ export default function EmployeeForm() {
                 <button
                     type="submit"
                     disabled={loading}
-                    className="px-5 py-2 bg-blue-600 text-white rounded-lg"
+                    className="px-5 py-2 bg-blue-600 text-white rounded-lg disabled:bg-gray-400"
                 >
                     {loading ? "Saving..." : "Save Employee"}
                 </button>

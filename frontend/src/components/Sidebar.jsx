@@ -2,9 +2,9 @@ import { Link } from "react-router-dom";
 
 const Sidebar = () => {
     return (
-        <aside className="w-64 bg-gray-900 text-white">
+        <aside className="w-64 bg-gray-100 text-white">
 
-            <div className="p-5 text-2xl font-bold border-b border-gray-700">
+            <div className="p-5 text-2xl font-bold border-b border-blue-700 rounded-full">
                 HRMS
             </div>
 

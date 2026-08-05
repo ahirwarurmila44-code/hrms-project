@@ -2,20 +2,11 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Auth\AuthController;
-use App\Http\Controllers\Auth\ForgotPasswordController;
-// use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Api\Profile\ProfileController;
 use App\Http\Controllers\Api\Dashboard\DashboardController;
 use App\Http\Controllers\Api\Employees\EmployeeController;
-  use App\Http\Controllers\Api\Departments\DepartmentController;
-
-// require __DIR__.'/auth.php';
-// require __DIR__.'/employee.php';
-// require __DIR__.'/department.php';
-// require __DIR__.'/attendance.php';
-// require __DIR__.'/payroll.php';
-// require __DIR__.'/leave.php';
-// require __DIR__.'/recruitment.php';
+use App\Http\Controllers\Api\Departments\DepartmentController;
+use App\Http\Controllers\Api\Designations\DesignationController;
 
 Route::prefix('auth')->group(function () {
 
@@ -32,24 +23,33 @@ Route::prefix('auth')->group(function () {
 
 });
 
- // Employees Routes
-// Route::prefix('employees')->group(function () {
+Route::prefix('employees')->group(function () {
 
-    // Route::get('/', [EmployeeController::class, 'index']);
-    // Route::get('/{id}', [EmployeeController::class, 'show']);
-    // Route::post('/employees', [EmployeeController::class, 'store']);
+    Route::get('/', [EmployeeController::class, 'index']);
+    Route::post('/', [EmployeeController::class, 'store']);
+    Route::get('/{id}', [EmployeeController::class, 'show']);
+    Route::put('/{id}', [EmployeeController::class, 'update']);
+    Route::delete('/{id}', [EmployeeController::class, 'destroy']);
 
-    Route::prefix('employees')->group(function () {
-        Route::get('/', [EmployeeController::class, 'index']);
-        Route::post('/', [EmployeeController::class, 'store']);
-        Route::get('/{id}', [EmployeeController::class, 'show']);
-        Route::put('/{id}', [EmployeeController::class, 'update']);
-        Route::delete('/{id}', [EmployeeController::class, 'destroy']);
-    });
-
-// });
+});
 
 Route::get(
     '/departments/dropdown',
     [DepartmentController::class, 'dropdown']
 );
+
+Route::get(
+    '/designations/dropdown',
+    [DesignationController::class, 'dropdown']
+);
+
+
+
+
+// require __DIR__.'/auth.php';
+// require __DIR__.'/employee.php';
+// require __DIR__.'/department.php';
+// require __DIR__.'/attendance.php';
+// require __DIR__.'/payroll.php';
+// require __DIR__.'/leave.php';
+// require __DIR__.'/recruitment.php';

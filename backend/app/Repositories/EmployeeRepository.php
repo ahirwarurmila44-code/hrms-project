@@ -6,6 +6,7 @@ use App\Models\Employee;
 use App\Repositories\Contracts\EmployeeRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Hash;
 
 class EmployeeRepository implements EmployeeRepositoryInterface
 {
@@ -40,6 +41,22 @@ class EmployeeRepository implements EmployeeRepositoryInterface
         return $query->paginate(
             $filters['per_page']
         );
+    }
+
+    public function store(array $data)
+    {
+        if (!empty($data['photo'])) {
+            $data['photo'] = $data['photo']->store(
+                'employees',
+                'public'
+            );
+        }
+
+        $data['password'] = Hash::make($data['password']);
+        // unset($data['password']);
+        unset($data['password_confirmation']);
+
+        return Employee::create($data);
     }
 
     /**

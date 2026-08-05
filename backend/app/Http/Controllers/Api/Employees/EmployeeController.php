@@ -54,6 +54,7 @@ class EmployeeController extends Controller
      */
     public function store(StoreEmployeeRequest $request): JsonResponse
     {
+        // dd($request->validated());
         $employee = $this->employeeService->store(
             $request->validated()
         );

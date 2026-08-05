@@ -18,10 +18,6 @@ export default function Toolbar({ onRefresh }) {
                 <h1 className="text-3xl font-bold">
                     Employees
                 </h1>
-
-                <p className="text-gray-500">
-                    Manage employee records
-                </p>
             </div>
 
             <div className="flex gap-3">

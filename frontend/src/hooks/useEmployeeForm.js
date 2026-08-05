@@ -20,6 +20,8 @@ export default function useEmployeeForm() {
 
             phone: "",
 
+            dob: "", 
+
             gender: "",
 
             joining_date: "",

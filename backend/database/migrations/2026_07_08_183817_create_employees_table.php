@@ -23,6 +23,16 @@ return new class extends Migration
 
             $table->string('phone',20)->nullable();
 
+            $table->enum('gender',[
+                'Male',
+                'Female',
+                'Other'
+            ]);
+
+            $table->date('dob');
+
+            $table->text('address')->nullable();
+
             $table->foreignId('department_id')->nullable()->constrained();
 
             $table->foreignId('designation_id')->nullable()->constrained();
@@ -37,6 +47,7 @@ return new class extends Migration
             ])->default('active');
 
             $table->string('photo')->nullable();
+            $table->string('password');
 
             // $table->timestamps();
 

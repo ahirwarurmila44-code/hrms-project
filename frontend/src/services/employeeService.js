@@ -1,3 +1,4 @@
+import axios from "axios";
 import api from "../api/api";
 
 const employeeService = {
@@ -13,12 +14,27 @@ const employeeService = {
     },
 
     // Create employee
-    createEmployee(data) {
-        return api.post("/employees", data, {
-            headers: {
-                "Content-Type": "multipart/form-data",
-            },
-        });
+
+    async createEmployee(data) {
+
+        await axios.get(
+            "http://127.0.0.1:8000/sanctum/csrf-cookie",
+            {
+                withCredentials: true,
+            }
+        );
+
+        const res = await api.post(
+            "/employees",
+            data,
+            {
+                headers: {
+                    "Content-Type": "multipart/form-data",
+                },
+            }
+        );
+
+        return res;
     },
 
     // Update employee

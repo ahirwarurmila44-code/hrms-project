@@ -1,12 +1,6 @@
 import { useState } from "react";
 
-export default function ImageUpload({
-
-    register,
-
-    setValue
-
-}) {
+export default function ImageUpload({ setValue }) {
 
     const [preview, setPreview] = useState(null);
 
@@ -16,10 +10,11 @@ export default function ImageUpload({
 
         if (!file) return;
 
-        setValue("photo", file);
+        setValue("photo", file, {
+            shouldValidate: true,
+        });
 
         setPreview(URL.createObjectURL(file));
-
     };
 
     return (
@@ -27,43 +22,27 @@ export default function ImageUpload({
         <div>
 
             <label className="block mb-2 font-medium">
-
                 Employee Photo
-
             </label>
 
             <input
-
                 type="file"
-
-                accept="image/*"
-
-                {...register("photo")}
-
+                accept=".jpg,.jpeg,.png"
                 onChange={handleImage}
-
+                className="w-full border rounded-lg p-2"
             />
 
-            {
+            {preview && (
 
-                preview && (
+                <img
+                    src={preview}
+                    alt="Preview"
+                    className="w-24 h-24 rounded-full mt-4 object-cover border"
+                />
 
-                    <img
-
-                        src={preview}
-
-                        alt="preview"
-
-                        className="w-24 h-24 rounded-full mt-4 object-cover"
-
-                    />
-
-                )
-
-            }
+            )}
 
         </div>
 
     );
-
 }

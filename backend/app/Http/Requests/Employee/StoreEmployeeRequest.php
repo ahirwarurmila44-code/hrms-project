@@ -12,7 +12,7 @@ class StoreEmployeeRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -23,6 +23,7 @@ class StoreEmployeeRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'employee_code'=>'required|unique:employees,employee_code',
 
             'department_id'=>'required|exists:departments,id',
 
@@ -42,11 +43,13 @@ class StoreEmployeeRequest extends FormRequest
 
             'joining_date'=>'required|date',
 
-            'status'=>'boolean',
+            'status'=>'required|in:active,inactive',
 
             'address'=>'nullable|string',
 
-            'photo'=>'nullable|image|mimes:jpg,jpeg,png|max:2048'
+            'photo'=>'nullable|image|mimes:jpg,jpeg,png|max:2048',
+
+            'password' => 'required|string|min:8|confirmed',
         ];
     }
 
