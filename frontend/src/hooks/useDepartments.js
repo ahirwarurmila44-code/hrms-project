@@ -24,7 +24,17 @@ export default function useDepartments() {
 
         catch (error) {
 
-            console.error(error);
+            // console.error(error);
+
+        //     alert(
+        //     error.response?.data?.message ??
+        //     "Unable to load departments."
+        // );
+
+         toast.error(
+            error.response?.data?.message ??
+            "Unable to load departments."
+        );
 
         }
 

@@ -12,6 +12,7 @@ export default function EmployeeForm() {
         handleSubmit,
         setValue,
         reset,
+        setError,
         formState: { errors },
     } = useEmployeeForm();
 
@@ -29,7 +30,12 @@ export default function EmployeeForm() {
             const response = await employeeService.getDepartments();
             setDepartments(response.data.data);
         } catch (error) {
-            console.error(error);
+            const message =
+                error.response?.data?.message ||
+                error.message ||
+                "Unable to load departments.";
+
+            alert(message);
         }
     };
 
@@ -38,7 +44,12 @@ export default function EmployeeForm() {
             const response = await employeeService.getDesignations();
             setDesignations(response.data.data);
         } catch (error) {
-            console.error(error);
+            const message =
+                error.response?.data?.message ||
+                error.message ||
+                "Unable to load departments.";
+
+            alert(message);
         }
     };
 
@@ -87,21 +98,19 @@ export default function EmployeeForm() {
 
         } catch (error) {
 
-            console.error(error);
+            // console.error(error);
 
             if (error.response?.status === 422) {
-
-                console.log(error.response.data.errors);
-
                 Object.entries(error.response.data.errors).forEach(
                     ([field, messages]) => {
 
-                        console.log(field, messages[0]);
+                        setError(field, {
+                            type: "server",
+                            message: messages[0],
+                        });
 
                     }
                 );
-
-                alert("Validation Failed");
 
             } else {
 
@@ -119,7 +128,7 @@ export default function EmployeeForm() {
 
     const onError = (errors) => {
 
-        console.log("Validation Failed");
+        alert("Validation Failed");
 
         Object.entries(errors).forEach(([key, value]) => {
 
