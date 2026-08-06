@@ -8,18 +8,17 @@ use App\Http\Controllers\Api\Employees\EmployeeController;
 use App\Http\Controllers\Api\Departments\DepartmentController;
 use App\Http\Controllers\Api\Designations\DesignationController;
 
-Route::prefix('auth')->group(function () {
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
+// Route::match(['GET', 'POST'], '/login', [AuthController::class, 'login']);
 
-    Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/login', [AuthController::class, 'login']);
+// how to use @can
 
-    Route::middleware('auth:sanctum')->group(function () {
+Route::middleware('auth:sanctum')->group(function () {
 
-        Route::get('/profile', [ProfileController::class, 'profile']);
-        Route::get('/dashboard', [DashboardController::class, 'index']);
-        Route::post('/logout', [AuthController::class, 'logout']);
-
-    });
+    Route::get('/profile', [ProfileController::class, 'profile']);
+    Route::get('/dashboard', [DashboardController::class, 'index']);
+    Route::post('/logout', [AuthController::class, 'logout']);
 
 });
 

@@ -9,8 +9,7 @@ const authService = {
             { withCredentials: true }
         );
 
-        const response = await api.post("/auth/login", credentials);
-
+        const response = await api.post("/login", credentials);
         return response.data.data;
     },
 
@@ -20,23 +19,23 @@ const authService = {
             { withCredentials: true }
         );
 
-        const response = await api.post("/auth/register", data);
+        const response = await api.post("/register", data);
 
         return response.data.data;
     },
 
     async dashboard() {
-        const response = await api.get("/auth/dashboard");
+        const response = await api.get("/dashboard");
         return response.data.data;
     },
 
     async profile() {
-        const response = await api.get("/auth/profile");
+        const response = await api.get("/profile");
         return response.data.data;
     },
 
     async logout() {
-        return api.post("/auth/logout");
+        return api.post("/logout");
     },
 };
 
