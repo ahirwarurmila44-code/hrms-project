@@ -7,9 +7,6 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class EmployeeResource extends JsonResource
 {
-    /**
-     * Transform the resource into an array.
-     */
     public function toArray(Request $request): array
     {
         return [
@@ -22,19 +19,22 @@ class EmployeeResource extends JsonResource
 
             'last_name' => $this->last_name,
 
-            'full_name' => trim($this->first_name . ' ' . $this->last_name),
+            'full_name' => trim($this->first_name.' '.$this->last_name),
 
             'email' => $this->email,
 
             'phone' => $this->phone,
 
             'photo_url' => $this->photo
-                ? asset('storage/' . $this->photo)
+                ? asset('storage/'.$this->photo)
                 : null,
 
             'gender' => $this->gender,
 
             'status' => $this->status,
+
+            // ADD THIS
+            'dob' => optional($this->dob)->format('Y-m-d'),
 
             'joining_date' => optional($this->joining_date)
                 ->format('Y-m-d'),
@@ -57,7 +57,7 @@ class EmployeeResource extends JsonResource
                 return [
                     'id' => $this->manager->id,
                     'name' => trim(
-                        $this->manager->first_name . ' ' . $this->manager->last_name
+                        $this->manager->first_name.' '.$this->manager->last_name
                     ),
                 ];
             }),

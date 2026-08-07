@@ -1,8 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-export default function ImageUpload({ setValue }) {
+export default function ImageUpload({
+    setValue,
+    image = null,
+}) {
 
-    const [preview, setPreview] = useState(null);
+    const [preview, setPreview] = useState(image);
+
+    useEffect(() => {
+        setPreview(image);
+    }, [image]);
 
     const handleImage = (e) => {
 
@@ -18,7 +25,6 @@ export default function ImageUpload({ setValue }) {
     };
 
     return (
-
         <div>
 
             <label className="block mb-2 font-medium">
@@ -33,16 +39,13 @@ export default function ImageUpload({ setValue }) {
             />
 
             {preview && (
-
                 <img
                     src={preview}
                     alt="Preview"
                     className="w-24 h-24 rounded-full mt-4 object-cover border"
                 />
-
             )}
 
         </div>
-
     );
 }

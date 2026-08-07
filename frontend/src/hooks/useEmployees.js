@@ -1,54 +1,72 @@
 import { useEffect, useState } from "react";
 import employeeService from "../services/employeeService";
 
-const useEmployees = (params) => {
+export default function useEmployees() {
 
     const [employees, setEmployees] = useState([]);
+
     const [loading, setLoading] = useState(true);
+
     const [pagination, setPagination] = useState({});
-    const [error, setError] = useState(null);
+
+    const [filters, setFilters] = useState({
+
+        page: 1,
+
+        search: "",
+
+        department: "",
+
+        status: "",
+
+        sort: "employee_code",
+
+        direction: "asc",
+
+        per_page: 10
+
+    });
 
     useEffect(() => {
-        fetchEmployees();
-    }, [JSON.stringify(params)]);
 
-    useEffect(() => {
-        console.log("Employees State:", employees);
-    }, [employees]);
+        loadEmployees();
 
-    const fetchEmployees = async () => {
+    }, [filters]);
+
+    async function loadEmployees() {
 
         try {
 
             setLoading(true);
 
-            const response = await employeeService.getEmployees(params);
-
-            console.log("API Response:", response.data);
-            console.log("Employees Array:", response.data.data);
+            const response = await employeeService.getEmployees(filters);
 
             setEmployees(response.data.data);
+
             setPagination(response.data.meta);
-
-        } catch (err) {
-
-            console.error(err);
-            setError(err);
 
         } finally {
 
             setLoading(false);
 
         }
-    };
+
+    }
 
     return {
-        employees,
-        pagination,
-        loading,
-        error,
-        fetchEmployees
-    };
-};
 
-export default useEmployees;
+        employees,
+
+        loading,
+
+        pagination,
+
+        filters,
+
+        setFilters,
+
+        refresh: loadEmployees
+
+    };
+
+}

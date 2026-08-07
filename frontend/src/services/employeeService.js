@@ -38,12 +38,35 @@ const employeeService = {
     },
 
     // Update employee
-    updateEmployee(id, data) {
-        return api.post(`/employees/${id}`, data, {
-            headers: {
-                "Content-Type": "multipart/form-data",
-            },
-        });
+    // updateEmployee(id, data) {
+    //     return api.post(`/employees/${id}`, data, {
+    //         headers: {
+    //             "Content-Type": "multipart/form-data",
+    //         },
+    //     });
+    // },
+
+    async updateEmployee(id, data) {
+
+        await axios.get(
+            "http://127.0.0.1:8000/sanctum/csrf-cookie",
+            {
+                withCredentials: true,
+            }
+        );
+
+        data.append("_method", "PUT");
+
+        return api.post(
+            `/employees/${id}`,
+            data,
+            {
+                headers: {
+                    "Content-Type": "multipart/form-data",
+                },
+            }
+        );
+
     },
 
     // Delete employee

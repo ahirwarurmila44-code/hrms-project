@@ -6,6 +6,7 @@ import SearchBox from "../../components/Employee/SearchBox";
 import Pagination from "../../components/Employee/Pagination";
 import Toolbar from "../../components/Employee/Toolbar";
 import EmployeeFilters from "../../components/Employee/EmployeeFilters";
+import PageSizeSelector from "../../components/Employee/PageSizeSelector";
 import useEmployees from "../../hooks/useEmployees";
 
 export default function EmployeeList() {
@@ -66,12 +67,22 @@ export default function EmployeeList() {
                 {/* <pre>
                     {JSON.stringify(employees, null, 2)}
                 </pre> */}
-
+                <PageSizeSelector
+                    params={params}
+                    setParams={setParams}
+                />
                 <Pagination
                     pagination={pagination}
                     params={params}
                     setParams={setParams}
                 />
+
+                {/* <Pagination
+                    pagination={pagination}
+                    filters={filters}
+                    setFilters={setFilters}
+                /> */}
+                
 
             </div>
 

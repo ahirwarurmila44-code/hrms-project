@@ -5,6 +5,8 @@ import Dashboard from "../pages/Dashboard/Dashboard";
 import EmployeeList from "../pages/Employee/EmployeeList";
 import ProtectedRoute from "./ProtectedRoute";
 import EmployeeCreate from "../pages/Employee/EmployeeCreate";
+import EmployeeView from "../pages/Employee/EmployeeView";
+import EmployeeEdit from "../pages/Employee/EmployeeEdit";
 
 const AppRoutes = () => {
     return (
@@ -65,6 +67,15 @@ const AppRoutes = () => {
                 }
             />
 
+            <Route
+                path="/employees/:id"
+                element={<EmployeeView />}
+            />
+
+            <Route
+                path="/employees/edit/:id"
+                element={<EmployeeEdit />}
+            />
         </Routes>
     );
 };

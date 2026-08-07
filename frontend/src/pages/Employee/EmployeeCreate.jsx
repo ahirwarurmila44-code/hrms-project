@@ -13,7 +13,7 @@ export default function EmployeeCreate() {
                     Add Employee
 
                 </h1>
-                <EmployeeForm />
+                 <EmployeeForm isEdit={false}/>
 
             </div>
 

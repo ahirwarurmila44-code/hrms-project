@@ -20,27 +20,29 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
+    Route::prefix('employees')->group(function () {
+
+        Route::get('/', [EmployeeController::class, 'index']);
+        Route::post('/', [EmployeeController::class, 'store']);
+        Route::get('/{id}', [EmployeeController::class, 'show']);
+        Route::put('/{id}', [EmployeeController::class, 'update']);
+        Route::delete('/{id}', [EmployeeController::class, 'destroy']);
+
+    });
+
+    Route::get(
+        '/departments/dropdown',
+        [DepartmentController::class, 'dropdown']
+    );
+
+    Route::get(
+        '/designations/dropdown',
+        [DesignationController::class, 'dropdown']
+    );
+
 });
 
-Route::prefix('employees')->group(function () {
 
-    Route::get('/', [EmployeeController::class, 'index']);
-    Route::post('/', [EmployeeController::class, 'store']);
-    Route::get('/{id}', [EmployeeController::class, 'show']);
-    Route::put('/{id}', [EmployeeController::class, 'update']);
-    Route::delete('/{id}', [EmployeeController::class, 'destroy']);
-
-});
-
-Route::get(
-    '/departments/dropdown',
-    [DepartmentController::class, 'dropdown']
-);
-
-Route::get(
-    '/designations/dropdown',
-    [DesignationController::class, 'dropdown']
-);
 
 
 
