@@ -34,10 +34,18 @@ class EmployeeResource extends JsonResource
             'status' => $this->status,
 
             // ADD THIS
-            'dob' => optional($this->dob)->format('Y-m-d'),
+            // 'dob' => optional($this->dob)->format('Y-m-d'),
 
-            'joining_date' => optional($this->joining_date)
-                ->format('Y-m-d'),
+            // 'joining_date' => optional($this->joining_date)
+            //     ->format('Y-m-d'),
+
+            'dob' => $this->dob
+                ? \Carbon\Carbon::parse($this->dob)->format('Y-m-d')
+                : null,
+
+            'joining_date' => $this->joining_date
+                ? \Carbon\Carbon::parse($this->joining_date)->format('Y-m-d')
+                : null,
 
             'department' => $this->whenLoaded('department', function () {
                 return [
@@ -54,10 +62,14 @@ class EmployeeResource extends JsonResource
             }),
 
             'manager' => $this->whenLoaded('manager', function () {
+                if (!$this->manager) {
+                    return null;
+                }
+
                 return [
                     'id' => $this->manager->id,
                     'name' => trim(
-                        $this->manager->first_name.' '.$this->manager->last_name
+                        $this->manager->first_name . ' ' . $this->manager->last_name
                     ),
                 ];
             }),

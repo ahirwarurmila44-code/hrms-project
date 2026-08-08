@@ -48,8 +48,6 @@ class StoreEmployeeRequest extends FormRequest
             'address'=>'nullable|string',
 
             'photo'=>'nullable|image|mimes:jpg,jpeg,png|max:2048',
-
-            'password' => 'required|string|min:8|confirmed',
         ];
     }
 

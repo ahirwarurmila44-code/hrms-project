@@ -15,9 +15,9 @@ export default function Toolbar({ onRefresh }) {
         <div className="flex flex-col md:flex-row justify-between items-center gap-4">
 
             <div>
-                <h1 className="text-3xl font-bold">
+                <h4 className="text-3xl font-bold">
                     Employees
-                </h1>
+                </h4>
             </div>
 
             <div className="flex gap-3">

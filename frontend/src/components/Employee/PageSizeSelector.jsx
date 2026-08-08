@@ -1,28 +1,54 @@
-export default function PageSizeSelector({ params, setParams }) {
+export default function PageSizeSelector({
+    params,
+    onChange,
+}) {
+
     return (
+
         <div className="flex items-center gap-2">
-            <label className="text-sm font-medium">
+
+            <span className="text-sm text-gray-600">
                 Show
-            </label>
+            </span>
 
             <select
                 value={params.per_page}
                 onChange={(e) =>
-                    setParams((prev) => ({
-                        ...prev,
-                        page: 1,
-                        per_page: Number(e.target.value),
-                    }))
+                    onChange(
+                        Number(e.target.value)
+                    )
                 }
-                className="border rounded px-3 py-2"
+                className="border rounded px-3 py-2 bg-white"
             >
-                <option value={10}>10</option>
-                <option value={25}>25</option>
-                <option value={50}>50</option>
-                <option value={100}>100</option>
+
+                <option value={5}>
+                    5
+                </option>
+
+                <option value={10}>
+                    10
+                </option>
+
+                <option value={25}>
+                    25
+                </option>
+
+                <option value={50}>
+                    50
+                </option>
+
+                <option value={100}>
+                    100
+                </option>
+
             </select>
 
-            <span className="text-sm">entries</span>
+            <span className="text-sm text-gray-600">
+                entries
+            </span>
+
         </div>
+
     );
+
 }

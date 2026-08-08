@@ -1,71 +1,95 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState,} from "react";
+
 import employeeService from "../services/employeeService";
 
-export default function useEmployees() {
+export default function useEmployees(params) {
 
     const [employees, setEmployees] = useState([]);
 
-    const [loading, setLoading] = useState(true);
-
-    const [pagination, setPagination] = useState({});
-
-    const [filters, setFilters] = useState({
-
-        page: 1,
-
-        search: "",
-
-        department: "",
-
-        status: "",
-
-        sort: "employee_code",
-
-        direction: "asc",
-
-        per_page: 10
-
+    const [pagination, setPagination] = useState({
+        current_page: 1,
+        last_page: 1,
+        per_page: 10,
+        total: 0,
+        from: 0,
+        to: 0,
     });
+
+    const [loading, setLoading] = useState(false);
+
+
+    const fetchEmployees = useCallback(
+        async () => {
+
+            try {
+
+                setLoading(true);
+
+
+                // console.log(
+                //     "EMPLOYEE PARAMS:",
+                //     params
+                // );
+
+
+                const response =
+                    await employeeService.getEmployees(
+                        params
+                    );
+
+
+                console.log(
+                    "EMPLOYEE RESPONSE:",
+                    response.data
+                );
+
+
+                setEmployees(
+                    response.data?.data || []
+                );
+
+
+                setPagination(
+                    response.data?.meta || {}
+                );
+
+
+            } catch (error) {
+
+                // console.error(
+                //     "FETCH EMPLOYEES ERROR:",
+                //     error
+                // );
+
+                setEmployees([]);
+
+            } finally {
+
+                setLoading(false);
+
+            }
+
+        },
+        [params]
+    );
+
 
     useEffect(() => {
 
-        loadEmployees();
+        fetchEmployees();
 
-    }, [filters]);
+    }, [fetchEmployees]);
 
-    async function loadEmployees() {
-
-        try {
-
-            setLoading(true);
-
-            const response = await employeeService.getEmployees(filters);
-
-            setEmployees(response.data.data);
-
-            setPagination(response.data.meta);
-
-        } finally {
-
-            setLoading(false);
-
-        }
-
-    }
 
     return {
 
         employees,
 
-        loading,
-
         pagination,
 
-        filters,
+        loading,
 
-        setFilters,
-
-        refresh: loadEmployees
+        fetchEmployees,
 
     };
 

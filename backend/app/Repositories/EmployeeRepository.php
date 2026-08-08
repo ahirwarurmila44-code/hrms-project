@@ -3,149 +3,364 @@
 namespace App\Repositories;
 
 use App\Models\Employee;
-use App\Repositories\Contracts\EmployeeRepositoryInterface;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
-class EmployeeRepository implements EmployeeRepositoryInterface
+class EmployeeRepository
 {
     /**
-     * Allowed sortable columns.
+     * Get employees
      */
-    protected array $allowedSorts = [
-        'employee_code',
-        'first_name',
-        'joining_date',
-        'created_at',
-    ];
-
-    /**
-     * Employee listing.
-     */
-    public function getEmployees(array $filters): LengthAwarePaginator
+    public function getEmployees(array $filters)
     {
         $query = Employee::query()
             ->with([
-                'department:id,name',
-                'designation:id,name',
-                'manager:id,first_name,last_name'
+                'department',
+                'designation',
+                'manager',
             ]);
 
-        $this->applySearch($query, $filters);
+        /*
+        |--------------------------------------------------------------------------
+        | Search
+        |--------------------------------------------------------------------------
+        */
 
-        $this->applyFilters($query, $filters);
+        if (!empty($filters['search'])) {
 
-        $this->applySorting($query, $filters);
+            $search = $filters['search'];
 
-        return $query->paginate(
-            $filters['per_page']
-        );
-    }
+            $query->where(function ($q) use ($search) {
 
-    public function store(array $data)
-    {
-        if (!empty($data['photo'])) {
-            $data['photo'] = $data['photo']->store(
-                'employees',
-                'public'
+                $q->where('employee_code', 'like', "%{$search}%")
+                    ->orWhere('first_name', 'like', "%{$search}%")
+                    ->orWhere('last_name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+
+            });
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Department
+        |--------------------------------------------------------------------------
+        */
+
+        if (!empty($filters['department'])) {
+
+            $query->where(
+                'department_id',
+                $filters['department']
             );
         }
 
-        $data['password'] = Hash::make($data['password']);
-        // unset($data['password']);
-        unset($data['password_confirmation']);
+        /*
+        |--------------------------------------------------------------------------
+        | Status
+        |--------------------------------------------------------------------------
+        */
 
-        return Employee::create($data);
+        if (!empty($filters['status'])) {
+
+            $query->where(
+                'status',
+                $filters['status']
+            );
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Sorting
+        |--------------------------------------------------------------------------
+        */
+
+        $sort = $filters['sort'] ?? 'id';
+
+        $direction = $filters['direction'] ?? 'desc';
+
+        $allowedSorts = [
+            'id',
+            'employee_code',
+            'first_name',
+            'last_name',
+            'email',
+            'joining_date',
+            'status',
+            'created_at',
+        ];
+
+        if (!in_array($sort, $allowedSorts)) {
+            $sort = 'id';
+        }
+
+        if (!in_array($direction, ['asc', 'desc'])) {
+            $direction = 'desc';
+        }
+
+        $query->orderBy($sort, $direction);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Pagination
+        |--------------------------------------------------------------------------
+        */
+
+        $perPage = $filters['per_page'] ?? 10;
+
+        return $query->paginate($perPage);
     }
 
     /**
-     * Find employee.
+     * Find employee by ID
      */
-    public function findById(int $id)
+    public function findById(int $id): Employee
     {
         return Employee::with([
             'department',
             'designation',
-            'manager'
+            'manager',
         ])->findOrFail($id);
     }
 
     /**
-     * Apply search.
+     * Store employee
      */
-    protected function applySearch(
-        Builder $query,
-        array $filters
-    ): void {
+    public function store(array $data): Employee
+    {
+        return DB::transaction(function () use ($data) {
 
-        if (empty($filters['search'])) {
-            return;
-        }
+            /*
+            |--------------------------------------------------------------------------
+            | Password
+            |--------------------------------------------------------------------------
+            */
 
-        $keyword = trim($filters['search']);
+            if (!empty($data['password'])) {
 
-        $query->where(function ($q) use ($keyword) {
+                $data['password'] = Hash::make(
+                    $data['password']
+                );
 
-            $q->where('employee_code', 'like', "%{$keyword}%")
-                ->orWhere('first_name', 'like', "%{$keyword}%")
-                ->orWhere('last_name', 'like', "%{$keyword}%")
-                ->orWhere('email', 'like', "%{$keyword}%");
+            }
 
+            /*
+            |--------------------------------------------------------------------------
+            | Remove confirmation field
+            |--------------------------------------------------------------------------
+            */
+
+            unset($data['password_confirmation']);
+
+            /*
+            |--------------------------------------------------------------------------
+            | Photo
+            |--------------------------------------------------------------------------
+            */
+
+            if (
+                isset($data['photo']) &&
+                $data['photo'] instanceof UploadedFile
+            ) {
+
+                $data['photo'] = $data['photo']->store(
+                    'employees',
+                    'public'
+                );
+
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Create employee
+            |--------------------------------------------------------------------------
+            */
+
+            $employee = Employee::create($data);
+
+            /*
+            |--------------------------------------------------------------------------
+            | Return relationships
+            |--------------------------------------------------------------------------
+            */
+
+            return $employee->load([
+                'department',
+                'designation',
+                'manager',
+            ]);
         });
     }
 
     /**
-     * Apply filters.
+     * Update employee
      */
-    protected function applyFilters(
-        Builder $query,
-        array $filters
-    ): void {
+    public function update(int $id, array $data): Employee
+    {
+        return DB::transaction(function () use ($id, $data) {
 
-        $query
-            ->when(
-                isset($filters['department']),
-                fn($q) => $q->where(
-                    'department_id',
-                    $filters['department']
-                )
-            )
-            ->when(
-                isset($filters['designation']),
-                fn($q) => $q->where(
-                    'designation_id',
-                    $filters['designation']
-                )
-            )
-            ->when(
-                isset($filters['status']),
-                fn($q) => $q->where(
-                    'status',
-                    $filters['status']
-                )
-            );
+            /*
+            |--------------------------------------------------------------------------
+            | Find employee
+            |--------------------------------------------------------------------------
+            */
 
+            $employee = Employee::findOrFail($id);
+
+            /*
+            |--------------------------------------------------------------------------
+            | Handle password
+            |--------------------------------------------------------------------------
+            */
+
+            if (
+                isset($data['password']) &&
+                !empty($data['password'])
+            ) {
+
+                $data['password'] = Hash::make(
+                    $data['password']
+                );
+
+            } else {
+
+                /*
+                Do NOT overwrite existing password
+                with empty string.
+                */
+
+                unset($data['password']);
+
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Remove confirmation
+            |--------------------------------------------------------------------------
+            */
+
+            unset($data['password_confirmation']);
+
+            /*
+            |--------------------------------------------------------------------------
+            | Handle photo
+            |--------------------------------------------------------------------------
+            */
+
+            if (
+                isset($data['photo']) &&
+                $data['photo'] instanceof UploadedFile
+            ) {
+
+                /*
+                Delete old photo
+                */
+
+                if ($employee->photo) {
+
+                    Storage::disk('public')->delete(
+                        $employee->photo
+                    );
+                }
+
+                /*
+                Store new photo
+                */
+
+                $data['photo'] = $data['photo']->store(
+                    'employees',
+                    'public'
+                );
+
+            } else {
+
+                /*
+                No new photo uploaded.
+                Keep existing photo.
+                */
+
+                unset($data['photo']);
+            }
+
+            /*
+            |--------------------------------------------------------------------------
+            | Remove method spoofing field
+            |--------------------------------------------------------------------------
+            */
+
+            unset($data['_method']);
+
+            /*
+            |--------------------------------------------------------------------------
+            | Update
+            |--------------------------------------------------------------------------
+            */
+
+            $employee->update($data);
+
+            /*
+            |--------------------------------------------------------------------------
+            | Refresh model
+            |--------------------------------------------------------------------------
+            */
+
+            return $employee->fresh([
+                'department',
+                'designation',
+                'manager',
+            ]);
+        });
     }
 
     /**
-     * Apply sorting.
+     * Delete employee
      */
-    protected function applySorting(
-        Builder $query,
-        array $filters
-    ): void {
 
-        $sort = $filters['sort'];
+    /**
+ * Toggle employee status
+ */
+    public function toggleStatus(int $id): Employee
+    {
+        $employee = Employee::findOrFail($id);
 
-        $direction = $filters['direction'];
+        $employee->status =
+            $employee->status === 'active'
+                ? 'inactive'
+                : 'active';
 
-        if (! in_array($sort, $this->allowedSorts)) {
+        $employee->save();
 
-            $sort = 'employee_code';
+        return $employee->fresh([
+            'department',
+            'designation',
+            'manager',
+        ]);
+    }
+    public function delete(int $id): bool
+    {
+        $employee = Employee::findOrFail($id);
 
+        /*
+        |--------------------------------------------------------------------------
+        | Delete photo
+        |--------------------------------------------------------------------------
+        */
+
+        if ($employee->photo) {
+
+            Storage::disk('public')->delete(
+                $employee->photo
+            );
         }
 
-        $query->orderBy($sort, $direction);
+        /*
+        |--------------------------------------------------------------------------
+        | Soft delete
+        |--------------------------------------------------------------------------
+        */
+
+        return $employee->delete();
     }
 }

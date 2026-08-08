@@ -7,337 +7,218 @@ import {
 import { useMemo } from "react";
 
 import EmployeeActions from "./EmployeeActions";
-import StatusBadge from "./StatusBadge";
+import StatusToggle from "./StatusToggle";
 
 export default function EmployeeTable({
-    employees,
+    employees = [],
     loading,
     onDelete,
+    onStatusToggle,
 }) {
 
-    const columns = useMemo(() => [
+    const columns = useMemo(
+        () => [
+            {
+                accessorKey: "photo_url",
+                header: "Photo",
 
-        {
-            accessorKey: "photo_url",
-            header: "Photo",
-            cell: ({ row }) => (
-                <img
-                    src={row.original.photo_url || "/avatar.png"}
-                    alt="avatar"
-                    className="w-10 h-10 rounded-full"
-                />
-            ),
-        },
+                cell: ({ row }) => (
+                    <img
+                        src={row.original.photo_url || "/avatar.png"}
+                        alt="avatar"
+                        className="w-10 h-10 rounded-full object-cover"
+                    />
+                ),
+            },
 
-        {
-            header: "Code",
-            accessorKey: "employee_code",
-        },
+            {
+                accessorKey: "employee_code",
+                header: "Code",
+            },
 
-        {
-            header: "Employee",
+            {
+                id: "employee",
+                header: "Employee",
 
-            cell: ({ row }) => (
+                cell: ({ row }) => (
+                    <div>
+                        <div className="font-semibold">
+                            {row.original.first_name}{" "}
+                            {row.original.last_name}
+                        </div>
 
-                <>
-                    <div className="font-semibold">
-                        {row.original.first_name} {row.original.last_name}
+                        <div className="text-gray-500 text-sm">
+                            {row.original.email}
+                        </div>
                     </div>
+                ),
+            },
 
-                    <div className="text-gray-500 text-sm">
-                        {row.original.email}
-                    </div>
-                </>
-            ),
-        },
+            {
+                id: "department",
+                header: "Department",
 
-        {
-            header: "Department",
+                cell: ({ row }) =>
+                    row.original.department?.name ?? "-",
+            },
 
-            cell: ({ row }) =>
-                row.original.department?.name ?? "-",
-        },
+            {
+                id: "designation",
+                header: "Designation",
 
-        {
-            header: "Designation",
+                cell: ({ row }) =>
+                    row.original.designation?.name ?? "-",
+            },
 
-            cell: ({ row }) =>
-                row.original.designation?.name ?? "-",
-        },
+            {
+                accessorKey: "joining_date",
+                header: "Joining Date",
 
-        {
-            header: "Joining Date",
-            accessorKey: "joining_date",
-        },
+                cell: ({ row }) =>
+                    row.original.joining_date ?? "-",
+            },
 
-        {
-            header: "Status",
+            {
+                accessorKey: "status",
+                header: "Status",
 
-            cell: ({ row }) => (
-                <StatusBadge
-                    status={row.original.status}
-                />
-            ),
-        },
+                cell: ({ row }) => {
 
-        {
-            header: "Actions",
+                    const employee = row.original;
 
-            cell: ({ row }) => (
-                <EmployeeActions
-                    employee={row.original}
-                    onDelete={onDelete}
-                />
-            ),
-        },
+                    const isActive =
+                        employee.status === "active";
 
-    ], [onDelete]);
+                    return (
+                        <div className="flex items-center gap-2">
+
+                            <StatusToggle
+                                status={employee.status}
+                                onChange={() => onStatusToggle?.(employee)}
+                            />
+
+                            <span
+                                className={
+                                    isActive
+                                        ? "text-green-600 font-small"
+                                        : "text-gray-500 font-small"
+                                }
+                            >
+                                {isActive
+                                    ? "Active"
+                                    : "Inactive"}
+                            </span>
+
+                        </div>
+                    );
+                },
+            },
+
+            {
+                id: "actions",
+                header: "Actions",
+
+                cell: ({ row }) => (
+                    <EmployeeActions
+                        employee={row.original}
+                        onDelete={onDelete}
+                    />
+                ),
+            },
+        ],
+        [onDelete, onStatusToggle]
+    );
 
     const table = useReactTable({
-
         data: employees,
-
         columns,
-
         getCoreRowModel: getCoreRowModel(),
-
     });
 
     if (loading) {
-
         return (
             <div className="text-center py-10">
                 Loading Employees...
             </div>
         );
-
     }
 
     if (employees.length === 0) {
-
         return (
             <div className="text-center py-10 text-gray-500">
                 No employees found.
             </div>
         );
-
     }
 
     return (
-
         <div className="overflow-x-auto bg-white rounded-xl shadow">
 
             <table className="min-w-full">
 
                 <thead className="bg-gray-100">
 
-                    {table.getHeaderGroups().map(headerGroup => (
+                    {table.getHeaderGroups().map(
+                        (headerGroup) => (
+                            <tr key={headerGroup.id}>
 
-                        <tr key={headerGroup.id}>
+                                {headerGroup.headers.map(
+                                    (header) => (
+                                        <th
+                                            key={header.id}
+                                            className="px-2 py-2 text-left"
+                                        >
+                                            {flexRender(
+                                                header.column
+                                                    .columnDef
+                                                    .header,
+                                                header.getContext()
+                                            )}
+                                        </th>
+                                    )
+                                )}
 
-                            {headerGroup.headers.map(header => (
-
-                                <th
-                                    key={header.id}
-                                    className="px-4 py-3 text-left"
-                                >
-                                    {flexRender(
-                                        header.column.columnDef.header,
-                                        header.getContext()
-                                    )}
-                                </th>
-
-                            ))}
-
-                        </tr>
-
-                    ))}
+                            </tr>
+                        )
+                    )}
 
                 </thead>
 
                 <tbody>
 
-                    {table.getRowModel().rows.map(row => (
+                    {table.getRowModel().rows.map(
+                        (row) => (
 
-                        <tr
-                            key={row.id}
-                            className="border-b hover:bg-gray-50"
-                        >
+                            <tr
+                                key={row.id}
+                                className="border-b hover:bg-gray-50"
+                            >
 
-                            {row.getVisibleCells().map(cell => (
+                                {row
+                                    .getVisibleCells()
+                                    .map((cell) => (
 
-                                <td
-                                    key={cell.id}
-                                    className="px-4 py-3"
-                                >
-                                    {flexRender(
-                                        cell.column.columnDef.cell,
-                                        cell.getContext()
-                                    )}
-                                </td>
+                                        <td
+                                            key={cell.id}
+                                            className="px-2 py-2"
+                                        >
+                                            {flexRender(
+                                                cell.column.columnDef
+                                                    .cell,
+                                                cell.getContext()
+                                            )}
+                                        </td>
 
-                            ))}
+                                    ))}
 
-                        </tr>
-
-                    ))}
+                            </tr>
+                        )
+                    )}
 
                 </tbody>
 
             </table>
 
         </div>
-
     );
 }
-
-// import { useMemo, useEffect } from "react";
-// import { useReactTable, getCoreRowModel, flexRender} from "@tanstack/react-table";
-// import StatusBadge from "./StatusBadge";
-// import EmployeeActions from "./EmployeeActions";
-// import TableSkeleton from "./TableSkeleton";
-
-// export default function EmployeeTable({ employees = [], loading, onDelete,}) {
-
-//     useEffect(() => {
-//         console.log("EmployeeTable Data:", employees);
-//     }, [employees]);
-
-//     const columns = useMemo(
-//         () => [
-//             {
-//                 accessorKey: "photo_url",
-//                 header: "Photo",
-//                 cell: ({ row }) => (
-//                     <img
-//                         src={row.original.photo_url || "/avatar.png"}
-//                         alt="avatar"
-//                         className="w-10 h-10 rounded-full"
-//                     />
-//                 ),
-//             },
-
-//             {
-//                 accessorKey: "employee_code",
-//                 header: "Employee Code",
-//                 cell: info => info.getValue(),
-//             },
-
-//             {
-//                 accessorKey: "full_name",
-//                 header: "Employee",
-//                 cell: info => info.getValue(),
-//             },
-
-//             {
-//                 accessorKey: "department.name",
-//                 header: "Department",
-//                 cell: ({ row }) =>
-//                     row.original.department?.name || "-",
-//             },
-
-//             {
-//                 accessorKey: "designation.name",
-//                 header: "Designation",
-//                 cell: ({ row }) =>
-//                     row.original.designation?.name || "-",
-//             },
-
-//             {
-//                 accessorKey: "status",
-//                 header: "Status",
-//                 cell: ({ row }) => (
-//                     <StatusBadge
-//                         status={row.original.status}
-//                     />
-//                 ),
-//             },
-
-//             {
-//                 accessorKey: "joining_date",
-//                 header: "Joining",
-//                 cell: info => info.getValue() || "-",
-//             },
-
-//             {
-//                 id: "action",
-//                 header: "Action",
-//                 cell: ({ row }) => (
-//                     <EmployeeActions
-//                         employee={row.original}
-//                         onDelete={onDelete}
-//                     />
-//                 ),
-//             },
-//         ],
-//         [onDelete]
-//     );
-
-//     const table = useReactTable({
-//         data: employees,
-//         columns,
-//         getCoreRowModel: getCoreRowModel(),
-//     });
-//     return (
-//         <div className="bg-white rounded-lg shadow overflow-x-auto">
-
-//             <table className="min-w-full border-collapse">
-
-//                 <thead className="bg-gray-100">
-//                     {table.getHeaderGroups().map((headerGroup) => (
-//                         <tr key={headerGroup.id}>
-//                             {headerGroup.headers.map((header) => (
-//                                 <th
-//                                     key={header.id}
-//                                     className="p-1 text-left border"
-//                                 >
-//                                     {flexRender(
-//                                         header.column.columnDef.header,
-//                                         header.getContext()
-//                                     )}
-//                                 </th>
-//                             ))}
-//                         </tr>
-//                     ))}
-//                 </thead>
-
-//                 {loading ? (
-//                     <TableSkeleton />
-//                 ) : (
-//                     <tbody>
-//                         {table.getRowModel().rows.length > 0 ? (
-//                             table.getRowModel().rows.map((row) => (
-//                                 <tr
-//                                     key={row.id}
-//                                     className="border-b hover:bg-gray-50"
-//                                 >
-//                                     {row.getVisibleCells().map((cell) => (
-//                                         <td
-//                                             key={cell.id}
-//                                             className="p-1 border"
-//                                         >
-//                                             {flexRender(
-//                                                 cell.column.columnDef.cell ??
-//                                                     (() => cell.getValue()),
-//                                                 cell.getContext()
-//                                             )}
-//                                         </td>
-//                                     ))}
-//                                 </tr>
-//                             ))
-//                         ) : (
-//                             <tr>
-//                                 <td
-//                                     colSpan={columns.length}
-//                                     className="text-center py-1"
-//                                 >
-//                                     No Employees Found
-//                                 </td>
-//                             </tr>
-//                         )}
-//                     </tbody>
-//                 )}
-//             </table>
-//         </div>
-//     );
-// }

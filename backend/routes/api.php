@@ -28,6 +28,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/{id}', [EmployeeController::class, 'update']);
         Route::delete('/{id}', [EmployeeController::class, 'destroy']);
 
+        Route::patch('/{id}/status',[EmployeeController::class, 'toggleStatus']);
+
     });
 
     Route::get(

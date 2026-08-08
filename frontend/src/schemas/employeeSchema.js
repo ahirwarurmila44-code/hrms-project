@@ -1,63 +1,69 @@
 import { z } from "zod";
 
-export const employeeSchema = z
-    .object({
+export const employeeSchema = z.object({
 
-        employee_code: z
-            .string()
-            .min(3, "Employee Code is required"),
+    employee_code: z
+        .string()
+        .min(3, "Employee code must be at least 3 characters"),
 
-        first_name: z
-            .string()
-            .min(2, "First Name is required"),
+    first_name: z
+        .string()
+        .min(2, "First name must be at least 2 characters"),
 
-        last_name: z
-            .string()
-            .min(2, "Last Name is required"),
+    last_name: z
+        .string()
+        .min(2, "Last name must be at least 2 characters"),
 
-        email: z
-            .email("Invalid Email Address"),
+    email: z
+        .string()
+        .email("Invalid email address"),
 
-        phone: z
-            .string()
-            .min(10, "Phone number must be at least 10 digits")
-            .max(15),
+    phone: z
+        .string()
+        .min(10, "Phone must be at least 10 characters")
+        .max(15, "Phone cannot exceed 15 characters"),
 
-        dob: z
-            .string()
-            .min(1, "Date of Birth is required"),
-            
-        gender: z
-            .string()
-            .min(1, "Please select gender"),
+    dob: z
+        .string()
+        .optional(),
 
-        department_id: z
-            .string()
-            .min(1, "Department is required"),
+    gender: z
+        .string()
+        .min(1, "Gender is required"),
 
-        designation_id: z
-            .string()
-            .min(1, "Designation is required"),
+    department_id: z
+        .string()
+        .min(1, "Department is required"),
 
-        joining_date: z
-            .string()
-            .min(1, "Joining Date is required"),
+    designation_id: z
+        .string()
+        .min(1, "Designation is required"),
 
-        status: z
-            .string(),
+    manager_id: z
+        .string()
+        .optional(),
 
-        password: z
-            .string()
-            .min(8, "Password must be at least 8 characters"),
+    joining_date: z
+        .string()
+        .min(1, "Joining date is required"),
 
-        password_confirmation: z
-            .string(),
+    status: z
+        .string()
+        .min(1, "Status is required"),
 
-        photo: z
-            .any()
-            .optional()
+    password: z
+        .string()
+        .optional(),
 
-    })
+    password_confirmation: z
+        .string()
+        .optional(),
+
+    photo: z
+        .any()
+        .optional(),
+
+})
     .refine(
         (data) => data.password === data.password_confirmation,
         {

@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
+
 import InputField from "./InputField";
 import DateField from "./DateField";
 import ImageUpload from "./ImageUpload";
+import SelectField from "./SelectField";
+
 import useEmployeeForm from "../../hooks/useEmployeeForm";
 import employeeService from "../../services/employeeService";
 
@@ -25,13 +28,15 @@ export default function EmployeeForm({
 
     /*
     |--------------------------------------------------------------------------
-    | Load Dropdowns
+    | Load Departments & Designations
     |--------------------------------------------------------------------------
     */
 
     useEffect(() => {
+
         loadDepartments();
         loadDesignations();
+
     }, []);
 
     /*
@@ -40,64 +45,82 @@ export default function EmployeeForm({
     |--------------------------------------------------------------------------
     */
 
-    useEffect(() => {
+useEffect(() => {
 
-        if (
-            !isEdit ||
-            !employee ||
-            departments.length === 0 ||
-            designations.length === 0
-        ) {
-            return;
-        }
+    if (
+        !isEdit ||
+        !employee ||
+        departments.length === 0 ||
+        designations.length === 0
+    ) {
+        return;
+    }
 
-        reset({
+    console.log("EMPLOYEE:", employee);
+    console.log("DEPARTMENTS:", departments);
+    console.log("DESIGNATIONS:", designations);
 
-            employee_code: employee.employee_code || "",
+    const departmentId = employee.department?.id
+        ? String(employee.department.id)
+        : "";
 
-            first_name: employee.first_name || "",
+    const designationId = employee.designation?.id
+        ? String(employee.designation.id)
+        : "";
 
-            last_name: employee.last_name || "",
+    console.log("SETTING DEPARTMENT:", departmentId);
+    console.log("SETTING DESIGNATION:", designationId);
 
-            email: employee.email || "",
+    reset({
 
-            phone: employee.phone || "",
+        employee_code: employee.employee_code || "",
 
-            dob: employee.dob || "",
+        first_name: employee.first_name || "",
 
-            gender: employee.gender || "",
+        last_name: employee.last_name || "",
 
-            joining_date: employee.joining_date || "",
+        email: employee.email || "",
 
-            department_id:
-                employee.department?.id?.toString() || "",
+        phone: employee.phone || "",
 
-            designation_id:
-                employee.designation?.id?.toString() || "",
+        dob: employee.dob
+            ? String(employee.dob).substring(0, 10)
+            : "",
 
-            manager_id: employee.manager?.id || "",
+        gender: employee.gender || "",
 
-            status: employee.status || "active",
+        joining_date: employee.joining_date
+            ? String(employee.joining_date).substring(0, 10)
+            : "",
 
-            password: "",
+        department_id: departmentId,
 
-            password_confirmation: "",
+        designation_id: designationId,
 
-            photo: null,
+        manager_id: employee.manager?.id
+            ? String(employee.manager.id)
+            : "",
 
-        });
+        status: employee.status || "active",
 
-    }, [
-        employee,
-        isEdit,
-        departments,
-        designations,
-        reset,
-    ]);
+        password: "",
 
+        password_confirmation: "",
+
+        photo: null,
+
+    });
+
+}, [
+    employee,
+    isEdit,
+    departments,
+    designations,
+    reset
+]);
     /*
     |--------------------------------------------------------------------------
-    | Departments
+    | Load Departments
     |--------------------------------------------------------------------------
     */
 
@@ -123,7 +146,7 @@ export default function EmployeeForm({
 
     /*
     |--------------------------------------------------------------------------
-    | Designations
+    | Load Designations
     |--------------------------------------------------------------------------
     */
 
@@ -147,13 +170,67 @@ export default function EmployeeForm({
 
     };
 
+
+    // const handleStatusToggle = async (employee) => {
+
+    //     try {
+
+    //         await employeeService.toggleEmployeeStatus(
+    //             employee.id
+    //         );
+
+    //         // Reload employees
+    //         loadEmployees();
+
+    //     } catch (error) {
+
+    //         console.error(
+    //             "STATUS TOGGLE ERROR:",
+    //             error
+    //         );
+
+    //         alert(
+    //             error.response?.data?.message ||
+    //             "Unable to update employee status."
+    //         );
+
+    //     }
+
+    // };
     /*
     |--------------------------------------------------------------------------
     | Submit
     |--------------------------------------------------------------------------
     */
 
+    const onError = (formErrors) => {
+
+        console.log(
+            "========== FORM VALIDATION ERROR =========="
+        );
+
+        console.log(formErrors);
+
+        Object.entries(formErrors).forEach(
+            ([field, error]) => {
+
+                console.log(
+                    `${field}:`,
+                    error?.message
+                );
+
+            }
+        );
+
+        alert(
+            "Please fix the validation errors before updating."
+        );
+
+    };
     const onSubmit = async (data) => {
+
+        console.log("========== FORM SUBMITTED ==========");
+        console.log("FORM DATA:", data);
 
         try {
 
@@ -166,26 +243,42 @@ export default function EmployeeForm({
                 if (key === "photo") {
 
                     if (value instanceof File) {
-
                         formData.append("photo", value);
-
                     }
 
-                } else if (
+                    return;
+                }
+
+                if (
                     key === "department_id" ||
                     key === "designation_id" ||
                     key === "manager_id"
                 ) {
 
-                    formData.append(key, Number(value));
+                    if (value !== "" && value !== null) {
 
-                } else {
+                        formData.append(
+                            key,
+                            Number(value)
+                        );
 
-                    formData.append(key, value ?? "");
+                    }
 
+                    return;
                 }
 
+                formData.append(
+                    key,
+                    value ?? ""
+                );
+
             });
+
+            /*
+            |--------------------------------------------------------------------------
+            | Laravel PUT
+            |--------------------------------------------------------------------------
+            */
 
             if (isEdit) {
 
@@ -193,9 +286,22 @@ export default function EmployeeForm({
 
             }
 
+            console.log("========== FORMDATA ==========");
+
+            for (const [key, value] of formData.entries()) {
+
+                console.log(key, value);
+
+            }
+
             let response;
 
             if (isEdit) {
+
+                console.log(
+                    "UPDATING EMPLOYEE:",
+                    employee.id
+                );
 
                 response =
                     await employeeService.updateEmployee(
@@ -205,6 +311,8 @@ export default function EmployeeForm({
 
             } else {
 
+                console.log("CREATING EMPLOYEE");
+
                 response =
                     await employeeService.createEmployee(
                         formData
@@ -212,34 +320,41 @@ export default function EmployeeForm({
 
             }
 
+            console.log(
+                "API RESPONSE:",
+                response.data
+            );
+
             alert(response.data.message);
-
-            if (!isEdit) {
-
-                reset();
-
-            }
 
         } catch (error) {
 
+            console.log(
+                "SUBMIT ERROR:",
+                error
+            );
+
             if (error.response?.status === 422) {
 
-                Object.entries(
-                    error.response.data.errors
-                ).forEach(([field, messages]) => {
+                const serverErrors =
+                    error.response.data.errors || {};
 
-                    setError(field, {
-                        type: "server",
-                        message: messages[0],
-                    });
+                Object.entries(serverErrors).forEach(
+                    ([field, messages]) => {
 
-                });
+                        setError(field, {
+                            type: "server",
+                            message: messages[0],
+                        });
+
+                    }
+                );
 
             } else {
 
                 alert(
-                    error.response?.data?.message ??
-                    "Unable to save employee."
+                    error.response?.data?.message ||
+                    "Unable to update employee."
                 );
 
             }
@@ -251,260 +366,149 @@ export default function EmployeeForm({
         }
 
     };
-
-    const onError = (errors) => {
-
-        Object.entries(errors).forEach(([key, value]) => {
-
-            console.log(key, value.message);
-
-        });
-
-    };
-
     return (
 
-    <form
-        onSubmit={handleSubmit(onSubmit, onError)}
-        className="space-y-6"
-    >
+        <form
+            onSubmit={handleSubmit(onSubmit, onError)}
+            className="space-y-6"
+        >
 
-        <ImageUpload
-            setValue={setValue}
-            image={employee?.photo_url}
-        />
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-            <InputField
-                label="Employee Code"
-                name="employee_code"
-                register={register}
-                error={errors.employee_code}
+            <ImageUpload
+                setValue={setValue}
+                image={employee?.photo_url}
             />
 
-            <InputField
-                label="First Name"
-                name="first_name"
-                register={register}
-                error={errors.first_name}
-            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-            <InputField
-                label="Last Name"
-                name="last_name"
-                register={register}
-                error={errors.last_name}
-            />
+                <InputField
+                    label="Employee Code"
+                    name="employee_code"
+                    register={register}
+                    error={errors.employee_code}
+                />
 
-            <InputField
-                label="Email"
-                name="email"
-                type="email"
-                register={register}
-                error={errors.email}
-            />
+                <InputField
+                    label="First Name"
+                    name="first_name"
+                    register={register}
+                    error={errors.first_name}
+                />
 
-            <InputField
-                label="Phone"
-                name="phone"
-                register={register}
-                error={errors.phone}
-            />
+                <InputField
+                    label="Last Name"
+                    name="last_name"
+                    register={register}
+                    error={errors.last_name}
+                />
 
-            <DateField
-                label="Date of Birth"
-                name="dob"
-                register={register}
-                error={errors.dob}
-            />
+                <InputField
+                    label="Email"
+                    name="email"
+                    type="email"
+                    register={register}
+                    error={errors.email}
+                />
 
-            {/* Gender */}
+                <InputField
+                    label="Phone"
+                    name="phone"
+                    register={register}
+                    error={errors.phone}
+                />
 
-            <div>
+                <DateField
+                    label="Date of Birth"
+                    name="dob"
+                    register={register}
+                    error={errors.dob}
+                />
 
-                <label className="block mb-1 font-medium">
-                    Gender
-                </label>
+                <SelectField
+                    label="Gender"
+                    name="gender"
+                    register={register}
+                    error={errors.gender}
+                    options={[
+                        {
+                            id: "Male",
+                            name: "Male",
+                        },
+                        {
+                            id: "Female",
+                            name: "Female",
+                        },
+                        {
+                            id: "Other",
+                            name: "Other",
+                        },
+                    ]}
+                />
 
-                <select
-                    {...register("gender")}
-                    className="w-full border rounded-lg p-2"
-                >
-                    <option value="">Select Gender</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
-                </select>
+                <SelectField
+                    label="Department"
+                    name="department_id"
+                    register={register}
+                    options={departments}
+                    error={errors.department_id}
+                />
 
-                {errors.gender && (
-                    <p className="text-red-500 text-sm mt-1">
-                        {errors.gender.message}
-                    </p>
-                )}
+                <SelectField
+                    label="Designation"
+                    name="designation_id"
+                    register={register}
+                    options={designations}
+                    error={errors.designation_id}
+                />
+
+                <DateField
+                    label="Joining Date"
+                    name="joining_date"
+                    register={register}
+                    error={errors.joining_date}
+                />
+
+                <SelectField
+                    label="Status"
+                    name="status"
+                    register={register}
+                    error={errors.status}
+                    options={[
+                        {
+                            id: "active",
+                            name: "Active",
+                        },
+                        {
+                            id: "inactive",
+                            name: "Inactive",
+                        },
+                    ]}
+                />
 
             </div>
 
-            {/* Department */}
+            <div className="flex justify-end gap-3">
 
-            <div>
+                <button type="button" onClick={() => reset()} className="px-5 py-2 border rounded-lg">
+                    Reset
+                </button>
 
-                <label className="block mb-1 font-medium">
-                    Department
-                </label>
-
-                <select
-                    {...register("department_id")}
-                    className="w-full border rounded-lg p-2"
+                <button
+                    type="submit"
+                    disabled={loading}
+                    className="px-5 py-2 bg-blue-600 text-white rounded-lg disabled:bg-gray-400"
                 >
-                    <option value="">
-                        Select Department
-                    </option>
-
-                    {departments.map((department) => (
-
-                        <option
-                            key={department.id}
-                            value={department.id}
-                        >
-                            {department.name}
-                        </option>
-
-                    ))}
-
-                </select>
-
-                {errors.department_id && (
-                    <p className="text-red-500 text-sm mt-1">
-                        {errors.department_id.message}
-                    </p>
-                )}
+                    {loading
+                        ? (isEdit ? "Updating..." : "Saving...")
+                        : (isEdit
+                            ? "Update Employee"
+                            : "Save Employee"
+                        )
+                    }
+                </button>
 
             </div>
 
-            {/* Designation */}
+        </form>
 
-            <div>
-
-                <label className="block mb-1 font-medium">
-                    Designation
-                </label>
-
-                <select
-                    {...register("designation_id")}
-                    className="w-full border rounded-lg p-2"
-                >
-                    <option value="">
-                        Select Designation
-                    </option>
-
-                    {designations.map((designation) => (
-
-                        <option
-                            key={designation.id}
-                            value={designation.id}
-                        >
-                            {designation.name}
-                        </option>
-
-                    ))}
-
-                </select>
-
-                {errors.designation_id && (
-                    <p className="text-red-500 text-sm mt-1">
-                        {errors.designation_id.message}
-                    </p>
-                )}
-
-            </div>
-
-            <DateField
-                label="Joining Date"
-                name="joining_date"
-                register={register}
-                error={errors.joining_date}
-            />
-
-            {/* Status */}
-
-            <div>
-
-                <label className="block mb-1 font-medium">
-                    Status
-                </label>
-
-                <select
-                    {...register("status")}
-                    className="w-full border rounded-lg p-2"
-                >
-                    <option value="active">
-                        Active
-                    </option>
-
-                    <option value="inactive">
-                        Inactive
-                    </option>
-
-                </select>
-
-                {errors.status && (
-                    <p className="text-red-500 text-sm mt-1">
-                        {errors.status.message}
-                    </p>
-                )}
-
-            </div>
-
-            {/* Password only while creating */}
-
-            {!isEdit && (
-
-                <>
-                    <InputField
-                        label="Password"
-                        name="password"
-                        type="password"
-                        register={register}
-                        error={errors.password}
-                    />
-
-                    <InputField
-                        label="Confirm Password"
-                        name="password_confirmation"
-                        type="password"
-                        register={register}
-                        error={errors.password_confirmation}
-                    />
-                </>
-
-            )}
-
-        </div>
-
-        <div className="flex justify-end gap-3">
-
-            <button
-                type="button"
-                onClick={() => reset()}
-                className="px-5 py-2 border rounded-lg hover:bg-gray-100"
-            >
-                Reset
-            </button>
-
-            <button
-                type="submit"
-                disabled={loading}
-                className="px-5 py-2 bg-blue-600 text-white rounded-lg disabled:bg-gray-400"
-            >
-                {loading
-                    ? (isEdit ? "Updating..." : "Saving...")
-                    : (isEdit ? "Update Employee" : "Save Employee")}
-            </button>
-
-        </div>
-
-    </form>
-
-);
+    );
 }

@@ -27,9 +27,9 @@ export default function EmployeeView() {
 
             <div className="flex justify-between">
 
-                <h1 className="text-3xl font-bold">
+                <h4 className="text-3xl font-bold">
                     Employee Details
-                </h1>
+                </h4>
                 {/* <EmployeeDetails employee={employee} /> */}
                 <div className="space-x-2">
 

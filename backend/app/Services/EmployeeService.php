@@ -46,6 +46,13 @@ class EmployeeService
     }
 
     /**
+     * Toggle employee status
+     */
+    public function toggleStatus(int $id)
+    {
+        return $this->employeeRepository->toggleStatus($id);
+    }
+    /**
      * Delete Employee
      */
     public function delete(int $id)
@@ -53,4 +60,3 @@ class EmployeeService
         return $this->employeeRepository->delete($id);
     }
 }
-

@@ -1,86 +1,209 @@
 export default function Pagination({
     pagination,
-    filters,
-    setFilters,
+    currentPage,
+    onPageChange,
 }) {
 
-    if (!pagination?.total) return null;
+    if (!pagination) {
+        return null;
+    }
 
-    const changePage = (page) => {
 
-        if (page < 1 || page > pagination.last_page) return;
+    const current =
+        pagination.current_page ??
+        currentPage ??
+        1;
 
-        setFilters(prev => ({
-            ...prev,
-            page,
-        }));
 
-    };
+    const last =
+        pagination.last_page ??
+        1;
+
+
+    const total =
+        pagination.total ??
+        0;
+
+
+    const perPage =
+        pagination.per_page ??
+        10;
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | No Pagination Required
+    |--------------------------------------------------------------------------
+    */
+
+    if (total === 0) {
+
+        return (
+            <div className="text-sm text-gray-500">
+                No records found.
+            </div>
+        );
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Generate Page Numbers
+    |--------------------------------------------------------------------------
+    */
+
+    const pages = [];
+
+    for (
+        let page = 1;
+        page <= last;
+        page++
+    ) {
+
+        pages.push(page);
+
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Calculate Showing Range
+    |--------------------------------------------------------------------------
+    */
+
+    const from =
+        pagination.from ??
+        ((current - 1) * perPage) + 1;
+
+
+    const to =
+        pagination.to ??
+        Math.min(
+            current * perPage,
+            total
+        );
+
 
     return (
 
-        <div className="flex flex-col md:flex-row justify-between items-center mt-6 gap-4">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
 
-            <div className="text-gray-600">
 
+            {/* --------------------------------------------------------------
                 Showing
+            -------------------------------------------------------------- */}
 
-                <strong> {pagination.from} </strong>
+            <div className="text-sm text-gray-600">
 
-                to
+                Showing{" "}
 
-                <strong> {pagination.to} </strong>
+                <span className="font-medium">
+                    {from}
+                </span>
 
-                of
+                {" "}to{" "}
 
-                <strong> {pagination.total} </strong>
+                <span className="font-medium">
+                    {to}
+                </span>
 
-                employees
+                {" "}of{" "}
+
+                <span className="font-medium">
+                    {total}
+                </span>
+
+                {" "}employees
 
             </div>
 
-            <div className="flex items-center gap-2">
+
+            {/* --------------------------------------------------------------
+                Pagination Buttons
+            -------------------------------------------------------------- */}
+
+            <div className="flex items-center gap-1">
+
+
+                {/* Previous */}
 
                 <button
-                    disabled={pagination.current_page === 1}
-                    onClick={() => changePage(pagination.current_page - 1)}
-                    className="px-3 py-2 border rounded disabled:opacity-50"
+                    type="button"
+                    disabled={current <= 1}
+                    onClick={() =>
+                        onPageChange(
+                            current - 1
+                        )
+                    }
+                    className={`
+                        px-3
+                        py-2
+                        border
+                        rounded
+                        text-sm
+                        ${
+                            current <= 1
+                                ? "text-gray-400 bg-gray-100 cursor-not-allowed"
+                                : "hover:bg-gray-100"
+                        }
+                    `}
                 >
                     Previous
                 </button>
 
-                {
 
-                    [...Array(pagination.last_page)].map((_, index) => {
+                {/* Page Numbers */}
 
-                        const page = index + 1;
+                {pages.map((page) => (
 
-                        return (
+                    <button
+                        type="button"
+                        key={page}
+                        onClick={() =>
+                            onPageChange(page)
+                        }
+                        className={`
+                            px-3
+                            py-2
+                            border
+                            rounded
+                            text-sm
+                            ${
+                                page === current
+                                    ? "bg-blue-600 text-white border-blue-600"
+                                    : "hover:bg-gray-100"
+                            }
+                        `}
+                    >
+                        {page}
+                    </button>
 
-                            <button
-                                key={page}
-                                onClick={() => changePage(page)}
-                                className={`px-3 py-2 rounded border ${
-                                    pagination.current_page === page
-                                        ? "bg-blue-600 text-white"
-                                        : ""
-                                }`}
-                            >
-                                {page}
-                            </button>
+                ))}
 
-                        );
 
-                    })
-
-                }
+                {/* Next */}
 
                 <button
-                    disabled={
-                        pagination.current_page === pagination.last_page
+                    type="button"
+                    disabled={current >= last}
+                    onClick={() =>
+                        onPageChange(
+                            current + 1
+                        )
                     }
-                    onClick={() => changePage(pagination.current_page + 1)}
-                    className="px-3 py-2 border rounded disabled:opacity-50"
+                    className={`
+                        px-3
+                        py-2
+                        border
+                        rounded
+                        text-sm
+                        ${
+                            current >= last
+                                ? "text-gray-400 bg-gray-100 cursor-not-allowed"
+                                : "hover:bg-gray-100"
+                        }
+                    `}
                 >
                     Next
                 </button>
@@ -92,76 +215,3 @@ export default function Pagination({
     );
 
 }
-
-// export default function Pagination({
-
-//     pagination,
-
-//     params,
-
-//     setParams
-
-// }) {
-
-//     if (!pagination.total) return null;
-
-//     return (
-
-//         <div className="flex justify-between items-center mt-6">
-
-//             <button
-
-//                 disabled={pagination.current_page === 1}
-
-//                 onClick={() =>
-//                     setParams({
-//                         ...params,
-//                         page: pagination.current_page - 1
-//                     })
-//                 }
-
-//                 className="px-4 py-2 border rounded disabled:opacity-50"
-
-//             >
-
-//                 Previous
-
-//             </button>
-
-//             <div>
-
-//                 Page {pagination.current_page}
-
-//                 {" "}of{" "}
-
-//                 {pagination.last_page}
-
-//             </div>
-
-//             <button
-
-//                 disabled={
-//                     pagination.current_page ===
-//                     pagination.last_page
-//                 }
-
-//                 onClick={() =>
-//                     setParams({
-//                         ...params,
-//                         page: pagination.current_page + 1
-//                     })
-//                 }
-
-//                 className="px-4 py-2 border rounded disabled:opacity-50"
-
-//             >
-
-//                 Next
-
-//             </button>
-
-//         </div>
-
-//     );
-
-// }

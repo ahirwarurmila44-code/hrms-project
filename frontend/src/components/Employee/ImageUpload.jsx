@@ -27,7 +27,7 @@ export default function ImageUpload({
     return (
         <div>
 
-            <label className="block mb-2 font-medium">
+            <label className="block mb-2 font-small">
                 Employee Photo
             </label>
 

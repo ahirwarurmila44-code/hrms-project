@@ -37,15 +37,6 @@ const employeeService = {
         return res;
     },
 
-    // Update employee
-    // updateEmployee(id, data) {
-    //     return api.post(`/employees/${id}`, data, {
-    //         headers: {
-    //             "Content-Type": "multipart/form-data",
-    //         },
-    //     });
-    // },
-
     async updateEmployee(id, data) {
 
         await axios.get(
@@ -67,6 +58,14 @@ const employeeService = {
             }
         );
 
+    },
+
+    toggleEmployeeStatus(id) {
+        console.log("TOGGLE EMPLOYEE STATUS:", id);
+
+        return api.patch(
+            `/employees/${id}/status`
+        );
     },
 
     // Delete employee

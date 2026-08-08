@@ -16,7 +16,7 @@ export default function InputField({
 
         <div>
 
-            <label className="block mb-1 font-medium">
+            <label className="block mb-1 font-small">
 
                 {label}
 

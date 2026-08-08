@@ -8,11 +8,11 @@ export default function EmployeeCreate() {
         <DashboardLayout>
 
             <div className="bg-white p-6 rounded-lg shadow">
-                <h1 className="text-3xl font-bold">
+                <h4 className="text-3xl font-bold">
 
                     Add Employee
 
-                </h1>
+                </h4>
                  <EmployeeForm isEdit={false}/>
 
             </div>
