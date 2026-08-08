@@ -7,6 +7,17 @@ import ProtectedRoute from "./ProtectedRoute";
 import EmployeeCreate from "../pages/Employee/EmployeeCreate";
 import EmployeeView from "../pages/Employee/EmployeeView";
 import EmployeeEdit from "../pages/Employee/EmployeeEdit";
+import DepartmentList
+    from "../pages/Department/DepartmentList";
+
+import DepartmentCreate
+    from "../pages/Department/DepartmentCreate";
+
+import DepartmentEdit
+    from "../pages/Department/DepartmentEdit";
+
+import DepartmentView
+    from "../pages/Department/DepartmentView";
 
 const AppRoutes = () => {
     return (
@@ -75,6 +86,26 @@ const AppRoutes = () => {
             <Route
                 path="/employees/edit/:id"
                 element={<EmployeeEdit />}
+            />
+
+            <Route
+                path="/departments"
+                element={<DepartmentList />}
+            />
+
+            <Route
+                path="/departments/create"
+                element={<DepartmentCreate />}
+            />
+
+            <Route
+                path="/departments/:id"
+                element={<DepartmentView />}
+            />
+
+            <Route  
+                path="/departments/:id/edit"
+                element={<DepartmentEdit />}
             />
         </Routes>
     );

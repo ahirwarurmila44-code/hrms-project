@@ -3,22 +3,182 @@
 namespace App\Http\Controllers\Api\Departments;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\DropdownResource;
+use App\Http\Requests\Department\DepartmentListRequest;
+use App\Http\Requests\Department\StoreDepartmentRequest;
+use App\Http\Requests\Department\UpdateDepartmentRequest;
+use App\Http\Resources\DepartmentResource;
 use App\Services\DepartmentService;
+use Illuminate\Http\JsonResponse;
 
 class DepartmentController extends Controller
 {
+    protected DepartmentService $departmentService;
+
     public function __construct(
-        protected DepartmentService $departmentService
-    ) {}
+        DepartmentService $departmentService
+    ) {
+        $this->departmentService = $departmentService;
+    }
 
-    public function dropdown()
-    {
-        $departments = $this->departmentService->dropdown();
+    /**
+     * Department listing.
+     */
+    public function index(
+        DepartmentListRequest $request
+    ): JsonResponse {
 
-        return $this->successResponse(
-            DropdownResource::collection($departments),
-            'Departments fetched successfully.'
+        $departments =
+            $this->departmentService->getDepartments(
+                $request->validated()
+            );
+
+        return response()->json([
+
+            'success' => true,
+
+            'message' =>
+                'Departments fetched successfully.',
+
+            'data' =>
+                DepartmentResource::collection(
+                    $departments
+                ),
+
+            'meta' => [
+
+                'current_page' =>
+                    $departments->currentPage(),
+
+                'last_page' =>
+                    $departments->lastPage(),
+
+                'per_page' =>
+                    $departments->perPage(),
+
+                'total' =>
+                    $departments->total(),
+
+                'from' =>
+                    $departments->firstItem(),
+
+                'to' =>
+                    $departments->lastItem(),
+
+            ],
+
+        ]);
+
+    }
+
+
+    /**
+     * Store.
+     */
+    public function store(
+        StoreDepartmentRequest $request
+    ): JsonResponse {
+
+        $department =
+            $this->departmentService->store(
+                $request->validated()
+            );
+
+        return response()->json([
+
+            'success' => true,
+
+            'message' =>
+                'Department created successfully.',
+
+            'data' =>
+                new DepartmentResource(
+                    $department
+                ),
+
+        ], 201);
+
+    }
+
+
+    /**
+     * Show.
+     */
+    public function show(
+        int $id
+    ): JsonResponse {
+
+        $department =
+            $this->departmentService->getDepartment(
+                $id
+            );
+
+        return response()->json([
+
+            'success' => true,
+
+            'message' =>
+                'Department fetched successfully.',
+
+            'data' =>
+                new DepartmentResource(
+                    $department
+                ),
+
+        ]);
+
+    }
+
+
+    /**
+     * Update.
+     */
+    public function update(
+        UpdateDepartmentRequest $request,
+        int $id
+    ): JsonResponse {
+
+        $department =
+            $this->departmentService->update(
+                $id,
+                $request->validated()
+            );
+
+        return response()->json([
+
+            'success' => true,
+
+            'message' =>
+                'Department updated successfully.',
+
+            'data' =>
+                new DepartmentResource(
+                    $department
+                ),
+
+        ]);
+
+    }
+
+
+    /**
+     * Delete.
+     */
+    public function destroy(
+        int $id
+    ): JsonResponse {
+
+        $this->departmentService->delete(
+            $id
         );
+
+        return response()->json([
+
+            'success' => true,
+
+            'message' =>
+                'Department deleted successfully.',
+
+        ]);
+
     }
 }

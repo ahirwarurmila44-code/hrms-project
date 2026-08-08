@@ -1,45 +1,88 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import departmentService from "../services/departmentService";
 
 export default function useDepartments() {
 
     const [departments, setDepartments] = useState([]);
 
-    useEffect(() => {
+    const [pagination, setPagination] = useState({
+        current_page: 1,
+        last_page: 1,
+        per_page: 10,
+        total: 0,
+        from: 0,
+        to: 0,
+    });
 
-        loadDepartments();
+    const [loading, setLoading] = useState(false);
 
-    }, []);
+    const [error, setError] = useState(null);
 
-    async function loadDepartments() {
+    /**
+     * Fetch departments
+     */
+    const fetchDepartments = useCallback(
+        async (params = {}) => {
 
-        try {
+            try {
 
-            const response =
-                await departmentService.dropdown();
+                setLoading(true);
+                setError(null);
 
-            setDepartments(response.data.data);
+                const response =
+                    await departmentService.getDepartments(
+                        params
+                    );
 
-        }
+                const responseData =
+                    response.data;
 
-        catch (error) {
+                setDepartments(
+                    responseData.data || []
+                );
 
-            // console.error(error);
+                setPagination(
+                    responseData.meta || {
+                        current_page: 1,
+                        last_page: 1,
+                        per_page: 10,
+                        total: 0,
+                        from: 0,
+                        to: 0,
+                    }
+                );
 
-        //     alert(
-        //     error.response?.data?.message ??
-        //     "Unable to load departments."
-        // );
+                return responseData;
 
-         toast.error(
-            error.response?.data?.message ??
-            "Unable to load departments."
-        );
+            } catch (err) {
 
-        }
+                console.error(
+                    "Fetch departments error:",
+                    err
+                );
 
-    }
+                setError(
+                    err.response?.data?.message ||
+                    "Unable to fetch departments."
+                );
 
-    return departments;
+                throw err;
 
+            } finally {
+
+                setLoading(false);
+
+            }
+
+        },
+        []
+    );
+
+    return {
+        departments,
+        pagination,
+        loading,
+        error,
+        fetchDepartments,
+    };
 }

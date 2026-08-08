@@ -23,7 +23,7 @@ export default function Dashboard() {
 // Repository + Service architecture
 // Form Requests
 // API Resources
-// Search
+// Search   
 // Pagination
 // Delete protection
 // React dependent dropdown

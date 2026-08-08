@@ -42,6 +42,35 @@ Route::middleware('auth:sanctum')->group(function () {
         [DesignationController::class, 'dropdown']
     );
 
+    Route::prefix('departments')->group(function () {
+
+        Route::get(
+            '/',
+            [DepartmentController::class, 'index']
+        );
+
+        Route::post(
+            '/',
+            [DepartmentController::class, 'store']
+        );
+
+        Route::get(
+            '/{id}',
+            [DepartmentController::class, 'show']
+        );
+
+        Route::put(
+            '/{id}',
+            [DepartmentController::class, 'update']
+        );
+
+        Route::delete(
+            '/{id}',
+            [DepartmentController::class, 'destroy']
+        );
+
+    });
+
 });
 
 
