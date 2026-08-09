@@ -5,189 +5,186 @@ namespace App\Repositories;
 use App\Models\Department;
 use App\Repositories\Contracts\DepartmentRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Builder;
 
-class DepartmentRepository
-    implements DepartmentRepositoryInterface
+class DepartmentRepository implements DepartmentRepositoryInterface
 {
-    protected array $allowedSorts = [
-
-        'name',
-        'status',
-        'created_at',
-
-    ];
-
-
     /**
-     * Get departments.
+     * Get departments
      */
     public function getDepartments(
         array $filters
     ): LengthAwarePaginator {
 
-        $query =
-            Department::query();
+        $query = Department::query();
 
+        /*
+        |--------------------------------------------------------------------------
+        | Search
+        |--------------------------------------------------------------------------
+        */
 
-        $this->applySearch(
-            $query,
-            $filters
-        );
+        if (!empty($filters['search'])) {
 
+            $search = $filters['search'];
 
-        $this->applySorting(
-            $query,
-            $filters
-        );
-
-
-        return $query->paginate(
-            $filters['per_page']
-        );
-
-    }
-
-
-    /**
-     * Find department.
-     */
-    public function findById(
-        int $id
-    ): Department {
-
-        return Department::findOrFail(
-            $id
-        );
-
-    }
-
-
-    /**
-     * Store.
-     */
-    public function store(
-        array $data
-    ): Department {
-
-        return Department::create(
-            $data
-        );
-
-    }
-
-
-    /**
-     * Update.
-     */
-    public function update(
-        int $id,
-        array $data
-    ): Department {
-
-        $department =
-            $this->findById($id);
-
-        $department->update(
-            $data
-        );
-
-        return $department->fresh();
-
-    }
-
-
-    /**
-     * Delete.
-     */
-    public function delete(
-        int $id
-    ): bool {
-
-        $department =
-            $this->findById($id);
-
-        return $department->delete();
-
-    }
-
-
-    /**
-     * Search.
-     */
-    protected function applySearch(
-        Builder $query,
-        array $filters
-    ): void {
-
-        if (
-            empty($filters['search'])
-        ) {
-
-            return;
-
-        }
-
-
-        $keyword =
-            trim(
-                $filters['search']
-            );
-
-
-        $query->where(
-            function ($q) use ($keyword) {
+            $query->where(function ($q) use ($search) {
 
                 $q->where(
+                    'code',
+                    'like',
+                    "%{$search}%"
+                )
+                ->orWhere(
                     'name',
                     'like',
-                    "%{$keyword}%"
-                )
-
-                ->orWhere(
-                    'description',
-                    'like',
-                    "%{$keyword}%"
+                    "%{$search}%"
                 );
 
-            }
-        );
+            });
+        }
 
-    }
+        /*
+        |--------------------------------------------------------------------------
+        | Status
+        |--------------------------------------------------------------------------
+        */
 
+        if (
+            isset($filters['status']) &&
+            $filters['status'] !== ''
+        ) {
 
-    /**
-     * Sorting.
-     */
-    protected function applySorting(
-        Builder $query,
-        array $filters
-    ): void {
+            $query->where(
+                'status',
+                $filters['status']
+            );
+        }
 
-        $sort =
-            $filters['sort'];
+        /*
+        |--------------------------------------------------------------------------
+        | Sorting
+        |--------------------------------------------------------------------------
+        */
+
+        $sort = $filters['sort'] ?? 'id';
 
         $direction =
-            $filters['direction'];
+            $filters['direction'] ?? 'desc';
 
+        $allowedSorts = [
+            'id',
+            'code',
+            'name',
+            'status',
+            'created_at',
+        ];
+
+        if (!in_array($sort, $allowedSorts)) {
+            $sort = 'id';
+        }
 
         if (
             !in_array(
-                $sort,
-                $this->allowedSorts,
-                true
+                $direction,
+                ['asc', 'desc']
             )
         ) {
-
-            $sort = 'name';
-
+            $direction = 'desc';
         }
-
 
         $query->orderBy(
             $sort,
             $direction
         );
 
+        /*
+        |--------------------------------------------------------------------------
+        | Pagination
+        |--------------------------------------------------------------------------
+        */
+
+        $perPage =
+            $filters['per_page'] ?? 10;
+
+        return $query->paginate(
+            $perPage
+        );
+    }
+
+    /**
+     * Find department
+     */
+    public function findById(int $id)
+    {
+        return Department::findOrFail($id);
+    }
+
+    /**
+     * Store department
+     */
+    public function store(array $data)
+    {
+        return Department::create($data);
+    }
+
+    /**
+     * Update department
+     */
+    public function update(
+        int $id,
+        array $data
+    ) {
+
+        $department =
+            Department::findOrFail($id);
+
+        $department->update($data);
+
+        return $department->fresh();
+    }
+
+    /**
+     * Toggle department status
+     */
+    // public function toggleStatus(int $id)
+    // {
+    //     $department =
+    //         Department::findOrFail($id);
+
+    //     $department->status =
+    //         $department->status === '1'
+    //             ? '0'
+    //             : '1';
+
+    //     $department->save();
+
+    //     return $department->fresh();
+    // }
+
+/**
+ * Toggle department status
+ */
+public function toggleStatus(int $id): Department
+{
+    $department = Department::findOrFail($id);
+
+    $department->status =
+        $department->status === 1
+            ? 0
+            : 1;
+
+    $department->save();
+
+    return $department->fresh();
+}
+    /**
+     * Delete department
+     */
+    public function delete(int $id)
+    {
+        $department =
+            Department::findOrFail($id);
+
+        return $department->delete();
     }
 }

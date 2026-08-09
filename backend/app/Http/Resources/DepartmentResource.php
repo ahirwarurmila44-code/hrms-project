@@ -10,26 +10,16 @@ class DepartmentResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-
             'id' => $this->id,
-
-            'name' => $this->name,
-
             'code' => $this->code,
-
+            'name' => $this->name,
             'description' => $this->description,
 
-            'status' => $this->status,
-
-            'employees_count' => $this->when(
-                isset($this->employees_count),
-                $this->employees_count
-            ),
+            // IMPORTANT
+            'status' => (int) $this->status,
 
             'created_at' => $this->created_at,
-
             'updated_at' => $this->updated_at,
-
         ];
     }
 }

@@ -6,94 +6,54 @@ use App\Repositories\Contracts\DepartmentRepositoryInterface;
 
 class DepartmentService
 {
-    protected DepartmentRepositoryInterface
-        $departmentRepository;
-
+    protected DepartmentRepositoryInterface $departmentRepository;
 
     public function __construct(
-        DepartmentRepositoryInterface
-            $departmentRepository
+        DepartmentRepositoryInterface $departmentRepository
     ) {
-
         $this->departmentRepository =
             $departmentRepository;
-
     }
 
-
-    /**
-     * Listing.
-     */
     public function getDepartments(
         array $filters
     ) {
-
         return $this->departmentRepository
-            ->getDepartments(
-                $filters
-            );
-
+            ->getDepartments($filters);
     }
 
-
-    /**
-     * Get department.
-     */
-    public function getDepartment(
-        int $id
-    ) {
-
+    public function getDepartment(int $id)
+    {
         return $this->departmentRepository
-            ->findById(
-                $id
-            );
-
+            ->findById($id);
     }
 
-
-    /**
-     * Store.
-     */
-    public function store(
-        array $data
-    ) {
-
+    public function store(array $data)
+    {
         return $this->departmentRepository
-            ->store(
-                $data
-            );
-
+            ->store($data);
     }
 
-
-    /**
-     * Update.
-     */
     public function update(
         int $id,
         array $data
     ) {
-
         return $this->departmentRepository
-            ->update(
-                $id,
-                $data
-            );
-
+            ->update($id, $data);
     }
 
-
     /**
-     * Delete.
+     * Toggle department status
      */
-    public function delete(
-        int $id
-    ) {
-
+    public function toggleStatus(int $id)
+    {
         return $this->departmentRepository
-            ->delete(
-                $id
-            );
+            ->toggleStatus($id);
+    }
 
+    public function delete(int $id)
+    {
+        return $this->departmentRepository
+            ->delete($id);
     }
 }

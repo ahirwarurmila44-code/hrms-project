@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+
 import departmentService from "../services/departmentService";
 
 export default function useDepartment() {
@@ -9,42 +10,130 @@ export default function useDepartment() {
 
     const [error, setError] = useState(null);
 
-    /**
-     * Fetch single department
-     */
-    const fetchDepartment = useCallback(
-        async (id) => {
+
+    /*
+    |--------------------------------------------------------------------------
+    | Get Department
+    |--------------------------------------------------------------------------
+    */
+
+    const fetchDepartment = useCallback(async (id) => {
+
+        setLoading(true);
+        setError(null);
+
+        try {
+
+            const response =
+                await departmentService.getDepartment(id);
+
+            const data =
+                response.data?.data ??
+                response.data;
+
+            setDepartment(data);
+
+            return data;
+
+        } catch (error) {
+
+            console.error(
+                "Fetch department error:",
+                error
+            );
+
+            setError(
+                error.response?.data?.message ||
+                "Unable to fetch department."
+            );
+
+            throw error;
+
+        } finally {
+
+            setLoading(false);
+
+        }
+
+    }, []);
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Create Department
+    |--------------------------------------------------------------------------
+    */
+
+    const createDepartment = useCallback(async (data) => {
+
+        setLoading(true);
+        setError(null);
+
+        try {
+
+            const response =
+                await departmentService.createDepartment(data);
+
+            return response;
+
+        } catch (error) {
+
+            console.error(
+                "Create department error:",
+                error
+            );
+
+            setError(
+                error.response?.data?.message ||
+                "Unable to create department."
+            );
+
+            throw error;
+
+        } finally {
+
+            setLoading(false);
+
+        }
+
+    }, []);
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Update Department
+    |--------------------------------------------------------------------------
+    */
+
+    const updateDepartment = useCallback(
+        async (id, data) => {
+
+            setLoading(true);
+            setError(null);
 
             try {
 
-                setLoading(true);
-                setError(null);
-
                 const response =
-                    await departmentService.getDepartment(id);
+                    await departmentService.updateDepartment(
+                        id,
+                        data
+                    );
 
-                const departmentData =
-                    response.data.data;
+                return response;
 
-                setDepartment(
-                    departmentData
-                );
-
-                return departmentData;
-
-            } catch (err) {
+            } catch (error) {
 
                 console.error(
-                    "Fetch department error:",
-                    err
+                    "Update department error:",
+                    error
                 );
 
                 setError(
-                    err.response?.data?.message ||
-                    "Unable to fetch department."
+                    error.response?.data?.message ||
+                    "Unable to update department."
                 );
 
-                throw err;
+                throw error;
 
             } finally {
 
@@ -56,134 +145,119 @@ export default function useDepartment() {
         []
     );
 
-    /**
-     * Create department
-     */
-    const createDepartment = async (data) => {
 
-        try {
+    /*
+    |--------------------------------------------------------------------------
+    | Delete Department
+    |--------------------------------------------------------------------------
+    */
 
-            setLoading(true);
-            setError(null);
-
-            const response =
-                await departmentService.createDepartment(
-                    data
-                );
-
-            return response.data;
-
-        } catch (err) {
-
-            console.error(
-                "Create department error:",
-                err
-            );
-
-            setError(
-                err.response?.data?.message ||
-                "Unable to create department."
-            );
-
-            throw err;
-
-        } finally {
-
-            setLoading(false);
-
-        }
-
-    };
-
-    /**
-     * Update department
-     */
-    const updateDepartment = async (
-        id,
-        data
-    ) => {
-
-        try {
+    const deleteDepartment = useCallback(
+        async (id) => {
 
             setLoading(true);
             setError(null);
 
-            const response =
-                await departmentService.updateDepartment(
-                    id,
-                    data
+            try {
+
+                const response =
+                    await departmentService.deleteDepartment(id);
+
+                return response;
+
+            } catch (error) {
+
+                console.error(
+                    "Delete department error:",
+                    error
                 );
 
-            return response.data;
+                setError(
+                    error.response?.data?.message ||
+                    "Unable to delete department."
+                );
 
-        } catch (err) {
+                throw error;
 
-            console.error(
-                "Update department error:",
-                err
-            );
+            } finally {
 
-            setError(
-                err.response?.data?.message ||
-                "Unable to update department."
-            );
+                setLoading(false);
 
-            throw err;
+            }
 
-        } finally {
+        },
+        []
+    );
 
-            setLoading(false);
 
-        }
+    /*
+    |--------------------------------------------------------------------------
+    | Toggle Status
+    |--------------------------------------------------------------------------
+    */
 
-    };
-
-    /**
-     * Delete department
-     */
-    const deleteDepartment = async (id) => {
-
-        try {
+    const toggleStatus = useCallback(
+        async (id) => {
 
             setLoading(true);
             setError(null);
 
-            const response =
-                await departmentService.deleteDepartment(
-                    id
+            try {
+
+                const response =
+                    await departmentService.toggleStatus(id);
+
+                return response;
+
+            } catch (error) {
+
+                console.error(
+                    "Toggle department status error:",
+                    error
                 );
 
-            return response.data;
+                setError(
+                    error.response?.data?.message ||
+                    "Unable to update department status."
+                );
 
-        } catch (err) {
+                throw error;
 
-            console.error(
-                "Delete department error:",
-                err
-            );
+            } finally {
 
-            setError(
-                err.response?.data?.message ||
-                "Unable to delete department."
-            );
+                setLoading(false);
 
-            throw err;
+            }
 
-        } finally {
+        },
+        []
+    );
 
-            setLoading(false);
 
-        }
-
-    };
+    /*
+    |--------------------------------------------------------------------------
+    | Return
+    |--------------------------------------------------------------------------
+    */
 
     return {
+
         department,
+
         loading,
+
         error,
+
         fetchDepartment,
+
         createDepartment,
+
         updateDepartment,
+
         deleteDepartment,
+
+        toggleStatus,
+
     };
+
 }

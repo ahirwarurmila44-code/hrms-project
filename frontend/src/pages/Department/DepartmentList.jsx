@@ -1,7 +1,7 @@
 import {
     useCallback,
     useEffect,
-    useState
+    useState,
 } from "react";
 
 import {
@@ -9,27 +9,25 @@ import {
     FaEdit,
     FaTrash,
     FaPlus,
-    FaSyncAlt
+    FaSyncAlt,
 } from "react-icons/fa";
 
-import {
-    useNavigate
-} from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
-import DashboardLayout
-    from "../../layouts/DashboardLayout";
+import DashboardLayout from "../../layouts/DashboardLayout";
 
-import useDepartments
-    from "../../hooks/useDepartments";
-
-import useDepartment
-    from "../../hooks/useDepartment";
-
+import useDepartments from "../../hooks/useDepartments";
+import useDepartment from "../../hooks/useDepartment";
 
 export default function DepartmentList() {
 
     const navigate = useNavigate();
 
+    /*
+    |--------------------------------------------------------------------------
+    | Departments Hook
+    |--------------------------------------------------------------------------
+    */
 
     const {
         departments,
@@ -39,59 +37,67 @@ export default function DepartmentList() {
         fetchDepartments,
     } = useDepartments();
 
+    /*
+    |--------------------------------------------------------------------------
+    | Department Hook
+    |--------------------------------------------------------------------------
+    */
+
+    // const {
+    //     deleteDepartment,
+    // } = useDepartment();
 
     const {
-        deleteDepartment
+        deleteDepartment,
+        toggleStatus,
     } = useDepartment();
 
+    /*
+    |--------------------------------------------------------------------------
+    | Filters
+    |--------------------------------------------------------------------------
+    */
 
-    const [search, setSearch] =
-        useState("");
+    const [search, setSearch] = useState("");
 
-    const [sort, setSort] =
-        useState("name");
+    const [sort, setSort] = useState("name");
 
-    const [direction, setDirection] =
-        useState("asc");
+    const [direction, setDirection] = useState("asc");
 
-    const [page, setPage] =
-        useState(1);
+    const [page, setPage] = useState(1);
 
-    const [perPage, setPerPage] =
-        useState(10);
+    const [perPage, setPerPage] = useState(10);
 
+    /*
+    |--------------------------------------------------------------------------
+    | Load Departments
+    |--------------------------------------------------------------------------
+    */
 
-    /**
-     * Load departments
-     */
-    const loadDepartments = useCallback(
-        () => {
+    const loadDepartments = useCallback(() => {
 
-            fetchDepartments({
-
-                page,
-
-                per_page: perPage,
-
-                search,
-
-                sort,
-
-                direction,
-
-            });
-
-        },
-        [
+        fetchDepartments({
             page,
-            perPage,
+            per_page: perPage,
             search,
             sort,
             direction,
-            fetchDepartments,
-        ]
-    );
+        });
 
+    }, [
+        page,
+        perPage,
+        search,
+        sort,
+        direction,
+        fetchDepartments,
+    ]);
+
+    /*
+    |--------------------------------------------------------------------------
+    | Initial / Filter Load
+    |--------------------------------------------------------------------------
+    */
 
     useEffect(() => {
 
@@ -99,33 +105,34 @@ export default function DepartmentList() {
 
     }, [loadDepartments]);
 
+    /*
+    |--------------------------------------------------------------------------
+    | Search
+    |--------------------------------------------------------------------------
+    */
 
-    /**
-     * Search
-     */
     const handleSearch = (event) => {
 
-        setSearch(
-            event.target.value
-        );
+        setSearch(event.target.value);
 
         setPage(1);
 
     };
 
+    /*
+    |--------------------------------------------------------------------------
+    | Sorting
+    |--------------------------------------------------------------------------
+    */
 
-    /**
-     * Sorting
-     */
     const handleSort = (column) => {
 
         if (sort === column) {
 
-            setDirection(
-                previous =>
-                    previous === "asc"
-                        ? "desc"
-                        : "asc"
+            setDirection((previous) =>
+                previous === "asc"
+                    ? "desc"
+                    : "asc"
             );
 
         } else {
@@ -140,24 +147,72 @@ export default function DepartmentList() {
 
     };
 
+    const isActive = (status) => {
+        return Number(status) === 1;
+    };
 
     /**
-     * Delete
+     * Toggle department status
      */
-    const handleDelete = async (id) => {
+    const handleStatusToggle = async (department) => {
 
-        const confirmed =
-            window.confirm(
-                "Are you sure you want to delete this department?"
-            );
+        const currentlyActive =
+            String(department.status) === "1";
 
+        const newStatus = currentlyActive
+            ? "inactive"
+            : "active";
+
+        const confirmed = window.confirm(
+            `Are you sure you want to ${newStatus} this department?`
+        );
 
         if (!confirmed) {
-
             return;
-
         }
 
+        try {
+
+            await toggleStatus(department.id);
+
+            alert(
+                currentlyActive
+                    ? "Department deactivated successfully."
+                    : "Department activated successfully."
+            );
+
+            await loadDepartments();
+
+        } catch (error) {
+
+            console.error(
+                "Toggle status error:",
+                error
+            );
+
+            alert(
+                error.response?.data?.message ||
+                "Unable to update department status."
+            );
+
+        }
+    };
+
+    /*
+    |--------------------------------------------------------------------------
+    | Delete
+    |--------------------------------------------------------------------------
+    */
+
+    const handleDelete = async (id) => {
+
+        const confirmed = window.confirm(
+            "Are you sure you want to delete this department?"
+        );
+
+        if (!confirmed) {
+            return;
+        }
 
         try {
 
@@ -167,11 +222,17 @@ export default function DepartmentList() {
                 "Department deleted successfully."
             );
 
+            /*
+             * Reload current page
+             */
             loadDepartments();
 
         } catch (error) {
 
-            console.error(error);
+            console.error(
+                "Delete department error:",
+                error
+            );
 
             alert(
                 error.response?.data?.message ||
@@ -182,16 +243,37 @@ export default function DepartmentList() {
 
     };
 
+    /*
+    |--------------------------------------------------------------------------
+    | Refresh
+    |--------------------------------------------------------------------------
+    */
 
-    /**
-     * Refresh
-     */
     const handleRefresh = () => {
 
         loadDepartments();
 
     };
 
+    /*
+    |--------------------------------------------------------------------------
+    | Status Label
+    |--------------------------------------------------------------------------
+    */
+
+    const getStatusLabel = (status) => {
+
+        return String(status) === "1"
+            ? "Active"
+            : "Inactive";
+
+    };
+
+    /*
+    |--------------------------------------------------------------------------
+    | Render
+    |--------------------------------------------------------------------------
+    */
 
     return (
 
@@ -199,26 +281,23 @@ export default function DepartmentList() {
 
             <div className="p-6">
 
-                {/* Header */}
+                {/* ============================================================
+                    Header
+                ============================================================ */}
 
                 <div className="flex flex-col md:flex-row justify-between gap-4 mb-6">
 
                     <div>
 
-                        <h1 className="text-2xl font-bold">
-
+                        <h4 className="text-2xl font-bold">
                             Departments
-
-                        </h1>
-
+                        </h4>
+{/* 
                         <p className="text-gray-500">
-
                             Manage departments
-
-                        </p>
+                        </p> */}
 
                     </div>
-
 
                     <button
                         type="button"
@@ -239,7 +318,9 @@ export default function DepartmentList() {
                 </div>
 
 
-                {/* Toolbar */}
+                {/* ============================================================
+                    Toolbar
+                ============================================================ */}
 
                 <div className="bg-white rounded-lg shadow p-4 mb-4">
 
@@ -276,15 +357,15 @@ export default function DepartmentList() {
                                 className="border rounded-lg px-3 py-2"
                             >
 
-                                <option value="10">
+                                <option value={10}>
                                     10
                                 </option>
 
-                                <option value="20">
+                                <option value={20}>
                                     20
                                 </option>
 
-                                <option value="50">
+                                <option value={50}>
                                     50
                                 </option>
 
@@ -294,7 +375,8 @@ export default function DepartmentList() {
                             <button
                                 type="button"
                                 onClick={handleRefresh}
-                                className="px-4 py-2 border rounded-lg flex items-center gap-2"
+                                disabled={loading}
+                                className="px-4 py-2 border rounded-lg flex items-center gap-2 disabled:opacity-50"
                             >
 
                                 <FaSyncAlt />
@@ -310,7 +392,9 @@ export default function DepartmentList() {
                 </div>
 
 
-                {/* Error */}
+                {/* ============================================================
+                    Error
+                ============================================================ */}
 
                 {error && (
 
@@ -323,7 +407,9 @@ export default function DepartmentList() {
                 )}
 
 
-                {/* Table */}
+                {/* ============================================================
+                    Table
+                ============================================================ */}
 
                 <div className="bg-white rounded-lg shadow overflow-hidden">
 
@@ -345,10 +431,9 @@ export default function DepartmentList() {
 
                                     <tr className="bg-gray-100 border-b">
 
-                                        <th className="p-3 text-left">
+                                        {/* <th className="p-3 text-left">
                                             ID
-                                        </th>
-
+                                        </th> */}
 
                                         <th
                                             className="p-3 text-left cursor-pointer"
@@ -360,21 +445,23 @@ export default function DepartmentList() {
                                             Name
 
                                             {sort === "name" && (
+
                                                 <span className="ml-2">
+
                                                     {direction === "asc"
                                                         ? "↑"
                                                         : "↓"
                                                     }
+
                                                 </span>
+
                                             )}
 
                                         </th>
 
-
-                                        <th className="p-3 text-left">
+                                        {/* <th className="p-3 text-left">
                                             Description
-                                        </th>
-
+                                        </th> */}
 
                                         <th
                                             className="p-3 text-left cursor-pointer"
@@ -386,16 +473,19 @@ export default function DepartmentList() {
                                             Status
 
                                             {sort === "status" && (
+
                                                 <span className="ml-2">
+
                                                     {direction === "asc"
                                                         ? "↑"
                                                         : "↓"
                                                     }
+
                                                 </span>
+
                                             )}
 
                                         </th>
-
 
                                         <th className="p-3 text-center">
                                             Actions
@@ -413,7 +503,7 @@ export default function DepartmentList() {
                                         <tr>
 
                                             <td
-                                                colSpan="5"
+                                                colSpan={5}
                                                 className="p-10 text-center text-gray-500"
                                             >
 
@@ -435,14 +525,18 @@ export default function DepartmentList() {
                                                     className="border-b hover:bg-gray-50"
                                                 >
 
-                                                    <td className="p-3">
+                                                    {/* ID */}
+
+                                                    {/* <td className="p-3">
 
                                                         {
                                                             department.id
                                                         }
 
-                                                    </td>
+                                                    </td> */}
 
+
+                                                    {/* Name */}
 
                                                     <td className="p-3 font-medium">
 
@@ -453,34 +547,77 @@ export default function DepartmentList() {
                                                     </td>
 
 
-                                                    <td className="p-3">
+                                                    {/* Description */}
+
+                                                    {/* <td className="p-3">
 
                                                         {
                                                             department.description ||
                                                             "-"
-                                                        }
-
-                                                    </td>
-
+                                                        } */}
 
                                                     <td className="p-3">
 
-                                                        <span
-                                                            className={`px-3 py-1 rounded-full text-sm ${
-                                                                department.status === "active"
-                                                                    ? "bg-green-100 text-green-700"
-                                                                    : "bg-red-100 text-red-700"
-                                                            }`}
-                                                        >
+                                                        <div className="flex items-center gap-3">
 
-                                                            {
-                                                                department.status
-                                                            }
+                                                            {/* Status badge */}
 
-                                                        </span>
+                                                            <span
+                                                                className={`px-3 py-1 rounded-full text-sm font-medium ${
+                                                                     isActive(department.status)
+                                                                        ? "bg-green-100 text-green-700"
+                                                                        : "bg-red-100 text-red-700"
+                                                                }`}
+                                                            >
+                                                                { isActive(department.status)
+                                                                    ? "Active"
+                                                                    : "Inactive"
+                                                                }
+                                                            </span>
+
+
+                                                            {/* Toggle button */}
+
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    handleStatusToggle(
+                                                                        department
+                                                                    )
+                                                                }
+                                                                disabled={loading}
+                                                                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                                                                     isActive(department.status)
+                                                                        ? "bg-green-500"
+                                                                        : "bg-gray-300"
+                                                                } ${
+                                                                    loading
+                                                                        ? "opacity-50 cursor-not-allowed"
+                                                                        : "cursor-pointer"
+                                                                }`}
+                                                                title={
+                                                                     isActive(department.status)
+                                                                        ? "Deactivate"
+                                                                        : "Activate"
+                                                                }
+                                                            >
+
+                                                                <span
+                                                                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                                                                        department.status === "1"
+                                                                            ? "translate-x-6"
+                                                                            : "translate-x-1"
+                                                                    }`}
+                                                                />
+
+                                                            </button>
+
+                                                        </div>
 
                                                     </td>
 
+
+                                                    {/* Actions */}
 
                                                     <td className="p-3">
 
@@ -561,7 +698,9 @@ export default function DepartmentList() {
                 </div>
 
 
-                {/* Pagination */}
+                {/* ============================================================
+                    Pagination
+                ============================================================ */}
 
                 <div className="flex flex-col md:flex-row justify-between items-center gap-4 mt-4">
 
@@ -569,15 +708,15 @@ export default function DepartmentList() {
 
                         Showing{" "}
 
-                        {pagination.from || 0}
+                        {pagination.from ?? 0}
 
                         {" "}to{" "}
 
-                        {pagination.to || 0}
+                        {pagination.to ?? 0}
 
                         {" "}of{" "}
 
-                        {pagination.total || 0}
+                        {pagination.total ?? 0}
 
                         {" "}departments
 
@@ -594,7 +733,7 @@ export default function DepartmentList() {
                             }
                             onClick={() =>
                                 setPage(
-                                    previous =>
+                                    (previous) =>
                                         previous - 1
                                 )
                             }
@@ -608,9 +747,13 @@ export default function DepartmentList() {
 
                         <span className="px-4 py-2 border rounded-lg">
 
-                            Page {pagination.current_page || page}
+                            Page{" "}
+
+                            {pagination.current_page ?? page}
+
                             {" "}of{" "}
-                            {pagination.last_page || 1}
+
+                            {pagination.last_page ?? 1}
 
                         </span>
 
@@ -618,13 +761,16 @@ export default function DepartmentList() {
                         <button
                             type="button"
                             disabled={
+                                loading ||
                                 page >=
-                                pagination.last_page ||
-                                loading
+                                    (
+                                        pagination.last_page ??
+                                        1
+                                    )
                             }
                             onClick={() =>
                                 setPage(
-                                    previous =>
+                                    (previous) =>
                                         previous + 1
                                 )
                             }
@@ -644,5 +790,4 @@ export default function DepartmentList() {
         </DashboardLayout>
 
     );
-
 }

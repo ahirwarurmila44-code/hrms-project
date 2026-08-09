@@ -2,7 +2,6 @@
 
 namespace App\Repositories\Contracts;
 
-use App\Models\Department;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 interface DepartmentRepositoryInterface
@@ -11,20 +10,14 @@ interface DepartmentRepositoryInterface
         array $filters
     ): LengthAwarePaginator;
 
-    public function findById(
-        int $id
-    ): Department;
+    public function findById(int $id);
 
-    public function store(
-        array $data
-    ): Department;
+    public function store(array $data);
 
-    public function update(
-        int $id,
-        array $data
-    ): Department;
+    public function update(int $id, array $data);
 
-    public function delete(
-        int $id
-    ): bool;
+    public function toggleStatus(int $id);
+
+    public function delete(int $id);
+
 }

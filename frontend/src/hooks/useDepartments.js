@@ -1,5 +1,10 @@
-import { useCallback, useState } from "react";
-import departmentService from "../services/departmentService";
+import {
+    useCallback,
+    useState,
+} from "react";
+
+import departmentService
+    from "../services/departmentService";
 
 export default function useDepartments() {
 
@@ -18,55 +23,68 @@ export default function useDepartments() {
 
     const [error, setError] = useState(null);
 
-    /**
-     * Fetch departments
-     */
+
     const fetchDepartments = useCallback(
         async (params = {}) => {
 
-            try {
+            setLoading(true);
+            setError(null);
 
-                setLoading(true);
-                setError(null);
+            try {
 
                 const response =
                     await departmentService.getDepartments(
                         params
                     );
 
-                const responseData =
-                    response.data;
-
-                setDepartments(
-                    responseData.data || []
+                console.log(
+                    "Department API response:",
+                    response.data
                 );
 
-                setPagination(
-                    responseData.meta || {
-                        current_page: 1,
-                        last_page: 1,
-                        per_page: 10,
-                        total: 0,
-                        from: 0,
-                        to: 0,
-                    }
-                );
+                const data =
+                    response.data?.data ?? [];
 
-                return responseData;
+                const meta =
+                    response.data?.meta ?? {};
 
-            } catch (err) {
+                setDepartments(data);
+
+                setPagination({
+                    current_page:
+                        meta.current_page ?? 1,
+
+                    last_page:
+                        meta.last_page ?? 1,
+
+                    per_page:
+                        meta.per_page ?? 10,
+
+                    total:
+                        meta.total ?? 0,
+
+                    from:
+                        meta.from ?? 0,
+
+                    to:
+                        meta.to ?? 0,
+                });
+
+                return response;
+
+            } catch (error) {
 
                 console.error(
                     "Fetch departments error:",
-                    err
+                    error
                 );
 
                 setError(
-                    err.response?.data?.message ||
+                    error.response?.data?.message ||
                     "Unable to fetch departments."
                 );
 
-                throw err;
+                throw error;
 
             } finally {
 
@@ -77,6 +95,7 @@ export default function useDepartments() {
         },
         []
     );
+
 
     return {
         departments,

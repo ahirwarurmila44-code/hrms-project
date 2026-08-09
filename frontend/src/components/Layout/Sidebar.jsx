@@ -2,6 +2,7 @@ import {
     LayoutDashboard,
     Users,
     Building2,
+    Briefcase,
     CalendarDays,
     FileText,
     Wallet,
@@ -25,6 +26,12 @@ const menus = [
         title: "Departments",
         path: "/departments",
         icon: Building2,
+    },
+
+    {
+        label: "Designations",
+        path: "/designations",
+        icon: Briefcase,
     },
     {
         title: "Attendance",

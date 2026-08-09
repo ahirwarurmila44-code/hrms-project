@@ -9,24 +9,22 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('departments', function (Blueprint $table) {
-
             $table->id();
 
-            $table->string('name')->unique();
+            $table->string('code', 20)->unique();
 
-            $table->string('code')->unique();
+            $table->string('name', 100);
 
             $table->text('description')->nullable();
 
             $table->enum('status', [
-                'active',
-                'inactive'
-            ])->default('active');
+                '1',
+                '0',
+            ])->default('1');
 
             $table->timestamps();
 
             $table->softDeletes();
-
         });
     }
 

@@ -7,9 +7,12 @@ const departmentService = {
      */
     getDepartments(params = {}) {
 
-        return api.get("/departments", {
-            params,
-        });
+        return api.get(
+            "/departments",
+            {
+                params,
+            }
+        );
 
     },
 
@@ -18,7 +21,9 @@ const departmentService = {
      */
     getDepartment(id) {
 
-        return api.get(`/departments/${id}`);
+        return api.get(
+            `/departments/${id}`
+        );
 
     },
 
@@ -27,7 +32,10 @@ const departmentService = {
      */
     createDepartment(data) {
 
-        return api.post("/departments", data);
+        return api.post(
+            "/departments",
+            data
+        );
 
     },
 
@@ -36,11 +44,17 @@ const departmentService = {
      */
     updateDepartment(id, data) {
 
-        return api.post(
+        return api.put(
             `/departments/${id}`,
             data
         );
 
+    },
+
+    toggleStatus(id) {
+        return api.patch(
+            `/departments/${id}/status`
+        );
     },
 
     /**
@@ -53,6 +67,10 @@ const departmentService = {
         );
 
     },
+
+    getDepartmentDropdown() {
+    return api.get("/departments/dropdown");
+},
 
 };
 

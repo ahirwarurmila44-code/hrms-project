@@ -1,7 +1,6 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-
-import employeeSchema from "../validation/employeeSchema";
+import { employeeSchema } from "../schemas/employeeSchema";
 
 export default function useEmployeeForm(employee = null) {
 

@@ -27,158 +27,115 @@ class DepartmentController extends Controller
         DepartmentListRequest $request
     ): JsonResponse {
 
-        $departments =
-            $this->departmentService->getDepartments(
-                $request->validated()
-            );
+        $departments = $this->departmentService->getDepartments(
+            $request->validated()
+        );
 
         return response()->json([
-
             'success' => true,
+            'message' => 'Departments fetched successfully.',
 
-            'message' =>
-                'Departments fetched successfully.',
-
-            'data' =>
-                DepartmentResource::collection(
-                    $departments
-                ),
+            'data' => DepartmentResource::collection(
+                $departments
+            ),
 
             'meta' => [
-
-                'current_page' =>
-                    $departments->currentPage(),
-
-                'last_page' =>
-                    $departments->lastPage(),
-
-                'per_page' =>
-                    $departments->perPage(),
-
-                'total' =>
-                    $departments->total(),
-
-                'from' =>
-                    $departments->firstItem(),
-
-                'to' =>
-                    $departments->lastItem(),
-
+                'current_page' => $departments->currentPage(),
+                'last_page'    => $departments->lastPage(),
+                'per_page'     => $departments->perPage(),
+                'total'        => $departments->total(),
+                'from'         => $departments->firstItem(),
+                'to'           => $departments->lastItem(),
             ],
-
         ]);
-
     }
 
-
     /**
-     * Store.
+     * Store department.
      */
     public function store(
         StoreDepartmentRequest $request
     ): JsonResponse {
 
-        $department =
-            $this->departmentService->store(
-                $request->validated()
-            );
+        $department = $this->departmentService->store(
+            $request->validated()
+        );
 
         return response()->json([
-
             'success' => true,
-
-            'message' =>
-                'Department created successfully.',
-
-            'data' =>
-                new DepartmentResource(
-                    $department
-                ),
-
+            'message' => 'Department created successfully.',
+            'data' => new DepartmentResource($department),
         ], 201);
-
     }
 
-
     /**
-     * Show.
+     * Show department.
      */
-    public function show(
-        int $id
-    ): JsonResponse {
-
-        $department =
-            $this->departmentService->getDepartment(
-                $id
-            );
+    public function show(int $id): JsonResponse
+    {
+        $department = $this->departmentService->getDepartment($id);
 
         return response()->json([
-
             'success' => true,
-
-            'message' =>
-                'Department fetched successfully.',
-
-            'data' =>
-                new DepartmentResource(
-                    $department
-                ),
-
+            'message' => 'Department fetched successfully.',
+            'data' => new DepartmentResource($department),
         ]);
-
     }
 
-
     /**
-     * Update.
+     * Update department.
      */
     public function update(
         UpdateDepartmentRequest $request,
         int $id
     ): JsonResponse {
 
-        $department =
-            $this->departmentService->update(
-                $id,
-                $request->validated()
-            );
-
-        return response()->json([
-
-            'success' => true,
-
-            'message' =>
-                'Department updated successfully.',
-
-            'data' =>
-                new DepartmentResource(
-                    $department
-                ),
-
-        ]);
-
-    }
-
-
-    /**
-     * Delete.
-     */
-    public function destroy(
-        int $id
-    ): JsonResponse {
-
-        $this->departmentService->delete(
-            $id
+        $department = $this->departmentService->update(
+            $id,
+            $request->validated()
         );
 
         return response()->json([
-
             'success' => true,
-
-            'message' =>
-                'Department deleted successfully.',
-
+            'message' => 'Department updated successfully.',
+            'data' => new DepartmentResource($department),
         ]);
+    }
 
+    /**
+     * Toggle department status.
+     */
+  /**
+ * Toggle department status.
+ */
+public function toggleStatus(int $id): JsonResponse
+{
+    $department =
+        $this->departmentService->toggleStatus($id);
+
+    return response()->json([
+        'success' => true,
+
+        'message' =>
+            (int) $department->status === 1
+                ? 'Department activated successfully.'
+                : 'Department deactivated successfully.',
+
+        'data' =>
+            new DepartmentResource($department),
+    ]);
+}
+
+    /**
+     * Delete department.
+     */
+    public function destroy(int $id): JsonResponse
+    {
+        $this->departmentService->delete($id);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Department deleted successfully.',
+        ]);
     }
 }

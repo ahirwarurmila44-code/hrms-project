@@ -19,6 +19,18 @@ import DepartmentEdit
 import DepartmentView
     from "../pages/Department/DepartmentView";
 
+import DesignationList
+    from "../pages/Designation/DesignationList";
+
+import DesignationCreate
+    from "../pages/Designation/DesignationCreate";
+
+import DesignationEdit
+    from "../pages/Designation/DesignationEdit";
+
+import DesignationView
+    from "../pages/Designation/DesignationView";
+
 const AppRoutes = () => {
     return (
         <Routes>
@@ -107,6 +119,34 @@ const AppRoutes = () => {
                 path="/departments/:id/edit"
                 element={<DepartmentEdit />}
             />
+
+            <Route
+    path="/designations"
+    element={
+        <DesignationList />
+    }
+/>
+
+<Route
+    path="/designations/create"
+    element={
+        <DesignationCreate />
+    }
+/>
+
+<Route
+    path="/designations/:id"
+    element={
+        <DesignationView />
+    }
+/>
+
+<Route
+    path="/designations/:id/edit"
+    element={
+        <DesignationEdit />
+    }
+/>
         </Routes>
     );
 };

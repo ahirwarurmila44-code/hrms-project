@@ -17,14 +17,14 @@ class Department extends Model
         'status',
     ];
 
-    /**
-     * Department employees.
-     */
-    public function employees(): HasMany
+    protected $casts = [
+        'status' => 'integer',
+    ];
+
+    public function designations(): HasMany
     {
         return $this->hasMany(
-            Employee::class,
-            'department_id'
+            Designation::class
         );
     }
 }

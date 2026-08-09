@@ -30,6 +30,12 @@ const Sidebar = () => {
                 >
                     Departments
                 </Link>
+                <Link
+                    to="/designations"
+                    className="block px-4 py-2 rounded hover:bg-gray-700"
+                >
+                    Designations
+                </Link>
 
             </nav>
         </aside>
