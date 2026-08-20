@@ -1,8 +1,33 @@
 <?php
 
+// return [
+
+//     'paths' => ['api/*', 'auth/*', 'sanctum/csrf-cookie'],
+// return [
+
+//    'paths' => [
+//     'api/*',
+//     'sanctum/csrf-cookie',
+// ],
+
+// 'allowed_origins' => [
+//     'http://127.0.0.1:5173',
+// ],
+
+// 'allowed_methods' => ['*'],
+
+// 'allowed_headers' => ['*'],
+
+// 'supports_credentials' => true,
+
+// ];
+
 return [
 
-    'paths' => ['api/*', 'auth/*', 'sanctum/csrf-cookie'],
+    'paths' => [
+        'api/*',
+        'sanctum/csrf-cookie',
+    ],
 
     'allowed_methods' => ['*'],
 

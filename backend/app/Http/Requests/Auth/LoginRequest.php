@@ -24,6 +24,8 @@ class LoginRequest extends FormRequest
                 'string',
                 'min:6',
             ],
+             'email' => ['required', 'email'],
+            'password' => ['required'],
         ];
     }
 }

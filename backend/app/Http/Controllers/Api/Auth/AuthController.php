@@ -13,17 +13,36 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use App\Http\Requests\Auth\RegisterRequest;
+use App\Traits\ApiResponse;
+use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
-    public function __construct(
-        protected AuthService $authService
-    ) {
-    }
+     use ApiResponse;
 
-    public function login(
-        LoginRequest $request
-    ): JsonResponse {
+    public function __construct( private AuthService $authService) {}
+
+     /**
+     * Register
+     */
+    public function register(RegisterRequest $request)
+    {
+        //  dd('Register Controller Hit');
+        $user = $this->authService->register(
+            $request->validated()
+        );
+
+        $user->load('role');
+
+        return $this->successResponse(
+            new UserResource($user),
+            'Registration successful.',
+            201
+        );
+    }
+    
+    public function login( LoginRequest $request): JsonResponse {
         $result = $this->authService->login(
             $request->email,
             $request->password
@@ -40,11 +59,21 @@ class AuthController extends Controller
                 $result['user']
             ),
         ]);
+
+        //  $user = $this->authService->login(
+        //     $request->validated()
+        // );
+
+        // $request->session()->regenerate();
+
+        // return $this->successResponse(
+        //     new UserResource($user),
+        //     'Login successful.'
+        // );
+
     }
 
-    public function me(
-        Request $request
-    ): JsonResponse {
+    public function me( Request $request): JsonResponse {
         $user = $request->user()
             ->load('role.permissions');
 
@@ -55,9 +84,7 @@ class AuthController extends Controller
         ]);
     }
 
-    public function logout(
-        Request $request
-    ): JsonResponse {
+    public function logout( Request $request): JsonResponse {
         $this->authService->logout(
             $request->user()
         );
@@ -67,11 +94,20 @@ class AuthController extends Controller
 
             'message' => 'Logged out successfully.',
         ]);
+
+        // Auth::logout();
+
+        // $request->session()->invalidate();
+
+        // $request->session()->regenerateToken();
+
+        // return $this->successResponse(
+        //     null,
+        //     'Logged out successfully.'
+        // );
     }
 
-    public function forgotPassword(
-        ForgotPasswordRequest $request
-    ): JsonResponse {
+    public function forgotPassword( ForgotPasswordRequest $request): JsonResponse {
         $status = Password::sendResetLink(
             $request->only('email')
         );
@@ -89,9 +125,7 @@ class AuthController extends Controller
         ]);
     }
 
-    public function resetPassword(
-        ResetPasswordRequest $request
-    ): JsonResponse {
+    public function resetPassword(ResetPasswordRequest $request): JsonResponse {
         $status = Password::reset(
             $request->only(
                 'email',
@@ -122,4 +156,42 @@ class AuthController extends Controller
             'message' => 'Password reset successfully.',
         ]);
     }
+
+    /**
+     * Login
+     */
+    // public function login(LoginRequest $request)
+    // {
+       
+        // =================================
+
+        // if (!Auth::attempt($credentials)) {
+        //     return response()->json([
+        //         'message' => 'Invalid credentials'
+        //     ], 401);
+        // }
+
+        // $request->session()->regenerate();
+
+        // return response()->json([
+        //     'message' => 'Login successful',
+        //     'user' => Auth::user(),
+        // ]);
+    // }
+
+     /**
+     * Profile
+     */
+    // public function profile(Request $request)
+    // {
+    //     return $this->successResponse(
+    //         new UserResource($request->user()->load('role')),
+    //         'User profile fetched successfully.'
+    //     );
+    // }
+
+    /**
+     * Logout
+     */
+   
 }

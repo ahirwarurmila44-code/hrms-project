@@ -158,49 +158,57 @@
 //     );
 // };
 
-import {
-    createContext,
-    useEffect,
-    useState,
-} from "react";
-
 import authApi from "../api/authApi";
+import { createContext, useContext, useEffect, useState} from "react";
+import { useNavigate } from "react-router-dom";
+import authService from "../services/authService";
 
-export const AuthContext =
-    createContext(null);
+const AuthContext = createContext();
+export const AuthContext = createContext(null);
 
-export const AuthProvider = ({
-    children,
-}) => {
-    const [user, setUser] =
-        useState(null);
+export const AuthProvider = ({children,}) => {
+    const [user, setUser] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const login = async (email,  password) => {
+        const data = await authApi.login({email, password, });
 
-    const [loading, setLoading] =
-        useState(true);
-
-    const login = async (
-        email,
-        password
-    ) => {
-        const data =
-            await authApi.login({
-                email,
-                password,
-            });
-
-        localStorage.setItem(
-            "hrms_token",
-            data.token
-        );
-
-        localStorage.setItem(
-            "hrms_user",
-            JSON.stringify(data.user)
-        );
-
+        localStorage.setItem("hrms_token", data.token );
+        localStorage.setItem( "hrms_user", JSON.stringify(data.user));
         setUser(data.user);
-
         return data;
+// export const AuthProvider = ({ children }) => {
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        checkAuth();
+    }, []);
+
+    const checkAuth = async () => {
+        try {
+            const currentUser = await authService.dashboard();
+            setUser(currentUser);
+        } catch (error) {
+            setUser(null);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const login = async (credentials) => {
+        await authService.login(credentials);
+
+        const currentUser =
+            await authService.dashboard();
+
+        setUser(currentUser);
+
+        navigate("/dashboard");
+    };
+
+    const register = async (details) => {
+        await authService.register(details);
+
+        navigate("/login");
     };
 
     const logout = async () => {
@@ -301,6 +309,15 @@ export const AuthProvider = ({
         );
     };
 
+    await authService.logout();
+        } catch (error) {
+            console.error("Logout Error:", error);
+        } finally {
+            setUser(null);
+            navigate("/login", { replace: true });
+        }
+    };
+
     return (
         <AuthContext.Provider
             value={{
@@ -311,9 +328,16 @@ export const AuthProvider = ({
                 hasRole,
                 hasPermission,
                 hasAnyPermission,
+                register,
+                logout,
+                checkAuth,
+                isAuthenticated: !!user,
             }}
         >
             {children}
         </AuthContext.Provider>
     );
-};
+// };
+// };
+
+export const useAuth = () => useContext(AuthContext);

@@ -1,0 +1,214 @@
+import { useState } from "react";
+import { useAuth } from "../../context/AuthContext";
+import api from "../../api/api";
+import { FaGoogle, FaApple, FaFacebookF } from "react-icons/fa";
+
+const LoginForm = () => {
+    const { login } = useAuth();
+
+    const [formData, setFormData] = useState({
+        email: "",
+        password: "",
+    });
+
+    const [errors, setErrors] = useState({});
+    const [serverError, setServerError] = useState("");
+    const [loading, setLoading] = useState(false);
+
+    const handleChange = (e) => {
+        setFormData({
+            ...formData,
+            [e.target.name]: e.target.value,
+        });
+
+        setErrors({
+            ...errors,
+            [e.target.name]: "",
+        });
+
+        setServerError("");
+    };
+
+    const validate = () => {
+        const newErrors = {};
+
+        if (!formData.email.trim()) {
+            newErrors.email = "Email is required";
+        }
+
+        if (!formData.password.trim()) {
+            newErrors.password = "Password is required";
+        }
+
+        return newErrors;
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        await api.get('/sanctum/csrf-cookie');
+        const validationErrors = validate();
+
+        if (Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+            return;
+        }
+
+        try {
+            setLoading(true);
+
+            await login(formData);
+
+        } catch (error) {
+            console.log("Full Error:", error);
+
+            if (error.response) {
+                console.log("Status:", error.response.status);
+                console.log("Data:", error.response.data);
+
+                if (error.response.status === 422) {
+                    setErrors(error.response.data.errors || {});
+                    setServerError(error.response.data.message || "Validation failed.");
+                } else if (error.response.status === 401) {
+                    setServerError("Invalid email or password.");
+                } else if (error.response.status === 419) {
+                    setServerError("CSRF token mismatch.");
+                } else if (error.response.status === 500) {
+                    setServerError(error.response.data.message || "Server error.");
+                } else {
+                    setServerError(`Error ${error.response.status}`);
+                }
+            } else if (error.request) {
+                setServerError("Laravel server is not responding.");
+            } else {
+                setServerError(error.message);
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+
+        <>
+        <h2 className="text-4xl font-bold text-center">
+
+                Agent Login
+
+            </h2>
+
+            <p className="mt-3 text-center text-gray-500">
+
+                Enter your credentials to continue
+
+            </p>
+     <br/>
+        <form onSubmit={handleSubmit}>
+
+            {serverError && (
+                <div className="alert alert-danger">
+                    {serverError}
+                </div>
+            )}
+
+            <div className="mb-3">
+                <label className="form-label">
+                    Email
+                </label>
+
+                <input
+                    type="email"
+                    name="email"
+                    className={`form-control ${errors.email ? "is-invalid" : ""}  w-full rounded-xl border border-gray-200 px-5 py-4 outline-none transition focus:border-amber-400` }
+                    value={formData.email}
+                    onChange={handleChange}
+                />
+
+                {errors.email && (
+                    <div className="invalid-feedback">
+                        {errors.email}
+                    </div>
+                )}
+            </div>
+
+            <div className="mb-3">
+                <label className="form-label">
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    name="password"
+                    className={`form-control ${errors.password ? "is-invalid" : ""} w-full rounded-xl border border-gray-200 px-5 py-4 outline-none transition focus:border-amber-400`}
+                    value={formData.password}
+                    onChange={handleChange}
+                />
+
+                {errors.password && (
+                    <div className="invalid-feedback">
+                        {errors.password}
+                    </div>
+                )}
+            </div>
+
+            <button
+                type="submit"
+                className="btn btn-primary w-100 mt-6 h-14 w-full rounded-xl bg-[#FFC979] font-semibold transition hover:bg-amber-400"
+                disabled={loading}
+            >
+                {loading ? "Signing In..." : "Login"}
+            </button>
+
+            <div className="my-8 flex items-center">
+
+                <div className="h-px flex-1 bg-gray-200"></div>
+
+                <span className="mx-4 text-gray-400">
+
+                    OR
+
+                </span>
+
+                <div className="h-px flex-1 bg-gray-200"></div>
+
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+
+                <button className="flex h-12 items-center justify-center rounded-xl border hover:bg-gray-50">
+
+                    <FaGoogle />
+
+                </button>
+
+                <button className="flex h-12 items-center justify-center rounded-xl border hover:bg-gray-50">
+
+                    <FaApple />
+
+                </button>
+
+                <button className="flex h-12 items-center justify-center rounded-xl border hover:bg-gray-50">
+
+                    <FaFacebookF />
+
+                </button>
+
+            </div>
+
+            <p className="mt-8 text-center text-gray-500">
+
+                Don't have an account?
+
+                <span className="ml-2 cursor-pointer font-semibold text-amber-500">
+
+                    Register
+
+                </span>
+
+            </p>
+
+        </form>
+           </>
+    );
+};
+
+export default LoginForm;

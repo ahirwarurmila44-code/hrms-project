@@ -11,6 +11,7 @@ return Application::configure(
 )
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+           // THIS LINE IS REQUIRED
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
@@ -23,9 +24,10 @@ return Application::configure(
             'permission' => CheckPermission::class,
         ]);
     })
-    ->withExceptions(function (
-        Exceptions $exceptions
-    ) {
+    ->withExceptions(function (Exceptions $exceptions) {
         //
-    })
-    ->create();
+    // ->withMiddleware(function (Middleware $middleware): void {
+    //      $middleware->statefulApi();
+    // })
+    // ->create();
+    });

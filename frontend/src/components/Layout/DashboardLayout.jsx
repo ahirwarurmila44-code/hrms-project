@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-
+import Sidebar from "./Sidebar";
+// import Navbar from "./Navbar";
 const DashboardLayout = ({ children }) => {
     const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -193,9 +194,30 @@ const DashboardLayout = ({ children }) => {
                 </header>
 
                 {/* Page Content */}
-                <main className="p-4 sm:p-6">
+                {/* <main className="p-4 sm:p-6">
 
-                    {children || <Outlet />}
+                    {children || <Outlet />} */}
+
+                    <main className="p-6">
+
+                        {children}
+
+                    </main>
+             </div>
+        </div>
+)}
+
+{/* </div> export default function DashboardLayout({ children }) {
+    return (
+        <div className="min-h-screen bg-slate-100 flex">
+
+            <Sidebar />
+
+            <div className="flex-1 flex flex-col">
+
+                /* <main className="p-6">
+
+                    {children}
 
                 </main>
 
@@ -203,6 +225,7 @@ const DashboardLayout = ({ children }) => {
 
         </div>
     );
-};
+};  */}
 
 export default DashboardLayout;
+// }

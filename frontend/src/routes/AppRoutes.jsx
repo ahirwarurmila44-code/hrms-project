@@ -1,13 +1,11 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-
-// Auth Pages
+// Route Guard
 import Login from "../pages/Auth/Login";
 import Register from "../pages/Auth/Register";
 
-// Dashboard
 import Dashboard from "../pages/Dashboard/Dashboard";
+import EmployeeList from "../pages/Employee/EmployeeList";
 
-// Route Guard
 import ProtectedRoute from "./ProtectedRoute";
 
 const AppRoutes = () => {
@@ -17,17 +15,22 @@ const AppRoutes = () => {
             {/* ==============================
                 PUBLIC ROUTES
             =============================== */}
-
+            {/* Default Route */}
             <Route
-                path="/login"
-                element={<Login />}
+                path="/"
+                element={<Navigate to="/register" replace />}
             />
 
+            {/* Public Routes */}
             <Route
                 path="/register"
                 element={<Register />}
             />
 
+            <Route
+                path="/login"
+                element={<Login />}
+            />
 
             {/* ==============================
                 PROTECTED ROUTES
@@ -47,7 +50,7 @@ const AppRoutes = () => {
                 ROOT ROUTE
             =============================== */}
 
-            <Route
+            {/* <Route
                 path="/"
                 element={
                     <Navigate
@@ -55,7 +58,7 @@ const AppRoutes = () => {
                         replace
                     />
                 }
-            />
+            /> */}
 
 
             {/* ==============================
@@ -69,6 +72,34 @@ const AppRoutes = () => {
                         to="/dashboard"
                         replace
                     />
+                }
+            />
+            {/* Protected Routes */}
+            <Route
+                path="/dashboard"
+                element={
+                    <ProtectedRoute>
+                        <Dashboard />
+                    </ProtectedRoute>
+                }
+            />
+
+            <Route
+                path="/employees"
+                element={
+                    <ProtectedRoute>
+                        <EmployeeList />
+                    </ProtectedRoute>
+                }
+            />
+
+            {/* 404 */}
+            <Route
+                path="*"
+                element={
+                    <h2 className="text-center mt-5">
+                        404 - Page Not Found
+                    </h2>
                 }
             />
 

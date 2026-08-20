@@ -3,7 +3,18 @@
 use App\Http\Controllers\Api\Auth\AuthController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\EmployeeController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+// use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\Api\Profile\ProfileController;
+use App\Http\Controllers\Api\Dashboard\DashboardController;
 
+// require __DIR__.'/auth.php';
+// require __DIR__.'/employee.php';
+// require __DIR__.'/department.php';
+// require __DIR__.'/attendance.php';
+// require __DIR__.'/payroll.php';
+// require __DIR__.'/leave.php';
+// require __DIR__.'/recruitment.php';
 /*
 |--------------------------------------------------------------------------
 | Public Authentication Routes
@@ -28,12 +39,10 @@ Route::prefix('auth')->group(function () {
     );
 });
 
+// Route::prefix('auth')->group(function () {
 
-/*
-|--------------------------------------------------------------------------
-| Protected Routes
-|--------------------------------------------------------------------------
-*/
+    // Route::post('/register', [AuthController::class, 'register']);
+    // Route::post('/login', [AuthController::class, 'login']);
 
 Route::middleware('auth:sanctum')
     ->group(function () {
@@ -44,6 +53,13 @@ Route::middleware('auth:sanctum')
                 '/me',
                 [AuthController::class, 'me']
             );
+    Route::middleware('auth:sanctum')->group(function () {
+
+        Route::get('/profile', [ProfileController::class, 'profile']);
+        Route::get('/dashboard', [DashboardController::class, 'index']);
+        Route::post('/logout', [AuthController::class, 'logout']);
+
+    });
 
             Route::post(
                 '/logout',
