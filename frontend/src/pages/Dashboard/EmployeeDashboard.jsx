@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import api from "../../services/axios";
+import api from "../../api/axios";
 import DashboardLayout from "../../components/Layout/DashboardLayout";
 import StatCard from "../../components/Dashboard/StatCard";
 
@@ -186,3 +186,4 @@ const EmployeeDashboard = () => {
 };
 
 export default EmployeeDashboard;
+

@@ -1,11 +1,11 @@
-// import EmployeeDashboard from "./EmployeeDashboard";
+import EmployeeDashboard from "./EmployeeDashboard";
 
-// import HEDashboard from "./HEDashboard";
+import HEDashboard from "./HEDashboard";
 
-// import ManagerDashboard from "./ManagerDashboard";
+import ManagerDashboard from "./ManagerDashboard";
 
-// import { useAuth } from "../hooks/useAuth";
-// import Dashboard from "../pages/Dashboard/Dashboard";
+import { useAuth } from "../hooks/useAuth";
+import Dashboard from "../pages/Dashboard/Dashboard";
 
 const Dashboard = () => {
     const { user } = useAuth();
@@ -35,4 +35,12 @@ const Dashboard = () => {
     }
 };
 
-export default Dashboard;
+export default Dashboard;// import EmployeeDashboard from "./EmployeeDashboard";
+
+// import HEDashboard from "./HEDashboard";
+
+// import ManagerDashboard from "./ManagerDashboard";
+
+// import { useAuth } from "../hooks/useAuth";
+// import Dashboard from "../pages/Dashboard/Dashboard";
+
