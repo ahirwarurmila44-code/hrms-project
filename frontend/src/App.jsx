@@ -1,12 +1,76 @@
 import { AuthProvider } from "./context/AuthContext";
 import AppRoutes from "./routes/AppRoutes";
+import {BrowserRouter, Navigate, Route, Routes,} from "react-router-dom";
+import Login from "./pages/Auth/Login";
+import Dashboard from "./pages/Dashboard/Dashboard";
+import ProtectedRoute from "./components/Auth/ProtectedRoute";
+// function App() {
+//     return (
+//         <AuthProvider>
+//             <AppRoutes />
+//         </AuthProvider>
+//     );
+// }
 
-function App() {
+// export default App;
+const Unauthorized = () => {
     return (
-        <AuthProvider>
-            <AppRoutes />
-        </AuthProvider>
+        <div className="flex min-h-screen items-center justify-center">
+            <div className="text-center">
+                <h1 className="text-3xl font-bold">
+                    403
+                </h1>
+
+                <p className="text-gray-500">
+                    You are not authorized to access
+                    this page.
+                </p>
+            </div>
+        </div>
     );
-}
+};
+
+const App = () => {
+    return (
+        <BrowserRouter>
+            <AuthProvider>
+                <Routes>
+                    <Route
+                        path="/login"
+                        element={<Login />}
+                    />
+
+                    <Route
+                        path="/unauthorized"
+                        element={<Unauthorized />}
+                    />
+
+                    <Route
+                        element={
+                            <ProtectedRoute />
+                        }
+                    >
+                        <Route
+                            path="/dashboard"
+                            element={
+                                <Dashboard />
+                            }
+                        />
+                    </Route>
+
+                    <Route
+                        path="*"
+                        element={
+                            <Navigate
+                                to="/dashboard"
+                                replace
+                            />
+                        }
+                    />
+                </Routes>
+            </AuthProvider>
+        </BrowserRouter>
+    );
+};
 
 export default App;

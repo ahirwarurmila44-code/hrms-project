@@ -16,11 +16,9 @@ class UserResource extends JsonResource
     // {
     //     return parent::toArray($request);
     // }
-
     public function toArray(Request $request): array
     {
         return [
-
             'id' => $this->id,
 
             'name' => $this->name,
@@ -35,6 +33,21 @@ class UserResource extends JsonResource
 
             'created_at' => $this->created_at,
 
+            'is_active' => $this->is_active,
+
+            'role' => $this->role ? [
+                'id' => $this->role->id,
+                'name' => $this->role->name,
+                'slug' => $this->role->slug,
+            ] : null,
+
+            'permissions' => $this->role
+                ? $this->role->permissions
+                    ->pluck('slug')
+                    ->values()
+                : [],
+
+            'created_at' => $this->created_at,
         ];
     }
 }

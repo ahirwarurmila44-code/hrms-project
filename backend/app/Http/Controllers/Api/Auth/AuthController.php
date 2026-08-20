@@ -10,13 +10,19 @@ use App\Services\AuthService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Requests\Auth\ForgotPasswordRequest;
+use App\Http\Requests\Auth\ResetPasswordRequest;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
     use ApiResponse;
 
     public function __construct(
-        private AuthService $authService
+        protected AuthService $authService
     ) {}
 
     /**
@@ -41,12 +47,8 @@ class AuthController extends Controller
     /**
      * Login
      */
-    public function login(LoginRequest $request)
+    public function login(LoginRequest $request ): JsonResponse 
     {
-    //      dd(
-    //     $request->hasSession(),
-    //     $request->route()->gatherMiddleware()
-    // );
         $user = $this->authService->login(
             $request->validated()
         );
@@ -57,6 +59,23 @@ class AuthController extends Controller
             new UserResource($user),
             'Login successful.'
         );
+
+        // $result = $this->authService->login(
+        //     $request->email,
+        //     $request->password
+        // );
+
+        // return response()->json([
+        //     'success' => true,
+
+        //     'message' => 'Login successful.',
+
+        //     'token' => $result['token'],
+
+        //     'user' => new UserResource(
+        //         $result['user']
+        //     ),
+        // ]);
 
         // =================================
 
@@ -74,6 +93,20 @@ class AuthController extends Controller
         // ]);
     }
 
+    public function me(
+        Request $request
+    ): JsonResponse {
+        $user = $request->user()
+            ->load('role.permissions');
+
+        return response()->json([
+            'success' => true,
+
+            'user' => new UserResource($user),
+        ]);
+    }
+
+     
      /**
      * Profile
      */
@@ -88,7 +121,7 @@ class AuthController extends Controller
     /**
      * Logout
      */
-    public function logout(Request $request)
+    public function logout(Request $request): JsonResponse
     {
         Auth::logout();
 
@@ -100,5 +133,69 @@ class AuthController extends Controller
             null,
             'Logged out successfully.'
         );
+
+        // $this->authService->logout(
+        //     $request->user()
+        // );
+
+        // return response()->json([
+        //     'success' => true,
+
+        //     'message' => 'Logged out successfully.',
+        // ]);
+    }
+
+    public function forgotPassword(
+        ForgotPasswordRequest $request
+    ): JsonResponse {
+        $status = Password::sendResetLink(
+            $request->only('email')
+        );
+
+        if ($status !== Password::RESET_LINK_SENT) {
+            return response()->json([
+                'success' => false,
+                'message' => __($status),
+            ], 422);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Password reset link sent.',
+        ]);
+    }
+
+    public function resetPassword(
+        ResetPasswordRequest $request
+    ): JsonResponse {
+        $status = Password::reset(
+            $request->only(
+                'email',
+                'password',
+                'password_confirmation',
+                'token'
+            ),
+            function ($user, $password) {
+                $user->forceFill([
+                    'password' => Hash::make($password),
+
+                    'remember_token' => Str::random(60),
+                ])->save();
+
+                $user->tokens()->delete();
+            }
+        );
+
+        if ($status !== Password::PASSWORD_RESET) {
+            return response()->json([
+                'success' => false,
+                'message' => __($status),
+            ], 422);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Password reset successfully.',
+        ]);
     }
 }
