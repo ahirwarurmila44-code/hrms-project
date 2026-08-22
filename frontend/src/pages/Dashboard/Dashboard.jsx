@@ -1,9 +1,8 @@
+
 import { useAuth } from "../../hooks/useAuth";
-
+import DashboardLayout from "../../components/Layout/DashboardLayout";
 import SuperAdminDashboard from "./roles/SuperAdminDashboard";
-
 import HRManagerDashboard from "./roles/HRManagerDashboard";
-
 import ManagerDashboard from "./roles/ManagerDashboard";
 
 import EmployeeDashboard from "./roles/EmployeeDashboard";
@@ -60,3 +59,4 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
+

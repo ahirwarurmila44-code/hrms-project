@@ -1,3 +1,20 @@
+import Sidebar from "./Sidebar";
+// import Navbar from "./Navbar";
+
+export default function DashboardLayout({ children }) {
+    return (
+        <div className="min-h-screen bg-slate-100 flex">
+
+            <Sidebar />
+
+            <div className="flex-1 flex flex-col">
+
+                {/* <Navbar /> */}
+
+                <main className="p-6">
+
+                    {children}
+
 import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 
@@ -197,6 +214,8 @@ const DashboardLayout = () => {
 
         {/* User */}
 
+                </main>
+
         <div className="border-b border-gray-700 px-5 py-5">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 font-semibold">
@@ -214,6 +233,7 @@ const DashboardLayout = () => {
             </div>
           </div>
         </div>
+<<<<<<< HEAD
 
         {/* Navigation */}
 
@@ -351,3 +371,4 @@ const DashboardLayout = () => {
 };
 
 export default DashboardLayout;
+
