@@ -11,24 +11,35 @@ class CheckPermission
     public function handle(
         Request $request,
         Closure $next,
-        ...$permissions
+        string ...$permissions
     ): Response {
+
         $user = $request->user();
 
         if (!$user) {
+
             return response()->json([
+                'success' => false,
                 'message' => 'Unauthenticated.',
             ], 401);
         }
 
-        foreach ($permissions as $permission) {
-            if ($user->hasPermission($permission)) {
-                return $next($request);
-            }
+        if ($user->isSuperAdmin()) {
+            return $next($request);
         }
 
-        return response()->json([
-            'message' => 'You do not have the required permission.',
-        ], 403);
+        if (
+            !$user->hasAnyPermission(
+                $permissions
+            )
+        ) {
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Forbidden.',
+            ], 403);
+        }
+
+        return $next($request);
     }
 }

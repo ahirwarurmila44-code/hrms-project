@@ -11,19 +11,24 @@ class CheckRole
     public function handle(
         Request $request,
         Closure $next,
-        ...$roles
+        string ...$roles
     ): Response {
+
         $user = $request->user();
 
         if (!$user) {
+
             return response()->json([
+                'success' => false,
                 'message' => 'Unauthenticated.',
             ], 401);
         }
 
         if (!$user->hasRole($roles)) {
+
             return response()->json([
-                'message' => 'You do not have permission to access this resource.',
+                'success' => false,
+                'message' => 'Forbidden.',
             ], 403);
         }
 

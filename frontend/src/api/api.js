@@ -11,13 +11,9 @@ const api = axios.create({
     },
 });
 
-/**
- * ============================================================
- * REQUEST INTERCEPTOR
- * ============================================================
- */
 api.interceptors.request.use(
     (config) => {
+
         const token =
             localStorage.getItem("hrms_token");
 
@@ -27,24 +23,25 @@ api.interceptors.request.use(
         }
 
         return config;
-    },
-    (error) => {
-        return Promise.reject(error);
     }
 );
 
-/**
- * ============================================================
- * RESPONSE INTERCEPTOR
- * ============================================================
- */
 api.interceptors.response.use(
     (response) => response,
 
     (error) => {
-        if (error.response?.status === 401) {
-            localStorage.removeItem("hrms_token");
-            localStorage.removeItem("hrms_user");
+
+        if (
+            error.response?.status === 401
+        ) {
+
+            localStorage.removeItem(
+                "hrms_token"
+            );
+
+            localStorage.removeItem(
+                "hrms_user"
+            );
         }
 
         return Promise.reject(error);

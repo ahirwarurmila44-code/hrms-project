@@ -9,169 +9,180 @@ use App\Http\Controllers\Api\Profile\ProfileController;
 use App\Http\Controllers\Api\Dashboard\DashboardController;
 
 // require __DIR__.'/auth.php';
+
+/*
+|--------------------------------------------------------------------------
+| Public Authentication
+|--------------------------------------------------------------------------
+*/
+
 Route::prefix('auth')->group(function () {
 
-    // Public
-    Route::post('/login', [
-        AuthController::class,
-        'login'
-    ]);
+    Route::post(
+        '/login',
+        [AuthController::class, 'login']
+    );
 
-    Route::post('/register', [
-        AuthController::class,
-        'register'
-    ]);
-
-    Route::post('/forgot-password', [
-        AuthController::class,
-        'forgotPassword'
-    ]);
-
-    Route::post('/reset-password', [
-        AuthController::class,
-        'resetPassword'
-    ]);
+    Route::post(
+        '/register',
+        [AuthController::class, 'register']
+    );
+});
 
 
-    // Protected authentication
-    Route::middleware('auth:sanctum')->group(function () {
+/*
+|--------------------------------------------------------------------------
+| Authenticated Routes
+|--------------------------------------------------------------------------
+*/
 
-        Route::get('/me', [
-            AuthController::class,
-            'me'
-        ]);
+Route::middleware([
+    'auth:sanctum',
+    'active',
+])->group(function () {
 
-        Route::get('/profile', [
-            ProfileController::class,
-            'profile'
-        ]);
+    /*
+    |--------------------------------------------------------------------------
+    | Authentication
+    |--------------------------------------------------------------------------
+    */
 
-        Route::post('/logout', [
-            AuthController::class,
-            'logout'
-        ]);
+    Route::prefix('auth')->group(function () {
 
+        Route::get(
+            '/me',
+            [AuthController::class, 'me']
+        );
+
+        Route::post(
+            '/logout',
+            [AuthController::class, 'logout']
+        );
     });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Dashboard
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/dashboard',
+        [DashboardController::class, 'dashboard']
+    );
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Employees
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get(
+        '/employees',
+        [EmployeeController::class, 'index']
+    )->middleware(
+        'permission:employees.view'
+    );
+
+    Route::post(
+        '/employees',
+        [EmployeeController::class, 'store']
+    )->middleware(
+        'permission:employees.create'
+    );
+
+    Route::get(
+        '/employees/{employee}',
+        [EmployeeController::class, 'show']
+    )->middleware(
+        'permission:employees.view'
+    );
+
+    Route::put(
+        '/employees/{employee}',
+        [EmployeeController::class, 'update']
+    )->middleware(
+        'permission:employees.update'
+    );
+
+    Route::delete(
+        '/employees/{employee}',
+        [EmployeeController::class, 'destroy']
+    )->middleware(
+        'permission:employees.delete'
+    );
 });
-
-
-/**
- * Dashboard
- */
-Route::middleware('auth:sanctum')->group(function () {
-
-    Route::get('/dashboard', [
-        DashboardController::class,
-        'dashboard'
-    ]);
-
-});
-
 /*
 |--------------------------------------------------------------------------
 | Protected API Routes
 |--------------------------------------------------------------------------
 */
 
-Route::middleware('auth:sanctum')->group(function () {
+// Route::middleware('auth:sanctum')->group(function () {
 
-    Route::get('/dashboard', [DashboardController::class, 'dashboard']);
+//     Route::middleware('role:super_admin')
+//         ->prefix('admin')
+//         ->group(function () {
 
-    /*
-    |--------------------------------------------------------------------------
-    | Super Admin
-    |--------------------------------------------------------------------------
-    */
+//             Route::get('/dashboard', function () {
+//                 return response()->json([
+//                     'success' => true,
+//                     'message' => 'Super Admin dashboard',
+//                 ]);
+//             });
 
-    Route::middleware('role:super_admin')
-        ->prefix('admin')
-        ->group(function () {
+//         });
 
-            Route::get('/dashboard', function () {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Super Admin dashboard',
-                ]);
-            });
+//     Route::get('/employees', [EmployeeController::class, 'index'])
+//         ->middleware('permission:employees.view');
 
-        });
+//     Route::post('/employees', [EmployeeController::class, 'store'])
+//         ->middleware('permission:employees.create');
 
+//     Route::get('/employees/{employee}', [EmployeeController::class, 'show'])
+//         ->middleware('permission:employees.view');
 
-    /*
-    |--------------------------------------------------------------------------
-    | Employee Management
-    |--------------------------------------------------------------------------
-    */
+//     Route::put('/employees/{employee}', [EmployeeController::class, 'update'])
+//         ->middleware('permission:employees.update');
 
-    Route::get('/employees', [EmployeeController::class, 'index'])
-        ->middleware('permission:employees.view');
+//     Route::delete('/employees/{employee}', [EmployeeController::class, 'destroy'])
+//         ->middleware('permission:employees.delete');
 
-    Route::post('/employees', [EmployeeController::class, 'store'])
-        ->middleware('permission:employees.create');
+//     Route::post('/leaves', function () {
+//         return response()->json([
+//             'success' => true,
+//             'message' => 'Leave applied',
+//         ]);
+//     })->middleware('permission:leave.apply');
 
-    Route::get('/employees/{employee}', [EmployeeController::class, 'show'])
-        ->middleware('permission:employees.view');
+//     Route::post('/leaves/{leave}/approve', function () {
+//         return response()->json([
+//             'success' => true,
+//             'message' => 'Leave approved',
+//         ]);
+//     })->middleware('permission:leave.approve');
 
-    Route::put('/employees/{employee}', [EmployeeController::class, 'update'])
-        ->middleware('permission:employees.update');
+//     Route::get('/payroll', function () {
+//         return response()->json([
+//             'success' => true,
+//             'message' => 'Payroll list',
+//         ]);
+//     })->middleware('permission:payroll.view');
 
-    Route::delete('/employees/{employee}', [EmployeeController::class, 'destroy'])
-        ->middleware('permission:employees.delete');
+//     Route::post('/payroll', function () {
+//         return response()->json([
+//             'success' => true,
+//             'message' => 'Payroll created',
+//         ]);
+//     })->middleware('permission:payroll.create');
 
+//     Route::get('/reports', function () {
+//         return response()->json([
+//             'success' => true,
+//             'message' => 'Reports',
+//         ]);
+//     })->middleware('permission:reports.view');
 
-    /*
-    |--------------------------------------------------------------------------
-    | Leave Management
-    |--------------------------------------------------------------------------
-    */
-
-    Route::post('/leaves', function () {
-        return response()->json([
-            'success' => true,
-            'message' => 'Leave applied',
-        ]);
-    })->middleware('permission:leave.apply');
-
-    Route::post('/leaves/{leave}/approve', function () {
-        return response()->json([
-            'success' => true,
-            'message' => 'Leave approved',
-        ]);
-    })->middleware('permission:leave.approve');
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Payroll
-    |--------------------------------------------------------------------------
-    */
-
-    Route::get('/payroll', function () {
-        return response()->json([
-            'success' => true,
-            'message' => 'Payroll list',
-        ]);
-    })->middleware('permission:payroll.view');
-
-    Route::post('/payroll', function () {
-        return response()->json([
-            'success' => true,
-            'message' => 'Payroll created',
-        ]);
-    })->middleware('permission:payroll.create');
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | Reports
-    |--------------------------------------------------------------------------
-    */
-
-    Route::get('/reports', function () {
-        return response()->json([
-            'success' => true,
-            'message' => 'Reports',
-        ]);
-    })->middleware('permission:reports.view');
-
-});
+// });

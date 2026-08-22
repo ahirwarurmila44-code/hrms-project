@@ -1,9 +1,13 @@
 import { Navigate, Outlet } from "react-router-dom";
 
+import { useRole } from "../../hooks/useRole";
+
 import { useAuth } from "../../hooks/useAuth";
 
-const RoleRoute = ({ roles = [] }) => {
-  const { user, loading, hasRole } = useAuth();
+const RoleRoute = ({ roles }) => {
+  const { user, loading } = useAuth();
+
+  const { hasRole } = useRole();
 
   if (loading) {
     return (
@@ -13,16 +17,10 @@ const RoleRoute = ({ roles = [] }) => {
     );
   }
 
-  /**
-   * Authentication guard
-   */
   if (!user) {
     return <Navigate to="/login" replace />;
   }
 
-  /**
-   * Authorization guard
-   */
   if (!hasRole(roles)) {
     return <Navigate to="/unauthorized" replace />;
   }

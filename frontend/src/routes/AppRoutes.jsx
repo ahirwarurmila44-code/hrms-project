@@ -1,64 +1,47 @@
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
 
-// Public
+import ProtectedRoute from "./guards/ProtectedRoute";
+
+import GuestRoute from "./guards/GuestRoute";
+
+import PermissionRoute from "./guards/PermissionRoute";
+
 import Login from "../pages/Auth/Login";
-import Register from "../pages/Auth/Register";
 
-// Dashboard
 import Dashboard from "../pages/Dashboard/Dashboard";
 
-// Employee
-import EmployeeList from "../pages/Employee/EmployeeList";
-
-// Layout
-import DashboardLayout from "../components/Layout/DashboardLayout";
-
-// Guard
-import ProtectedRoute from "./ProtectedRoute";
-
-// Pages
 import Profile from "../pages/Profile/Profile";
-import Attendance from "../pages/Attendance/Attendance";
-import Leave from "../pages/Leave/Leave";
-import Payslips from "../pages/Payslips/Payslips";
+
+import Employees from "../pages/Employees/Employees";
+
+import Unauthorized from "../pages/Errors/Unauthorized";
 
 const AppRoutes = () => {
   return (
     <Routes>
-     
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
+      {/* Guest */}
+
+      <Route element={<GuestRoute />}>
+        <Route path="/login" element={<Login />} />
+      </Route>
+
+      {/* Authenticated */}
 
       <Route element={<ProtectedRoute />}>
-        <Route element={<DashboardLayout />}>
-          <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/dashboard" element={<Dashboard />} />
 
-          <Route path="/profile" element={<Profile />} />
+        <Route path="/profile" element={<Profile />} />
 
-          <Route path="/attendance" element={<Attendance />} />
+        {/* Employee permission */}
 
-          <Route path="/leave" element={<Leave />} />
-
-          <Route path="/payslips" element={<Payslips />} />
-
-          <Route path="/employees" element={<EmployeeList />} />
+        <Route element={<PermissionRoute permission="employees.view" />}>
+          <Route path="/employees" element={<Employees />} />
         </Route>
       </Route>
 
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      {/* Errors */}
 
-      <Route
-        path="*"
-        element={
-          <div className="min-h-screen flex items-center justify-center">
-            <div className="text-center">
-              <h1 className="text-4xl font-bold">404</h1>
-
-              <p className="mt-2 text-gray-500">Page Not Found</p>
-            </div>
-          </div>
-        }
-      />
+      <Route path="/unauthorized" element={<Unauthorized />} />
     </Routes>
   );
 };

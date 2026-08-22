@@ -7,8 +7,10 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class UserResource extends JsonResource
 {
-    public function toArray(Request $request): array
-    {
+    public function toArray(
+        Request $request
+    ): array {
+
         return [
             'id' => $this->id,
 
@@ -18,33 +20,31 @@ class UserResource extends JsonResource
 
             'phone' => $this->phone,
 
-            'is_active' => $this->is_active,
+            'is_active' =>
+                $this->is_active,
 
             'role' => $this->whenLoaded(
                 'role',
-                fn() => [
-                    'id' => $this->role->id,
+                function () {
 
-                    'name' => $this->role->name,
+                    return [
+                        'id' =>
+                            $this->role->id,
 
-                    'slug' => $this->role->slug,
+                        'name' =>
+                            $this->role->name,
 
-                    'permissions' =>
-                        $this->role->permissions
-                            ->map(
-                                fn($permission) =>
-                                $permission->slug
-                            )
-                            ->values()
-                            ->all(),
-                ]
+                        'slug' =>
+                            $this->role->slug,
+
+                        'permissions' =>
+                            $this->role
+                                ->permissions
+                                ->pluck('slug')
+                                ->values(),
+                    ];
+                }
             ),
-
-            'created_at' =>
-                $this->created_at?->toISOString(),
-
-            'updated_at' =>
-                $this->updated_at?->toISOString(),
         ];
     }
 }

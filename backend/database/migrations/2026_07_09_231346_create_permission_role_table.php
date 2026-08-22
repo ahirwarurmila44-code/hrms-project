@@ -12,18 +12,18 @@ return new class extends Migration
             $table->id();
 
             $table->foreignId('role_id')
-                ->constrained('roles')
+                ->constrained('roles', indexName: 'rp_role_fk')
                 ->cascadeOnDelete();
 
             $table->foreignId('permission_id')
-                ->constrained('permissions')
+                ->constrained('permissions', indexName: 'rp_permission_fk')
                 ->cascadeOnDelete();
-
             $table->timestamps();
 
             $table->unique(
-                ['role_id', 'permission_id'],
-                'role_permission_unique'
+                ['role_id', 
+                 'permission_id'],
+                 'role_permission_unique'
             );
         });
     }

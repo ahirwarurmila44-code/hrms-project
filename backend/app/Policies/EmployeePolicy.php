@@ -2,13 +2,15 @@
 
 namespace App\Policies;
 
-use App\Models\User;
 use App\Models\Employee;
+use App\Models\User;
 
 class EmployeePolicy
 {
-    public function viewAny(User $user): bool
-    {
+    public function viewAny(
+        User $user
+    ): bool {
+
         return $user->hasPermission(
             'employees.view'
         );
@@ -18,23 +20,16 @@ class EmployeePolicy
         User $user,
         Employee $employee
     ): bool {
-        if ($user->hasRole('super_admin')) {
-            return true;
-        }
 
-        if ($user->hasRole('hr')) {
-            return true;
-        }
-
-        if ($user->hasRole('manager')) {
-            return $employee->manager_id === $user->id;
-        }
-
-        return false;
+        return $user->hasPermission(
+            'employees.view'
+        );
     }
 
-    public function create(User $user): bool
-    {
+    public function create(
+        User $user
+    ): bool {
+
         return $user->hasPermission(
             'employees.create'
         );
@@ -44,6 +39,7 @@ class EmployeePolicy
         User $user,
         Employee $employee
     ): bool {
+
         return $user->hasPermission(
             'employees.update'
         );
@@ -53,6 +49,7 @@ class EmployeePolicy
         User $user,
         Employee $employee
     ): bool {
+
         return $user->hasPermission(
             'employees.delete'
         );

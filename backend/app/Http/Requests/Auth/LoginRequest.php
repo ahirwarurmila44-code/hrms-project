@@ -17,15 +17,14 @@ class LoginRequest extends FormRequest
             'email' => [
                 'required',
                 'email',
+                'max:255',
             ],
 
             'password' => [
                 'required',
                 'string',
-                'min:6',
+                'min:8',
             ],
-            //  'email' => ['required', 'email'],
-            // 'password' => ['required'],
         ];
     }
 }

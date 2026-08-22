@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\CheckActiveUser;
 use App\Http\Middleware\CheckPermission;
 use App\Http\Middleware\CheckRole;
 use Illuminate\Foundation\Application;
@@ -15,20 +16,20 @@ return Application::configure(
         commands: __DIR__ . '/../routes/console.php',
         health: '/up',
     )
-
     ->withMiddleware(function (Middleware $middleware) {
 
         $middleware->alias([
-            'role' => CheckRole::class,
-            'permission' => CheckPermission::class,
+            'role' =>
+                CheckRole::class,
+
+            'permission' =>
+                CheckPermission::class,
+
+            'active' =>
+                CheckActiveUser::class,
         ]);
-
-        // DO NOT enable this if you are using Bearer Token authentication
-        // $middleware->statefulApi();
     })
-
     ->withExceptions(function (Exceptions $exceptions) {
         //
     })
-
     ->create();

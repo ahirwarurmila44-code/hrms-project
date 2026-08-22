@@ -3,162 +3,85 @@
 namespace App\Http\Controllers\Api\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Http\Requests\Auth\LoginRequest;
-use App\Http\Requests\Auth\ResetPasswordRequest;
-use App\Http\Resources\UserResource;
-use App\Services\AuthService;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use App\Http\Requests\Auth\RegisterRequest;
+use App\Http\Resources\UserResource;
+use App\Services\Auth\AuthService;
 use App\Traits\ApiResponse;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
 
 class AuthController extends Controller
 {
-     use ApiResponse;
+    use ApiResponse;
 
-    public function __construct( private AuthService $authService) {}
+    public function __construct(
+        protected AuthService $authService
+    ) {
+    }
 
-     /**
-     * Register
-     */
-    public function register(RegisterRequest $request)
-    {
-        //  dd('Register Controller Hit');
-        $user = $this->authService->register(
-            $request->validated()
-        );
+    public function login(
+        LoginRequest $request
+    ) {
 
-        $user->load('role');
+        $result =
+            $this->authService->login(
+                $request->email,
+                $request->password
+            );
 
-        return $this->successResponse(
+        return $this->success([
+            'token' => $result['token'],
+
+            'user' =>
+                new UserResource(
+                    $result['user']
+                ),
+        ], 'Login successful');
+    }
+
+    public function register(
+        RegisterRequest $request
+    ) {
+
+        $user =
+            $this->authService->register(
+                $request->validated()
+            );
+
+        return $this->success(
             new UserResource($user),
-            'Registration successful.',
+            'Registration successful',
             201
         );
     }
-    
-    public function login( LoginRequest $request): JsonResponse {
-        $result = $this->authService->login(
-            $request->email,
-            $request->password
-        );
 
-        return response()->json([
-            'success' => true,
+    public function me(
+        Request $request
+    ) {
 
-            'message' => 'Login successful.',
-
-            'token' => $result['token'],
-
-            'user' => new UserResource(
-                $result['user']
-            ),
-        ]);
-
-        //  $user = $this->authService->login(
-        //     $request->validated()
-        // );
-
-        // $request->session()->regenerate();
-
-        // return $this->successResponse(
-        //     new UserResource($user),
-        //     'Login successful.'
-        // );
-
-    }
-
-    public function me(Request $request)
-    {
         $user = $request
             ->user()
-            ->load('role.permissions');
+            ->load([
+                'role.permissions'
+            ]);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Authenticated user',
-            'data' => [
-                'user' => $user,
-            ],
+        return $this->success([
+            'user' =>
+                new UserResource($user)
         ]);
     }
 
-    public function logout( Request $request): JsonResponse {
+    public function logout(
+        Request $request
+    ) {
+
         $this->authService->logout(
             $request->user()
         );
 
-        return response()->json([
-            'success' => true,
-
-            'message' => 'Logged out successfully.',
-        ]);
-
-        // Auth::logout();
-
-        // $request->session()->invalidate();
-
-        // $request->session()->regenerateToken();
-
-        // return $this->successResponse(
-        //     null,
-        //     'Logged out successfully.'
-        // );
-    }
-
-    public function forgotPassword( ForgotPasswordRequest $request): JsonResponse {
-        $status = Password::sendResetLink(
-            $request->only('email')
+        return $this->success(
+            null,
+            'Logout successful'
         );
-
-        if ($status !== Password::RESET_LINK_SENT) {
-            return response()->json([
-                'success' => false,
-                'message' => __($status),
-            ], 422);
-        }
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Password reset link sent.',
-        ]);
     }
-
-    public function resetPassword(ResetPasswordRequest $request): JsonResponse {
-        $status = Password::reset(
-            $request->only(
-                'email',
-                'password',
-                'password_confirmation',
-                'token'
-            ),
-            function ($user, $password) {
-                $user->forceFill([
-                    'password' => Hash::make($password),
-
-                    'remember_token' => Str::random(60),
-                ])->save();
-
-                $user->tokens()->delete();
-            }
-        );
-
-        if ($status !== Password::PASSWORD_RESET) {
-            return response()->json([
-                'success' => false,
-                'message' => __($status),
-            ], 422);
-        }
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Password reset successfully.',
-        ]);
-    }
-
 }

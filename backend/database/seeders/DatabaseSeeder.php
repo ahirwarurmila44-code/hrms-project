@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -13,28 +13,103 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            RolePermissionSeeder::class,
+            RoleSeeder::class,
+            PermissionSeeder::class,
         ]);
 
-        $superAdminRole = Role::where(
+        $this->assignPermissions();
+
+        $adminRole = Role::where(
             'slug',
             'super_admin'
         )->first();
 
         User::updateOrCreate(
             [
-                'email' => 'admin@hrms.test',
+                'email' =>
+                    'admin@hrms.test',
             ],
             [
-                'name' => 'Super Admin',
-                'password' => Hash::make('password'),
-                'role_id' => $superAdminRole->id,
+                'name' => 'System Admin',
+                'password' =>
+                    Hash::make('password'),
+                'role_id' =>
+                    $adminRole->id,
                 'is_active' => true,
             ]
         );
+    }
 
-         $this->call([
-            RoleSeeder::class,
-        ]);
+    private function assignPermissions(): void
+    {
+        $allPermissions =
+            Permission::pluck('id');
+
+        Role::where(
+            'slug',
+            'super_admin'
+        )->first()
+                ?->permissions()
+            ->sync($allPermissions);
+
+        $hrAdmin =
+            Role::where(
+                'slug',
+                'hr_admin'
+            )->first();
+
+        $hrAdmin?->permissions()->sync(
+            Permission::whereIn(
+                'slug',
+                [
+                    'employees.view',
+                    'employees.create',
+                    'employees.update',
+                    'employees.delete',
+                    'employees.manage',
+                    'leave.view',
+                    'leave.approve',
+                    'payroll.view',
+                    'payroll.create',
+                    'reports.view',
+                ]
+            )->pluck('id')
+        );
+
+        $manager =
+            Role::where(
+                'slug',
+                'manager'
+            )->first();
+
+        $manager?->permissions()->sync(
+            Permission::whereIn(
+                'slug',
+                [
+                    'employees.view',
+                    'leave.view',
+                    'leave.approve',
+                    'reports.view',
+                ]
+            )->pluck('id')
+        );
+
+        $employee =
+            Role::where(
+                'slug',
+                'employee'
+            )->first();
+
+        $employee?->permissions()->sync(
+            Permission::whereIn(
+                'slug',
+                [
+                    'profile.view',
+                    'profile.update',
+                    'leave.view',
+                    'leave.apply',
+                ]
+            )->pluck('id')
+        );
     }
 }

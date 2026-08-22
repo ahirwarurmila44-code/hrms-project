@@ -13,16 +13,10 @@ const PermissionRoute = ({ permission }) => {
     );
   }
 
-  /**
-   * Not authenticated
-   */
   if (!user) {
     return <Navigate to="/login" replace />;
   }
 
-  /**
-   * Permission denied
-   */
   if (!hasPermission(permission)) {
     return <Navigate to="/unauthorized" replace />;
   }
