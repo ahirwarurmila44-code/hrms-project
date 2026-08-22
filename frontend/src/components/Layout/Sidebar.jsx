@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../../hooks/useAuth";
-import SidebarItem from "./SidebarItem";
+import SidebarItem from "./SideBarItem";
 
 const Sidebar = ({ mobileOpen, setMobileOpen }) => {
   const { user, logout, hasRole, hasPermission } = useAuth();
@@ -59,14 +59,14 @@ const Sidebar = ({ mobileOpen, setMobileOpen }) => {
 
         <div className="flex h-20 items-center justify-between border-b px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-400 text-xl font-bold text-gray-900">
-              H
+            <div className="flex h-11 w-full px-22 items-center justify-center rounded-xl bg-amber-400 text-xl font-bold text-gray-900">
+              HRMS
             </div>
 
             <div>
-              <h1 className="text-lg font-bold text-gray-800">HRMS</h1>
+              {/* <h1 className="text-lg font-bold text-gray-800">HRMS</h1> */}
 
-              <p className="text-xs text-gray-400">Human Resource System</p>
+              {/* <p className="text-xs text-gray-400">Human Resource System</p> */}
             </div>
           </div>
 
@@ -85,7 +85,7 @@ const Sidebar = ({ mobileOpen, setMobileOpen }) => {
         {/* USER */}
         {/* ================================================= */}
 
-        <div className="border-b px-5 py-5">
+        {/* <div className="border-b px-5 py-5">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-full bg-amber-100 font-bold text-amber-600">
               {user?.name?.charAt(0)?.toUpperCase()}
@@ -101,7 +101,7 @@ const Sidebar = ({ mobileOpen, setMobileOpen }) => {
               </p>
             </div>
           </div>
-        </div>
+        </div> */}
 
         {/* ================================================= */}
         {/* NAVIGATION */}

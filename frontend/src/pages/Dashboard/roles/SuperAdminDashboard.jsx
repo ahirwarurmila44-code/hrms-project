@@ -10,11 +10,11 @@ const SuperAdminDashboard = () => {
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="mx-auto max-w-7xl">
-        <DashboardHeader
+        {/* <DashboardHeader
           user={user}
           title="Super Admin Dashboard"
           description="Complete HRMS system overview and administration."
-        />
+        /> */}
 
         {/* Statistics */}
 
