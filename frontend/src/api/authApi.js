@@ -1,49 +1,73 @@
-import api from "./axios";
+import api from "./api";
 
-const authApi = {
-    login: async (credentials) => {
-        
-        const response = await api.post(
-            "/auth/login",
-            credentials
-        );
+const authService = {
+
+    // ========================================================
+    // Login
+    // ========================================================
+
+    async login(credentials) {
+        const response =
+            await api.post(
+                "/auth/login",
+                credentials
+            );
+
+        return response.data.data;
+    },
+
+
+    // ========================================================
+    // Register
+    // ========================================================
+
+    async register(data) {
+        const response =
+            await api.post(
+                "/auth/register",
+                data
+            );
+
+        return response.data.data;
+    },
+
+
+    // ========================================================
+    // Current User
+    // ========================================================
+
+    async dashboard() {
+        const response = await api.get("/auth/dashboard");
+        return response.data.data;
+    },
+
+    // ========================================================
+    // Profile
+    // ========================================================
+
+    async profile() {
+        const response =
+            await api.get(
+                "/auth/profile"
+            );
+
+        return response.data.data;
+    },
+
+
+    // ========================================================
+    // Logout
+    // ========================================================
+
+    async logout() {
+        const response =
+            await api.post(
+                "/auth/logout"
+            );
 
         return response.data;
     },
 
-    me: async () => {
-        const response = await api.get(
-            "/auth/me"
-        );
-
-        return response.data;
-    },
-
-    logout: async () => {
-        const response = await api.post(
-            "/auth/logout"
-        );
-
-        return response.data;
-    },
-
-    forgotPassword: async (email) => {
-        const response = await api.post(
-            "/auth/forgot-password",
-            { email }
-        );
-
-        return response.data;
-    },
-
-    resetPassword: async (data) => {
-        const response = await api.post(
-            "/auth/reset-password",
-            data
-        );
-
-        return response.data;
-    },
 };
 
-export default authApi;
+export default authService;

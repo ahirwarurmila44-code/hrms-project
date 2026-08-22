@@ -1,110 +1,66 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-// Route Guard
+
+// Public
 import Login from "../pages/Auth/Login";
 import Register from "../pages/Auth/Register";
 
+// Dashboard
 import Dashboard from "../pages/Dashboard/Dashboard";
+
+// Employee
 import EmployeeList from "../pages/Employee/EmployeeList";
 
+// Layout
+import DashboardLayout from "../components/Layout/DashboardLayout";
+
+// Guard
 import ProtectedRoute from "./ProtectedRoute";
 
+// Pages
+import Profile from "../pages/Profile/Profile";
+import Attendance from "../pages/Attendance/Attendance";
+import Leave from "../pages/Leave/Leave";
+import Payslips from "../pages/Payslips/Payslips";
+
 const AppRoutes = () => {
-    return (
-        <Routes>
+  return (
+    <Routes>
+     
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
 
-            {/* ==============================
-                PUBLIC ROUTES
-            =============================== */}
-            {/* Default Route */}
-            <Route
-                path="/"
-                element={<Navigate to="/register" replace />}
-            />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<DashboardLayout />}>
+          <Route path="/dashboard" element={<Dashboard />} />
 
-            {/* Public Routes */}
-            <Route
-                path="/register"
-                element={<Register />}
-            />
+          <Route path="/profile" element={<Profile />} />
 
-            <Route
-                path="/login"
-                element={<Login />}
-            />
+          <Route path="/attendance" element={<Attendance />} />
 
-            {/* ==============================
-                PROTECTED ROUTES
-            =============================== */}
+          <Route path="/leave" element={<Leave />} />
 
-            <Route element={<ProtectedRoute />}>
+          <Route path="/payslips" element={<Payslips />} />
 
-                <Route
-                    path="/dashboard"
-                    element={<Dashboard />}
-                />
+          <Route path="/employees" element={<EmployeeList />} />
+        </Route>
+      </Route>
 
-            </Route>
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
+      <Route
+        path="*"
+        element={
+          <div className="min-h-screen flex items-center justify-center">
+            <div className="text-center">
+              <h1 className="text-4xl font-bold">404</h1>
 
-            {/* ==============================
-                ROOT ROUTE
-            =============================== */}
-
-            {/* <Route
-                path="/"
-                element={
-                    <Navigate
-                        to="/dashboard"
-                        replace
-                    />
-                }
-            /> */}
-
-
-            {/* ==============================
-                404 / UNKNOWN ROUTES
-            =============================== */}
-
-            <Route
-                path="*"
-                element={
-                    <Navigate
-                        to="/dashboard"
-                        replace
-                    />
-                }
-            />
-            {/* Protected Routes */}
-            <Route
-                path="/dashboard"
-                element={
-                    <ProtectedRoute>
-                        <Dashboard />
-                    </ProtectedRoute>
-                }
-            />
-
-            <Route
-                path="/employees"
-                element={
-                    <ProtectedRoute>
-                        <EmployeeList />
-                    </ProtectedRoute>
-                }
-            />
-
-            {/* 404 */}
-            <Route
-                path="*"
-                element={
-                    <h2 className="text-center mt-5">
-                        404 - Page Not Found
-                    </h2>
-                }
-            />
-
-        </Routes>
-    );
+              <p className="mt-2 text-gray-500">Page Not Found</p>
+            </div>
+          </div>
+        }
+      />
+    </Routes>
+  );
 };
 
 export default AppRoutes;

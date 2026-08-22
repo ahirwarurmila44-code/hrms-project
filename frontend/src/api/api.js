@@ -1,24 +1,50 @@
 import axios from "axios";
 
 const api = axios.create({
-    baseURL: "http://127.0.0.1:8000",
-    withCredentials: true,
-    withXSRFToken: true,      // IMPORTANT for Axios 1.6+
-    xsrfCookieName: "XSRF-TOKEN",
-    xsrfHeaderName: "X-XSRF-TOKEN",
+    baseURL:
+        import.meta.env.VITE_API_URL ||
+        "http://127.0.0.1:8000/api",
+
     headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
-        "X-Requested-With": "XMLHttpRequest",
     },
 });
 
-// Optional: Handle unauthorized responses globally
+/**
+ * ============================================================
+ * REQUEST INTERCEPTOR
+ * ============================================================
+ */
+api.interceptors.request.use(
+    (config) => {
+        const token =
+            localStorage.getItem("hrms_token");
+
+        if (token) {
+            config.headers.Authorization =
+                `Bearer ${token}`;
+        }
+
+        return config;
+    },
+    (error) => {
+        return Promise.reject(error);
+    }
+);
+
+/**
+ * ============================================================
+ * RESPONSE INTERCEPTOR
+ * ============================================================
+ */
 api.interceptors.response.use(
     (response) => response,
+
     (error) => {
         if (error.response?.status === 401) {
-            console.log("Unauthorized");
+            localStorage.removeItem("hrms_token");
+            localStorage.removeItem("hrms_user");
         }
 
         return Promise.reject(error);

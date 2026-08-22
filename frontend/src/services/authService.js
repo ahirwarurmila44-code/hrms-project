@@ -1,54 +1,93 @@
 import api from "../api/api";
 
 const authService = {
-
+    /**
+     * ========================================================
+     * LOGIN
+     * ========================================================
+     */
     async login(credentials) {
-        // Get CSRF Cookie
-        await api.get("/sanctum/csrf-cookie");
-
-        const response = await api.post("/api/auth/login", credentials);
+        const response = await api.post(
+            "/auth/login",
+            credentials
+        );
 
         return response.data.data;
     },
 
     /**
-     * Register User
+     * ========================================================
+     * REGISTER
+     * ========================================================
      */
     async register(data) {
-        try {
-            await api.get("/sanctum/csrf-cookie");
+        const response = await api.post(
+            "/auth/register",
+            data
+        );
 
-            const response = await api.post("/api/auth/register", data);
-
-            return response.data.data;
-        } catch (error) {
-            console.log("Register Error:", error.response);
-
-            throw error;
-        }
+        return response.data.data;
     },
 
     /**
-     *  Current Logged in User
+     * ========================================================
+     * CURRENT AUTHENTICATED USER
+     * ========================================================
+     *
+     * Used for:
+     * - Application startup
+     * - Page refresh
+     * - Token validation
      */
-    
-    async dashboard() {
-        const response =  await api.get("/api/auth/dashboard");
-
-        return response.data.data;
-    },
-
-    async profile() {
-        const response =  await api.get("/api/auth/profile");
+    async me() {
+        const response = await api.get(
+            "/auth/me"
+        );
 
         return response.data.data;
     },
 
     /**
-     * Logout
+     * ========================================================
+     * DASHBOARD
+     * ========================================================
+     *
+     * This is NOT used to check authentication.
+     *
+     * It is only for dashboard data.
+     */
+    async dashboard() {
+        const response = await api.get(
+            "/dashboard"
+        );
+
+        return response.data.data;
+    },
+
+    /**
+     * ========================================================
+     * PROFILE
+     * ========================================================
+     */
+    async profile() {
+        const response = await api.get(
+            "/auth/profile"
+        );
+
+        return response.data.data;
+    },
+
+    /**
+     * ========================================================
+     * LOGOUT
+     * ========================================================
      */
     async logout() {
-        return api.post("/api/auth/logout");
+        const response = await api.post(
+            "/auth/logout"
+        );
+
+        return response.data;
     },
 };
 

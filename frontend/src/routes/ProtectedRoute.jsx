@@ -1,48 +1,53 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
 
+import { useAuth } from "../../hooks/useAuth";
 
-const ProtectedRoute = (children) => {
-  const location = useLocation();
-  const token = localStorage.getItem("hrms_token");
-  const { loading, isAuthenticated } = useAuth();
+const ProtectedRoute = () => {
 
-  if (loading) {
-    return <div>Loading...</div>;
-  }
+    const {
+        user,
+        loading,
+    } = useAuth();
 
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
+    const location =
+        useLocation();
 
-  // User is not authenticated
-  if (!token) {
-    return (
-      <Navigate
-        to="/login"
-        replace
-        state={{
-          from: location,
-        }}
-      />
-    );
-  }
-  // User is authenticated
-  return <Outlet />;
-  return children;
+    /**
+     * Authentication is still being checked.
+     *
+     * Do NOT redirect yet.
+     */
+    if (loading) {
+
+        return (
+            <div className="flex min-h-screen items-center justify-center">
+                <div className="text-gray-500">
+                    Checking authentication...
+                </div>
+            </div>
+        );
+    }
+
+    /**
+     * User is NOT authenticated.
+     */
+    if (!user) {
+
+        return (
+            <Navigate
+                to="/login"
+                replace
+                state={{
+                    from: location,
+                }}
+            />
+        );
+    }
+
+    /**
+     * User authenticated.
+     */
+    return <Outlet />;
 };
 
 export default ProtectedRoute;
-// export default function ProtectedRoute({ children }) {
-//     const { loading, isAuthenticated } = useAuth();
-
-//     if (loading) {
-//         return <div>Loading...</div>;
-//     }
-
-//     if (!isAuthenticated) {
-//         return <Navigate to="/login" replace />;
-//     }
-
-//     return children;
-// }

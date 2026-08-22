@@ -73,14 +73,18 @@ class AuthController extends Controller
 
     }
 
-    public function me( Request $request): JsonResponse {
-        $user = $request->user()
+    public function me(Request $request)
+    {
+        $user = $request
+            ->user()
             ->load('role.permissions');
 
         return response()->json([
             'success' => true,
-
-            'user' => new UserResource($user),
+            'message' => 'Authenticated user',
+            'data' => [
+                'user' => $user,
+            ],
         ]);
     }
 
@@ -157,41 +161,4 @@ class AuthController extends Controller
         ]);
     }
 
-    /**
-     * Login
-     */
-    // public function login(LoginRequest $request)
-    // {
-       
-        // =================================
-
-        // if (!Auth::attempt($credentials)) {
-        //     return response()->json([
-        //         'message' => 'Invalid credentials'
-        //     ], 401);
-        // }
-
-        // $request->session()->regenerate();
-
-        // return response()->json([
-        //     'message' => 'Login successful',
-        //     'user' => Auth::user(),
-        // ]);
-    // }
-
-     /**
-     * Profile
-     */
-    // public function profile(Request $request)
-    // {
-    //     return $this->successResponse(
-    //         new UserResource($request->user()->load('role')),
-    //         'User profile fetched successfully.'
-    //     );
-    // }
-
-    /**
-     * Logout
-     */
-   
 }

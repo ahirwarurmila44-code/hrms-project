@@ -2,12 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\Role;
 use App\Models\User;
 use App\Repositories\UserRepository;
-use Illuminate\Support\Facades\Hash;
-use App\Models\Role;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 class AuthService
@@ -17,12 +16,14 @@ class AuthService
     ) {
     }
 
+    /**
+     * Login User
+     */
     public function login(
         string $email,
         string $password
     ): array {
-        $user = $this->userRepository
-            ->findByEmail($email);
+        $user = $this->userRepository->findByEmail($email);
 
         if (!$user) {
             throw ValidationException::withMessages([
@@ -50,105 +51,56 @@ class AuthService
 
         $user->tokens()->delete();
 
-        $token = $user->createToken(
-            'hrms-web'
-        )->plainTextToken;
+        $token = $user
+            ->createToken('hrms-web')
+            ->plainTextToken;
+
+        $user->load([
+            'role.permissions',
+        ]);
 
         return [
-            'user' => $user->load(
-                'role.permissions'
-            ),
+            'user' => $user,
             'token' => $token,
         ];
     }
 
+    /**
+     * Logout User
+     */
     public function logout(User $user): void
     {
         $user->currentAccessToken()?->delete();
     }
-        private UserRepository $userRepository
-    ){}
 
+    /**
+     * Register User
+     */
     public function register(array $data): User
     {
         return DB::transaction(function () use ($data) {
 
-            $employeeRole = Role::where('slug', 'employee')->firstOrFail();
+            $employeeRole = Role::where(
+                'slug',
+                'employee'
+            )->first();
+
+            if (!$employeeRole) {
+                throw ValidationException::withMessages([
+                    'role' => [
+                        'Default employee role does not exist.',
+                    ],
+                ]);
+            }
 
             return $this->userRepository->create([
-
                 'role_id' => $employeeRole->id,
-
                 'name' => $data['name'],
-
                 'email' => $data['email'],
-
                 'phone' => $data['phone'] ?? null,
-
-                'password' => Hash::make($data['password'])
-
+                'password' => Hash::make($data['password']),
+                'is_active' => true,
             ]);
         });
     }
-
-    public function login(array $data): User
-    {
-        if (! Auth::attempt([
-            'email' => $data['email'],
-            'password' => $data['password'],
-        ])) {
-
-            throw ValidationException::withMessages([
-                'email' => ['Invalid credentials.'],
-            ]);
-        }
-
-        /** @var User $user */
-        $user = Auth::user();
-
-        if ($user->status !== 'active') {
-
-            Auth::logout();
-
-            throw ValidationException::withMessages([
-                'email' => ['Account is inactive.'],
-            ]);
-        }
-
-        $user->update([
-            'last_login_at' => now(),
-        ]);
-
-        return $user->load('role');
-    }
-
-    // public function login(array $data): User
-    // {
-    //     if (! Auth::attempt([
-    //         'email' => $data['email'],
-    //         'password' => $data['password'],
-    //     ], $data['remember'] ?? false)) {
-
-    //         throw ValidationException::withMessages([
-    //             'email' => ['Invalid credentials.'],
-    //         ]);
-    //     }
-
-    //     /** @var User $user */
-    //     $user = Auth::user();
-
-    //     if ($user->status !== 'active') {
-    //         Auth::logout();
-
-    //         throw ValidationException::withMessages([
-    //             'email' => ['Account is inactive.'],
-    //         ]);
-    //     }
-
-    //     $user->update([
-    //         'last_login_at' => now(),
-    //     ]);
-
-    //     return $user->load('role');
-    // }
 }

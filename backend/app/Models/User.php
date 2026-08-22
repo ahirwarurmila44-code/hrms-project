@@ -14,8 +14,10 @@ class User extends Authenticatable implements CanResetPassword
     use HasApiTokens;
     use HasFactory;
     use Notifiable;
-    use HasFactory, Notifiable;
 
+    /**
+     * Mass assignable attributes
+     */
     protected $fillable = [
         'name',
         'email',
@@ -23,49 +25,48 @@ class User extends Authenticatable implements CanResetPassword
         'password',
         'role_id',
         'is_active',
-        //  'status',
     ];
 
-    // id
-    // role_id
-    // department_id=============================
-    // name
-    // email
-    // phone
-    // password
-    // status           (active/inactive)
-    // last_login_at ==============================
-    // email_verified_at=======================
-    // remember_token
-    // created_at
-    // updated_at
-
+    /**
+     * Hidden attributes
+     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    protected $casts = [
-        'email_verified_at' => 'datetime',
-        'password' => 'hashed',
-        'is_active' => 'boolean',
-    ];
-
-    // public function role(): BelongsTo
+    /**
+     * Attribute casting
+     */
     protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'is_active' => 'boolean',
+        ];
+    }
+
+    /**
+     * User belongs to a Role
+     */
+    public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);
     }
 
+    /**
+     * Check whether user has a role
+     */
     public function hasRole(string|array $roles): bool
     {
         if (!$this->role) {
             return false;
         }
 
-        if (is_string($roles)) {
-            $roles = [$roles];
-        }
+        $roles = is_string($roles)
+            ? [$roles]
+            : $roles;
 
         return in_array(
             $this->role->slug,
@@ -74,12 +75,16 @@ class User extends Authenticatable implements CanResetPassword
         );
     }
 
+    /**
+     * Check whether user has a permission
+     */
     public function hasPermission(string $permission): bool
     {
         if (!$this->role) {
             return false;
         }
 
+        // Super admin has all permissions
         if ($this->role->slug === 'super_admin') {
             return true;
         }
@@ -90,6 +95,9 @@ class User extends Authenticatable implements CanResetPassword
             ->exists();
     }
 
+    /**
+     * Check whether user has at least one permission
+     */
     public function hasAnyPermission(array $permissions): bool
     {
         foreach ($permissions as $permission) {
@@ -100,8 +108,18 @@ class User extends Authenticatable implements CanResetPassword
 
         return false;
     }
-    public function role(): BelongsTo
+
+    /**
+     * Check whether user has all permissions
+     */
+    public function hasAllPermissions(array $permissions): bool
     {
-        return $this->belongsTo(Role::class);
+        foreach ($permissions as $permission) {
+            if (!$this->hasPermission($permission)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
