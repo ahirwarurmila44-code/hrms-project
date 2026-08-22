@@ -1,5 +1,4 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-
 import { useAuth } from "../../hooks/useAuth";
 
 const ProtectedRoute = () => {
@@ -7,14 +6,24 @@ const ProtectedRoute = () => {
 
   const location = useLocation();
 
+  /*
+   * Wait until authentication check finishes.
+   */
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        Checking authentication...
+      <div className="flex min-h-screen items-center justify-center bg-gray-50">
+        <div className="text-center">
+          <div className="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-amber-400" />
+
+          <p className="text-sm text-gray-500">Checking authentication...</p>
+        </div>
       </div>
     );
   }
 
+  /*
+   * User is not authenticated.
+   */
   if (!user) {
     return (
       <Navigate
@@ -27,6 +36,9 @@ const ProtectedRoute = () => {
     );
   }
 
+  /*
+   * User is authenticated.
+   */
   return <Outlet />;
 };
 

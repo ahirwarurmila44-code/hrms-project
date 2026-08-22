@@ -66,29 +66,54 @@ export const AuthProvider = ({ children }) => {
     |--------------------------------------------------------------------------
     */
 
+  // const login = async (email, password) => {
+  //   const response = await authService.login({
+  //     email,
+  //     password,
+  //   });
+
+  //   if (!response?.token) {
+  //     throw new Error("Authentication token not returned.");
+  //   }
+
+  //   storage.setToken(response.token);
+
+  //   if (response.user) {
+  //     setUser(response.user);
+
+  //     storage.setUser(response.user);
+  //   } else {
+  //     await checkAuth();
+  //   }
+
+  //   return response;
+  // };
+
   const login = async (email, password) => {
     const response = await authService.login({
       email,
       password,
     });
 
-    if (!response?.token) {
-      throw new Error("Authentication token not returned.");
+    const token = response?.token;
+    const loggedInUser = response?.user;
+
+    if (!token) {
+      throw new Error("Authentication token was not returned.");
     }
 
-    storage.setToken(response.token);
+    localStorage.setItem("hrms_token", token);
 
-    if (response.user) {
-      setUser(response.user);
+    if (loggedInUser) {
+      localStorage.setItem("hrms_user", JSON.stringify(loggedInUser));
 
-      storage.setUser(response.user);
+      setUser(loggedInUser);
     } else {
       await checkAuth();
     }
 
     return response;
   };
-
   /*
     |--------------------------------------------------------------------------
     | Logout

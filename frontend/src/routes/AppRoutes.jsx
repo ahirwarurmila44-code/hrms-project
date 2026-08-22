@@ -1,45 +1,54 @@
 import { Routes, Route } from "react-router-dom";
 
 import ProtectedRoute from "./guards/ProtectedRoute";
-
 import GuestRoute from "./guards/GuestRoute";
 
-import PermissionRoute from "./guards/PermissionRoute";
+import AuthenticatedLayout from "../components/Layout/AuthenticatedLayout";
 
 import Login from "../pages/Auth/Login";
-
 import Dashboard from "../pages/Dashboard/Dashboard";
-
 import Profile from "../pages/Profile/Profile";
-
 import Employees from "../pages/Employees/Employees";
-
 import Unauthorized from "../pages/Errors/Unauthorized";
 
 const AppRoutes = () => {
   return (
     <Routes>
-      {/* Guest */}
+      {/* ================================================= */}
+      {/* GUEST ROUTES */}
+      {/* ================================================= */}
 
       <Route element={<GuestRoute />}>
         <Route path="/login" element={<Login />} />
       </Route>
 
-      {/* Authenticated */}
+      {/* ================================================= */}
+      {/* PROTECTED ROUTES */}
+      {/* ================================================= */}
 
       <Route element={<ProtectedRoute />}>
-        <Route path="/dashboard" element={<Dashboard />} />
+        {/* ================================================= */}
+        {/* AUTHENTICATED LAYOUT */}
+        {/* ================================================= */}
 
-        <Route path="/profile" element={<Profile />} />
+        <Route element={<AuthenticatedLayout />}>
+          {/* Dashboard */}
 
-        {/* Employee permission */}
+          <Route path="/dashboard" element={<Dashboard />} />
 
-        <Route element={<PermissionRoute permission="employees.view" />}>
+          {/* Profile */}
+
+          <Route path="/profile" element={<Profile />} />
+
+          {/* Employees */}
+
           <Route path="/employees" element={<Employees />} />
         </Route>
       </Route>
 
-      {/* Errors */}
+      {/* ================================================= */}
+      {/* ERROR ROUTES */}
+      {/* ================================================= */}
 
       <Route path="/unauthorized" element={<Unauthorized />} />
     </Routes>

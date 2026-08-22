@@ -4,22 +4,18 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     public function up(): void
     {
         Schema::create('permissions', function (Blueprint $table) {
             $table->id();
 
-            $table->string('name', 150);
+            $table->string('name');
+            $table->string('slug')->unique();
 
-            $table->string('slug', 150)
-                ->unique();
+            $table->string('module')->nullable();
 
-            $table->string('module', 100);
-
-            $table->text('description')
-                ->nullable();
+            $table->text('description')->nullable();
 
             $table->timestamps();
 

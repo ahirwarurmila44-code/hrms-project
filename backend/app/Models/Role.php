@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Role extends Model
 {
@@ -22,23 +21,29 @@ class Role extends Model
         'is_active' => 'boolean',
     ];
 
-    public function users(): HasMany
-    {
-        return $this->hasMany(User::class);
-    }
-
+    /**
+     * Role permissions.
+     */
     public function permissions(): BelongsToMany
     {
         return $this->belongsToMany(
             Permission::class,
-            'permission_role'
-        )->withTimestamps();
+            'permission_role',
+            'role_id',
+            'permission_id'
+        );
     }
 
-    public function hasPermission(string $permission): bool
+    /**
+     * Users assigned to this role.
+     */
+    public function users(): BelongsToMany
     {
-        return $this->permissions()
-            ->where('slug', $permission)
-            ->exists();
+        return $this->belongsToMany(
+            User::class,
+            'role_user',
+            'role_id',
+            'user_id'
+        );
     }
 }

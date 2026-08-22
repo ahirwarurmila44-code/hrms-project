@@ -1,56 +1,60 @@
-import { useEffect, useState } from "react";
-
 import { useAuth } from "../../hooks/useAuth";
 
-import authService from "../../services/authService";
+import SuperAdminDashboard from "./roles/SuperAdminDashboard";
+
+import HRManagerDashboard from "./roles/HRManagerDashboard";
+
+import ManagerDashboard from "./roles/ManagerDashboard";
+
+import EmployeeDashboard from "./roles/EmployeeDashboard";
 
 const Dashboard = () => {
-  const { user, logout } = useAuth();
+  const { user, hasRole } = useAuth();
 
-  const [dashboard, setDashboard] = useState(null);
+  if (!user) {
+    return null;
+  }
 
-  const [loading, setLoading] = useState(true);
+  /*
+   * Super Admin
+   */
+  if (hasRole("super_admin")) {
+    return <SuperAdminDashboard />;
+  }
 
-  useEffect(() => {
-    const loadDashboard = async () => {
-      try {
-        const response = await authService.dashboard();
+  /*
+   * HR Manager
+   */
+  if (hasRole("hr_manager")) {
+    return <HRManagerDashboard />;
+  }
 
-        setDashboard(response);
-      } catch (error) {
-        console.error("Dashboard error:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
+  /*
+   * Manager
+   */
+  if (hasRole("manager")) {
+    return <ManagerDashboard />;
+  }
 
-    loadDashboard();
-  }, []);
+  /*
+   * Employee
+   */
+  if (hasRole("employee")) {
+    return <EmployeeDashboard />;
+  }
 
+  /*
+   * Unknown role
+   */
   return (
-    <div className="p-8">
-      <div className="flex justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Dashboard</h1>
+    <div className="p-6">
+      <div className="rounded-2xl border border-red-200 bg-red-50 p-6">
+        <h2 className="font-semibold text-red-700">Unauthorized</h2>
 
-          <p>Welcome, {user?.name}</p>
-
-          <p>Role: {user?.role?.name}</p>
-        </div>
-
-        <button
-          onClick={logout}
-          className="rounded bg-red-500 px-4 py-2 text-white"
-        >
-          Logout
-        </button>
+        <p className="mt-2 text-sm text-red-600">
+          Your account does not have a valid HRMS role.
+        </p>
       </div>
-
-      {loading ? (
-        <p>Loading dashboard...</p>
-      ) : (
-        <pre>{JSON.stringify(dashboard, null, 2)}</pre>
-      )}
     </div>
   );
 };
