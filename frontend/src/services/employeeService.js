@@ -1,39 +1,88 @@
 import axios from "axios";
+import api from "../api/api";
 
-const API = axios.create({
-    baseURL: "http://127.0.0.1:8000/api",
-    withCredentials: true,
-});
+const employeeService = {
 
-await API.get("/sanctum/csrf-cookie");
+    // Get all employees
+    getEmployees(params = {}) {
+        return api.get("/employees", { params });
+    },
 
-await API.post("/login", {
-    email,
-    password,
-});
+    // Get employee
+    getEmployee(id) {
+        return api.get(`/employees/${id}`);
+    },
 
-const response = await API.get("/api/user");
-console.log(response.data);
+    // Create employee
 
-export const getEmployees = (params) =>
-    API.get("/employees", { params });
+    async createEmployee(data) {
 
-export const getEmployee = (id) =>
-    API.get(`/employees/${id}`);
+        await axios.get(
+            "http://127.0.0.1:8000/sanctum/csrf-cookie",
+            {
+                withCredentials: true,
+            }
+        );
 
-export const createEmployee = (data) =>
-    API.post("/employees", data, {
-        headers: {
-            "Content-Type": "multipart/form-data",
-        },
-    });
+        const res = await api.post(
+            "/employees",
+            data,
+            {
+                headers: {
+                    "Content-Type": "multipart/form-data",
+                },
+            }
+        );
 
-export const updateEmployee = (id, data) =>
-    API.post(`/employees/${id}?_method=PUT`, data, {
-        headers: {
-            "Content-Type": "multipart/form-data",
-        },
-    });
+        return res;
+    },
 
-export const deleteEmployee = (id) =>
-    API.delete(`/employees/${id}`);
+    async updateEmployee(id, data) {
+
+        await axios.get(
+            "http://127.0.0.1:8000/sanctum/csrf-cookie",
+            {
+                withCredentials: true,
+            }
+        );
+
+        data.append("_method", "PUT");
+
+        return api.post(
+            `/employees/${id}`,
+            data,
+            {
+                headers: {
+                    "Content-Type": "multipart/form-data",
+                },
+            }
+        );
+
+    },
+
+    toggleEmployeeStatus(id) {
+        console.log("TOGGLE EMPLOYEE STATUS:", id);
+
+        return api.patch(
+            `/employees/${id}/status`
+        );
+    },
+
+    // Delete employee
+    deleteEmployee(id) {
+        return api.delete(`/employees/${id}`);
+    },
+
+    // Department Dropdown
+    getDepartments() {
+        return api.get("/departments/dropdown");
+    },
+
+    // Designation Dropdown
+    getDesignations() {
+        return api.get("/designations/dropdown");
+    },
+
+};
+
+export default employeeService;

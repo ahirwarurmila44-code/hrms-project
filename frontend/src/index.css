@@ -61,10 +61,10 @@ h1,
 h2 {
   font-family: var(--heading);
   font-weight: 500;
-  color: var(--text-h);
-}
+  /* color: var(--text-h); */
+ }
 
-h1 {
+ h1 {
   font-size: 56px;
   letter-spacing: -1.68px;
   margin: 32px 0;
@@ -73,6 +73,7 @@ h1 {
     margin: 20px 0;
   }
 }
+
 h2 {
   font-size: 24px;
   line-height: 118%;
@@ -86,7 +87,7 @@ p {
   margin: 0;
 }
 
-code,
+/* code,
 .counter {
   font-family: var(--mono);
   display: inline-flex;
@@ -99,7 +100,7 @@ code {
   line-height: 135%;
   padding: 4px 8px;
   background: var(--code-bg);
-}
+} */ */ */
 
 
 /* custom css */

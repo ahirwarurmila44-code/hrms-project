@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Employee;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateEmployeeRequest extends FormRequest
 {
@@ -12,40 +12,92 @@ class UpdateEmployeeRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
      * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
+        // Get employee ID from route:
+        // /api/employees/{id}
+        $employeeId = $this->route('id');
+
         return [
-            'department_id'=>'required|exists:departments,id',
 
-            'designation_id'=>'required|exists:designations,id',
+            'department_id' => [
+                'required',
+                'exists:departments,id',
+            ],
 
-            'first_name'=>'required|string|max:100',
+            'designation_id' => [
+                'required',
+                'exists:designations,id',
+            ],
 
-            'last_name'=>'required|string|max:100',
+            'first_name' => [
+                'required',
+                'string',
+                'max:100',
+            ],
 
-            'email'=>'required|email|unique:employees,email,'.$this->employee->id,
+            'last_name' => [
+                'required',
+                'string',
+                'max:100',
+            ],
 
-            'phone'=>'required|unique:employees,phone,'.$this->employee->id,
+            'email' => [
+                'required',
+                'email',
+                Rule::unique('employees', 'email')
+                    ->ignore($employeeId),
+            ],
 
-            'gender'=>'required|in:Male,Female,Other',
+            'phone' => [
+                'required',
+                'string',
+                Rule::unique('employees', 'phone')
+                    ->ignore($employeeId),
+            ],
 
-            'dob'=>'required|date',
+            'gender' => [
+                'required',
+                'in:Male,Female,Other',
+            ],
 
-            'joining_date'=>'required|date',
+            'dob' => [
+                'required',
+                'date',
+            ],
 
-            'status'=>'boolean',
+            'joining_date' => [
+                'required',
+                'date',
+            ],
 
-            'address'=>'nullable|string',
+            'status' => [
+                'required',
+                'in:active,inactive',
+            ],
 
-            'photo'=>'nullable|image|mimes:jpg,jpeg,png|max:2048'
+            'address' => [
+                'nullable',
+                'string',
+            ],
+
+            'manager_id' => [
+                'nullable',
+                'exists:employees,id',
+            ],
+
+            'photo' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png',
+                'max:2048',
+            ],
 
         ];
     }

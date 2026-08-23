@@ -12,9 +12,34 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+<<<<<<< HEAD
         $this->call([
             RoleSeeder::class,
             PermissionSeeder::class,
+=======
+<<<<<<< HEAD
+        // User::factory(10)->create();
+
+        // User::factory()->create([
+        //     'name' => 'Test User',
+        //     'email' => 'test@example.com',
+        // ]);
+
+        //  $this->call([
+        //     DepartmentSeeder::class,
+        //     DesignationSeeder::class,
+        // ]);
+
+         $this->call([
+            RoleSeeder::class,
+            DepartmentSeeder::class,
+            DesignationSeeder::class,
+=======
+        $this->call([
+            RoleSeeder::class,
+            PermissionSeeder::class,
+>>>>>>> origin/main
+>>>>>>> feature/Employees
         ]);
 
         $this->assignPermissions();

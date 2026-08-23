@@ -54,7 +54,8 @@ class AppServiceProvider extends ServiceProvider
                 return $user->hasPermission(
                     'reports.view'
                 );
-            });
+            }
+        );
         RateLimiter::for('login', function (Request $request) {
             return Limit::perMinute(5)
                 ->by(

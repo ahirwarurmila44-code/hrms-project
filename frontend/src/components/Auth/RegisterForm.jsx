@@ -207,7 +207,10 @@ export default function RegisterForm() {
                 to="/login"
                 className="block rounded-xl border py-2 text-center font-medium transition hover:bg-gray-50"
             >
-                Already have an account? Sign In
+                Already have an account? 
+                <span className="mx-2 text-sm font-bold text-blue-900">
+                    Sign In
+                </span>
             </Link>
 
         </form>

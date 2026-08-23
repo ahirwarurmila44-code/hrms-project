@@ -7,8 +7,13 @@ import AuthenticatedLayout from "../components/Layout/AuthenticatedLayout";
 
 import Login from "../pages/Auth/Login";
 import Register from "../pages/Auth/Register";
-
 import Dashboard from "../pages/Dashboard/Dashboard";
+
+// import EmployeeList from "../pages/Employee/EmployeeList";
+import EmployeeCreate from "../pages/Employee/EmployeeCreate";
+import EmployeeView from "../pages/Employee/EmployeeView";
+import EmployeeEdit from "../pages/Employee/EmployeeEdit";
+
 import Profile from "../pages/Profile/Profile";
 import Employees from "../pages/Employees/Employees";
 
@@ -39,12 +44,38 @@ const AppRoutes = () => {
           {/* Profile */}
           <Route path="/profile" element={<Profile />} />
 
+            <Route
+                path="/employees/create"
+                element={
+                    <ProtectedRoute>
+                        <EmployeeCreate />
+                    </ProtectedRoute>
+                }
+            />
+
           {/* Employees */}
           <Route path="/employees" element={<Employees />} />
         </Route>
       </Route>
 
-      {/* ============================================
+            <Route
+                path="/employees/:id"
+                element={<EmployeeView />}
+            />
+
+            <Route
+                path="/employees/edit/:id"
+                element={<EmployeeEdit />}
+            />
+        {/* </Routes>
+    ); */}
+
+          {/* Employees */}
+          <Route path="/employees" element={<Employees />} />
+        {/* </Route> */}
+      {/* </Route> */}
+
+         {  /*===========================
                 ERROR
             ============================================ */}
 
@@ -57,6 +88,6 @@ const AppRoutes = () => {
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );
-};
+}
 
 export default AppRoutes;
