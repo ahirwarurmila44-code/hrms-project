@@ -15,27 +15,20 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__ . '/../routes/console.php',
         health: '/up',
     )
-    ->withMiddleware(function (Middleware $middleware) {
+
+    ->withMiddleware(function (Middleware $middleware): void {
+
+        /*
+        |--------------------------------------------------------------------------
+        | Application Middleware Aliases
+        |--------------------------------------------------------------------------
+        */
 
         $middleware->alias([
             'role' => CheckRole::class,
             'permission' => CheckPermission::class,
             'active' => CheckActiveUser::class,
         ]);
-    })
-    ->withExceptions(function (Exceptions $exceptions) {
-        //
-    })
-
-    ->withMiddleware(function (Middleware $middleware): void {
-
-        /*
-        |--------------------------------------------------------------------------
-        | Sanctum SPA Authentication
-        |--------------------------------------------------------------------------
-        */
-
-        $middleware->statefulApi();
 
         /*
         |--------------------------------------------------------------------------
@@ -48,12 +41,11 @@ return Application::configure(basePath: dirname(__DIR__))
         */
 
         $middleware->redirectGuestsTo(
-            fn (Request $request) =>
-                $request->is('api/*')
-                    ? null
-                    : '/login'
+            fn(Request $request) =>
+            $request->is('api/*')
+            ? null
+            : '/login'
         );
-
     })
 
     ->withExceptions(function (Exceptions $exceptions): void {
