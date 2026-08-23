@@ -6,9 +6,6 @@ const ProtectedRoute = () => {
 
   const location = useLocation();
 
-  /*
-   * Wait until authentication check finishes.
-   */
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gray-50">
@@ -21,9 +18,6 @@ const ProtectedRoute = () => {
     );
   }
 
-  /*
-   * User is not authenticated.
-   */
   if (!user) {
     return (
       <Navigate
@@ -36,9 +30,6 @@ const ProtectedRoute = () => {
     );
   }
 
-  /*
-   * User is authenticated.
-   */
   return <Outlet />;
 };
 

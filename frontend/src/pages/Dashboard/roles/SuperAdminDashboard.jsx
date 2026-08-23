@@ -1,22 +1,29 @@
-// import { useAuth } from "../../../context/AuthContext";
 import { useAuth } from "../../../hooks/useAuth";
+
 import StatCard from "../../../components/Dashboard/StatCard";
-import DashboardHeader from "../../../components/Dashboard/DashboardHeader";
 import QuickAction from "../../../components/Dashboard/QuickAction";
 
 const SuperAdminDashboard = () => {
-  const { user, hasPermission } = useAuth();
+  const { hasPermission } = useAuth();
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="mx-auto max-w-7xl">
-        {/* <DashboardHeader
-          user={user}
-          title="Super Admin Dashboard"
-          description="Complete HRMS system overview and administration."
-        /> */}
+        {/* Header */}
 
-        {/* Statistics */}
+        {/* <div className="mb-6">
+          <h1 className="text-2xl font-bold text-gray-900">
+            Super Admin Dashboard
+          </h1>
+
+          <p className="mt-1 text-sm text-gray-500">
+            Complete HRMS system overview and administration.
+          </p>
+        </div> */}
+
+        {/* ==========================================
+                    STATISTICS
+                ========================================== */}
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard
@@ -48,7 +55,9 @@ const SuperAdminDashboard = () => {
           />
         </div>
 
-        {/* Management */}
+        {/* ==========================================
+                    MANAGEMENT
+                ========================================== */}
 
         <div className="mt-8">
           <h2 className="mb-4 text-xl font-bold text-gray-800">
@@ -84,7 +93,9 @@ const SuperAdminDashboard = () => {
           </div>
         </div>
 
-        {/* Recent Activity */}
+        {/* ==========================================
+                    RECENT ACTIVITY
+                ========================================== */}
 
         <div className="mt-8 rounded-2xl bg-white p-6 shadow-sm">
           <h2 className="mb-5 text-xl font-bold text-gray-800">

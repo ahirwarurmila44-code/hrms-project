@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Traits\HasPermissions;
 use App\Traits\HasRoles;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Contracts\Auth\CanResetPassword;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;

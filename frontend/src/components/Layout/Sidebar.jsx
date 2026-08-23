@@ -123,17 +123,17 @@ const Sidebar = ({ mobileOpen, setMobileOpen }) => {
             USER
         ========================================================== */}
 
-        <div className="border-b px-5 py-5">
-          <div className="flex items-center gap-3">
+        {/* <div className="border-b px-5 py-5">
+          <div className="flex items-center gap-3"> */}
             {/* Avatar */}
 
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-100 font-bold text-amber-600">
+            {/* <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-100 font-bold text-amber-600">
               {user?.name?.charAt(0)?.toUpperCase() || "U"}
-            </div>
+            </div> */}
 
             {/* User information */}
 
-            <div className="min-w-0">
+            {/* <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-gray-800">
                 {user?.name || "User"}
               </p>
@@ -143,7 +143,7 @@ const Sidebar = ({ mobileOpen, setMobileOpen }) => {
               </p>
             </div>
           </div>
-        </div>
+        </div> */}
 
         {/* =========================================================
             NAVIGATION

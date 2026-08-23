@@ -1,50 +1,70 @@
-
 import { useAuth } from "../../hooks/useAuth";
-import DashboardLayout from "../../components/Layout/DashboardLayout";
+
 import SuperAdminDashboard from "./roles/SuperAdminDashboard";
 import HRManagerDashboard from "./roles/HRManagerDashboard";
 import ManagerDashboard from "./roles/ManagerDashboard";
-
 import EmployeeDashboard from "./roles/EmployeeDashboard";
 
 const Dashboard = () => {
-  const { user, hasRole } = useAuth();
+  const { user, loading, hasRole } = useAuth();
+  if (loading) {
+    return (
+      <div className="flex min-h-[400px] items-center justify-center">
+        <p className="text-sm text-gray-500">Loading dashboard...</p>
+      </div>
+    );
+  }
 
   if (!user) {
     return null;
   }
 
   /*
-   * Super Admin
-   */
+    |--------------------------------------------------------------------------
+    | Super Admin
+    |--------------------------------------------------------------------------
+    */
+
   if (hasRole("super_admin")) {
     return <SuperAdminDashboard />;
   }
 
   /*
-   * HR Manager
-   */
+    |--------------------------------------------------------------------------
+    | HR Manager
+    |--------------------------------------------------------------------------
+    */
+
   if (hasRole("hr_manager")) {
     return <HRManagerDashboard />;
   }
 
   /*
-   * Manager
-   */
+    |--------------------------------------------------------------------------
+    | Manager
+    |--------------------------------------------------------------------------
+    */
+
   if (hasRole("manager")) {
     return <ManagerDashboard />;
   }
 
   /*
-   * Employee
-   */
+    |--------------------------------------------------------------------------
+    | Employee
+    |--------------------------------------------------------------------------
+    */
+
   if (hasRole("employee")) {
     return <EmployeeDashboard />;
   }
 
   /*
-   * Unknown role
-   */
+    |--------------------------------------------------------------------------
+    | Unknown Role
+    |--------------------------------------------------------------------------
+    */
+
   return (
     <div className="p-6">
       <div className="rounded-2xl border border-red-200 bg-red-50 p-6">
@@ -59,4 +79,3 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
-
