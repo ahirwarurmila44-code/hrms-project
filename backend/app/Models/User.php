@@ -2,14 +2,22 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Foundation\Auth\User as Authenticatable;
+use App\Traits\HasPermissions;
+use App\Traits\HasRoles;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Contracts\Auth\CanResetPassword;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable
+class User extends Authenticatable implements CanResetPassword
 {
-    use HasFactory, Notifiable;
+    use HasApiTokens;
+    use HasFactory;
+    use Notifiable;
+    use HasRoles;
+    use HasPermissions;
 
     protected $fillable = [
         'name',
@@ -17,22 +25,8 @@ class User extends Authenticatable
         'phone',
         'password',
         'role_id',
-         'status',
+        'is_active',
     ];
-
-    // id
-    // role_id
-    // department_id=============================
-    // name
-    // email
-    // phone
-    // password
-    // status           (active/inactive)
-    // last_login_at ==============================
-    // email_verified_at=======================
-    // remember_token
-    // created_at
-    // updated_at
 
     protected $hidden = [
         'password',
@@ -44,11 +38,15 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
+            'last_login_at' => 'datetime',
         ];
     }
 
-    public function role(): BelongsTo
+    public function role()
     {
-        return $this->belongsTo(Role::class);
+        return $this->belongsTo(
+            Role::class
+        );
     }
 }

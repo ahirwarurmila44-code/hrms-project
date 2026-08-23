@@ -2,6 +2,9 @@
 
 // return [
 
+//     'paths' => ['api/*', 'auth/*', 'sanctum/csrf-cookie'],
+// return [
+
 //    'paths' => [
 //     'api/*',
 //     'sanctum/csrf-cookie',

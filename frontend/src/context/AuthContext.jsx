@@ -1,78 +1,245 @@
-import { createContext, useContext, useEffect, useState} from "react";
-
-import { useNavigate } from "react-router-dom";
-
+import { createContext, useContext, useEffect, useState } from "react";
 import authService from "../services/authService";
+import { storage } from "../utils/storage";
 
-const AuthContext = createContext();
+export const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
-    const [user, setUser] = useState(null);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-    const [loading, setLoading] = useState(true);
+  /*
+  |--------------------------------------------------------------------------
+  | Clear Authentication
+  |--------------------------------------------------------------------------
+  */
 
-    const navigate = useNavigate();
+  const clearAuth = () => {
+    storage.clear();
+    setUser(null);
+  };
 
-    useEffect(() => {
-        checkAuth();
-    }, []);
+  /*
+  |--------------------------------------------------------------------------
+  | Check Authentication
+  |--------------------------------------------------------------------------
+  */
 
+  const checkAuth = async () => {
+    const token = storage.getToken();
 
-    const checkAuth = async () => {
-        try {
-            const currentUser = await authService.dashboard();
-            setUser(currentUser);
-        } catch (error) {
-            setUser(null);
-        } finally {
-            setLoading(false);
-        }
-    };
+    if (!token) {
+      setUser(null);
+      setLoading(false);
+      return;
+    }
 
-    const login = async (credentials) => {
-        await authService.login(credentials);
+    try {
+      const response = await authService.me();
 
-        const currentUser =
-            await authService.dashboard();
+      const authenticatedUser = response?.user;
 
-        setUser(currentUser);
+      if (!authenticatedUser) {
+        throw new Error("Authenticated user not returned.");
+      }
 
-        navigate("/dashboard");
-    };
+      setUser(authenticatedUser);
+      storage.setUser(authenticatedUser);
+    } catch (error) {
+      console.error("Authentication failed:", error);
 
-    const register = async (details) => {
-        await authService.register(details);
+      clearAuth();
+    } finally {
+      setLoading(false);
+    }
+  };
 
-        navigate("/login");
-    };
+  /*
+  |--------------------------------------------------------------------------
+  | Login
+  |--------------------------------------------------------------------------
+  */
 
-    const logout = async () => {
-        try {
-            await authService.logout();
-        } catch (error) {
-            console.error("Logout Error:", error);
-        } finally {
-            setUser(null);
-            navigate("/login", { replace: true });
-        }
-    };
+  const login = async (email, password) => {
+    try {
+      const response = await authService.login({
+        email,
+        password,
+      });
 
-    return (
-        <AuthContext.Provider
-            value={{
-                user,
-                loading,
-                login,
-                register,
-                logout,
-                checkAuth,
-                isAuthenticated: !!user,
-            }}
-        >
-            {children}
-        </AuthContext.Provider>
+      const token = response?.token;
+      const loggedInUser = response?.user;
+
+      if (!token) {
+        throw new Error("Authentication token was not returned.");
+      }
+
+      // Store token
+      storage.setToken(token);
+
+      // If API returns user, use it directly
+      if (loggedInUser) {
+        setUser(loggedInUser);
+        storage.setUser(loggedInUser);
+      } else {
+        // Otherwise fetch authenticated user
+        await checkAuth();
+      }
+
+      return response;
+    } catch (error) {
+      console.error("Login failed:", error);
+      throw error;
+    }
+  };
+
+  /*
+  |--------------------------------------------------------------------------
+  | Register
+  |--------------------------------------------------------------------------
+  */
+
+  const register = async (details) => {
+    try {
+      const response = await authService.register(details);
+
+      return response;
+    } catch (error) {
+      console.error("Registration failed:", error);
+      throw error;
+    }
+  };
+
+  /*
+  |--------------------------------------------------------------------------
+  | Logout
+  |--------------------------------------------------------------------------
+  */
+
+  const logout = async () => {
+    try {
+      const token = storage.getToken();
+
+      // Only call API when token exists
+      if (token) {
+        await authService.logout();
+      }
+    } catch (error) {
+      console.error("Logout error:", error);
+    } finally {
+      clearAuth();
+    }
+  };
+
+  /*
+  |--------------------------------------------------------------------------
+  | Role Helpers
+  |--------------------------------------------------------------------------
+  */
+
+  const hasRole = (roles) => {
+    if (!user?.role?.slug) {
+      return false;
+    }
+
+    const roleList = Array.isArray(roles) ? roles : [roles];
+
+    return roleList.includes(user.role.slug);
+  };
+
+  /*
+  |--------------------------------------------------------------------------
+  | Permission Helpers
+  |--------------------------------------------------------------------------
+  */
+
+  const getPermissions = () => {
+    return (user?.role?.permissions || user?.permissions || []).map(
+      (permission) =>
+        typeof permission === "string" ? permission : permission?.slug,
     );
+  };
+
+  const hasPermission = (permission) => {
+    if (!user) {
+      return false;
+    }
+
+    // Super admin has all permissions
+    if (user.role?.slug === "super_admin") {
+      return true;
+    }
+
+    return getPermissions().includes(permission);
+  };
+
+  const hasAnyPermission = (permissions) => {
+    if (!Array.isArray(permissions)) {
+      return false;
+    }
+
+    return permissions.some((permission) => hasPermission(permission));
+  };
+
+  const hasAllPermissions = (permissions) => {
+    if (!Array.isArray(permissions)) {
+      return false;
+    }
+
+    return permissions.every((permission) => hasPermission(permission));
+  };
+
+  /*
+  |--------------------------------------------------------------------------
+  | Initial Authentication Check
+  |--------------------------------------------------------------------------
+  */
+
+  useEffect(() => {
+    checkAuth();
+  }, []);
+
+  /*
+  |--------------------------------------------------------------------------
+  | Context Value
+  |--------------------------------------------------------------------------
+  */
+
+  const value = {
+    user,
+    loading,
+
+    isAuthenticated: Boolean(user),
+
+    login,
+    register,
+    logout,
+
+    checkAuth,
+    clearAuth,
+
+    hasRole,
+
+    hasPermission,
+    hasAnyPermission,
+    hasAllPermissions,
+  };
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
-export const useAuth = () =>
-    useContext(AuthContext);
+/*
+|--------------------------------------------------------------------------
+| useAuth Hook
+|--------------------------------------------------------------------------
+*/
+
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+
+  if (!context) {
+    throw new Error("useAuth must be used inside an AuthProvider");
+  }
+
+  return context;
+};

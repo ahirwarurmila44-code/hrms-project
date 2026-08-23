@@ -1,20 +1,17 @@
 import { useState } from "react";
-import { useAuth } from "../../context/AuthContext";
-import api from "../../api/api";
-import { FaGoogle, FaApple, FaFacebookF } from "react-icons/fa";
+import { useAuth } from "../../hooks/useAuth";
 
 const LoginForm = () => {
-    const { login } = useAuth();
+  const { login } = useAuth();
 
-    const [formData, setFormData] = useState({
-        email: "",
-        password: "",
-    });
+  const [formData, setFormData] = useState({
+    email: "",
+    password: "",
+  });
 
-    const [errors, setErrors] = useState({});
-    const [serverError, setServerError] = useState("");
-    const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
+<<<<<<< HEAD
     
     const handleSubmit = async (e) => {
     e.preventDefault();
@@ -79,29 +76,36 @@ const LoginForm = () => {
             ...formData,
             [e.target.name]: e.target.value,
         });
+=======
+  const [loading, setLoading] = useState(false);
+>>>>>>> origin/main
 
-        setErrors({
-            ...errors,
-            [e.target.name]: "",
-        });
+  const handleChange = (event) => {
+    const { name, value } = event.target;
 
-        setServerError("");
-    };
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+  };
 
-    const validate = () => {
-        const newErrors = {};
+  const handleSubmit = async (event) => {
+    event.preventDefault();
 
-        if (!formData.email.trim()) {
-            newErrors.email = "Email is required";
-        }
+    setError("");
 
-        if (!formData.password.trim()) {
-            newErrors.password = "Password is required";
-        }
+    try {
+      setLoading(true);
 
-        return newErrors;
-    };
+      await login(formData.email, formData.password);
+    } catch (error) {
+      setError(error.response?.data?.message || "Login failed.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
+<<<<<<< HEAD
     // const handleSubmit = async (e) => {
     //     e.preventDefault();
     //     // await api.get('/sanctum/csrf-cookie');
@@ -295,6 +299,47 @@ const LoginForm = () => {
         </form>
            </>
     );
+=======
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <h1 className="text-2xl font-bold">HRMS Login</h1>
+
+      {error && (
+        <div className="rounded bg-red-100 p-3 text-red-600">{error}</div>
+      )}
+
+      <input
+        type="email"
+        name="email"
+        value={formData.email}
+        onChange={handleChange}
+        autoComplete="email"
+        placeholder="Email"
+        className="w-full rounded border p-3"
+        required
+      />
+
+      <input
+        type="password"
+        name="password"
+        value={formData.password}
+        onChange={handleChange}
+        autoComplete="current-password"
+        placeholder="Password"
+        className="w-full rounded border p-3"
+        required
+      />
+
+      <button
+        type="submit"
+        disabled={loading}
+        className="w-full rounded bg-blue-600 p-3 text-white"
+      >
+        {loading ? "Signing in..." : "Login"}
+      </button>
+    </form>
+  );
+>>>>>>> origin/main
 };
 
 export default LoginForm;

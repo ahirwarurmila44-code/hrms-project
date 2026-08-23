@@ -2,29 +2,58 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Role;
+use Illuminate\Database\Seeder;
 
 class RoleSeeder extends Seeder
 {
     public function run(): void
     {
-        Role::create([
-            'name' => 'Administrator',
-            'slug' => 'admin',
-            'description' => 'System Administrator',
-        ]);
+        $roles = [
+            [
+                'name' => 'Super Admin',
+                'slug' => 'super_admin',
+                'description' =>
+                    'Full system access',
+            ],
 
-        Role::create([
-            'name' => 'Manager',
-            'slug' => 'manager',
-            'description' => 'Department Manager',
-        ]);
+            [
+                'name' => 'HR Admin',
+                'slug' => 'hr_admin',
+                'description' =>
+                    'HR administration',
+            ],
 
-        Role::create([
-            'name' => 'Employee',
-            'slug' => 'employee',
-            'description' => 'Regular Employee',
-        ]);
+            [
+                'name' => 'HR Manager',
+                'slug' => 'hr_manager',
+                'description' =>
+                    'HR management',
+            ],
+
+            [
+                'name' => 'Manager',
+                'slug' => 'manager',
+                'description' =>
+                    'Department manager',
+            ],
+
+            [
+                'name' => 'Employee',
+                'slug' => 'employee',
+                'description' =>
+                    'Regular employee',
+            ],
+        ];
+
+        foreach ($roles as $role) {
+
+            Role::updateOrCreate(
+                [
+                    'slug' => $role['slug'],
+                ],
+                $role
+            );
+        }
     }
 }

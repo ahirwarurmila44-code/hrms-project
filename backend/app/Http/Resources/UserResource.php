@@ -7,20 +7,12 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class UserResource extends JsonResource
 {
+    public function toArray(Request $request): array {
+
     /**
-     * Transform the resource into an array.
-     *
      * @return array<string, mixed>
      */
-    // public function toArray(Request $request): array
-    // {
-    //     return parent::toArray($request);
-    // }
-
-    public function toArray(Request $request): array
-    {
         return [
-
             'id' => $this->id,
 
             'name' => $this->name,
@@ -29,12 +21,31 @@ class UserResource extends JsonResource
 
             'phone' => $this->phone,
 
-            'role' => $this->role?->name,
+            'is_active' =>
+                $this->is_active,
 
-            'status' => $this->status,
+            'role' => $this->whenLoaded(
+                'role',
+                function () {
 
-            'created_at' => $this->created_at,
+                    return [
+                        'id' =>
+                            $this->role->id,
 
+                        'name' =>
+                            $this->role->name,
+
+                        'slug' =>
+                            $this->role->slug,
+
+                        'permissions' =>
+                            $this->role
+                                ->permissions
+                                ->pluck('slug')
+                                ->values(),
+                    ];
+                }
+            ),
         ];
     }
 }

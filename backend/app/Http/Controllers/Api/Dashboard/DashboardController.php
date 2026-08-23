@@ -10,12 +10,12 @@ use App\Traits\ApiResponse;
 
 class DashboardController extends Controller
 {
-     use ApiResponse;
-     public function index(Request $request)
+    use ApiResponse;
+    public function dashboard(Request $request)
     {
-         return $this->successResponse(
+        return $this->success(
             new UserResource($request->user()->load('role')),
             'User Dashboard fetched successfully.'
         );
-    }   
+    }
 }

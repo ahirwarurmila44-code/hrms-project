@@ -7,10 +7,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 trait ApiResponse
 {
-    /**
-     * Success Response
-     */
-    protected function successResponse(
+    protected function success(
         mixed $data = null,
         string $message = 'Success',
         int $status = 200
@@ -24,12 +21,18 @@ trait ApiResponse
 
     }
 
+<<<<<<< HEAD
     /**
      * Error Response
      */
     protected function errorResponse(
         string $message = 'Something went wrong.',
         int $status = 500,
+=======
+    protected function error(
+        string $message,
+        int $status = 400,
+>>>>>>> origin/main
         mixed $errors = null
     ): JsonResponse {
 

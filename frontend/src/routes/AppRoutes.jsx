@@ -1,53 +1,55 @@
 import { Routes, Route, Navigate } from "react-router-dom";
+<<<<<<< HEAD
+=======
+
+import ProtectedRoute from "./guards/ProtectedRoute";
+import GuestRoute from "./guards/GuestRoute";
+
+import AuthenticatedLayout from "../components/Layout/AuthenticatedLayout";
+
+>>>>>>> origin/main
 import Login from "../pages/Auth/Login";
 import Register from "../pages/Auth/Register";
 import Dashboard from "../pages/Dashboard/Dashboard";
+<<<<<<< HEAD
 import EmployeeList from "../pages/Employee/EmployeeList";
 import ProtectedRoute from "./ProtectedRoute";
 import EmployeeCreate from "../pages/Employee/EmployeeCreate";
 import EmployeeView from "../pages/Employee/EmployeeView";
 import EmployeeEdit from "../pages/Employee/EmployeeEdit";
+=======
+import Profile from "../pages/Profile/Profile";
+import Employees from "../pages/Employees/Employees";
+
+import Unauthorized from "../pages/Errors/Unauthorized";
+>>>>>>> origin/main
 
 const AppRoutes = () => {
-    return (
-        <Routes>
+  return (
+    <Routes>
+      {/* ============================================
+                PUBLIC / GUEST ROUTES
+            ============================================ */}
 
-            {/* Default Route */}
-            <Route
-                path="/"
-                element={<Navigate to="/register" replace />}
-            />
+      <Route element={<GuestRoute />}>
+        <Route path="/login" element={<Login />} />
+      </Route>
 
-            {/* Public Routes */}
-            <Route
-                path="/register"
-                element={<Register />}
-            />
+      <Route path="/register" element={<Register />} />
 
-            <Route
-                path="/login"
-                element={<Login />}
-            />
+      {/* ============================================
+                PROTECTED APPLICATION
+            ============================================ */}
 
-            {/* Protected Routes */}
-            <Route
-                path="/dashboard"
-                element={
-                    <ProtectedRoute>
-                        <Dashboard />
-                    </ProtectedRoute>
-                }
-            />
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AuthenticatedLayout />}>
+          {/* Dashboard */}
+          <Route path="/dashboard" element={<Dashboard />} />
 
-            <Route
-                path="/employees"
-                element={
-                    <ProtectedRoute>
-                        <EmployeeList />
-                    </ProtectedRoute>
-                }
-            />
+          {/* Profile */}
+          <Route path="/profile" element={<Profile />} />
 
+<<<<<<< HEAD
             <Route
                 path="/employees/create"
                 element={
@@ -78,6 +80,26 @@ const AppRoutes = () => {
             />
         </Routes>
     );
+=======
+          {/* Employees */}
+          <Route path="/employees" element={<Employees />} />
+        </Route>
+      </Route>
+
+      {/* ============================================
+                ERROR
+            ============================================ */}
+
+      <Route path="/unauthorized" element={<Unauthorized />} />
+
+      {/* ============================================
+                DEFAULT
+            ============================================ */}
+
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+    </Routes>
+  );
+>>>>>>> origin/main
 };
 
 export default AppRoutes;
