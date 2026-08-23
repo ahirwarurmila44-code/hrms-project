@@ -2,13 +2,13 @@
 
 use App\Http\Controllers\Api\Auth\AuthController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\EmployeeController;
+// use App\Http\Controllers\Api\EmployeeController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 // use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Api\Profile\ProfileController;
 use App\Http\Controllers\Api\Dashboard\DashboardController;
 // use App\Http\Controllers\Auth\ResetPasswordController;
-// use App\Http\Controllers\Api\Employees\EmployeeController;
+use App\Http\Controllers\Api\Employees\EmployeeController;
 use App\Http\Controllers\Api\Departments\DepartmentController;
 use App\Http\Controllers\Api\Designations\DesignationController;
 
@@ -127,17 +127,21 @@ Route::middleware(['auth:sanctum', 'active',])->group(function () {
 
     });
 
-    Route::get(
-        '/departments/dropdown',
-        [DepartmentController::class, 'dropdown']
-    );
+    /*
+    |--------------------------------------------------------------------------
+    | Dropdown routes MUST come before /{id}
+    |--------------------------------------------------------------------------
+    */
 
-    Route::get(
-        '/designations/dropdown',
-        [DesignationController::class, 'dropdown']
-    );
+    Route::get('/departments/dropdown', [
+        DepartmentController::class,
+        'dropdown'
+    ]);
 
-});
+    Route::get('/designations/dropdown', [
+        DesignationController::class,
+        'dropdown'
+    ]);
 
 // <!-- not working below -->  =========================================================================
 
@@ -186,3 +190,48 @@ Route::middleware(['auth:sanctum', 'active',])->group(function () {
 // });
 
 // });
+    Route::prefix('departments')->group(function () {
+
+        Route::get('/', [DepartmentController::class, 'index']);
+        Route::post('/', [DepartmentController::class, 'store']);
+        Route::get('/{id}', [DepartmentController::class, 'show']);
+        Route::put('/{id}', [DepartmentController::class, 'update']);
+        Route::patch('/{id}/status', [DepartmentController::class, 'toggleStatus']);
+        Route::delete('/{id}', [DepartmentController::class, 'destroy']);
+        
+
+    });
+
+     Route::prefix('designations')->group(function () { 
+         Route::get(
+            '/',
+            [DesignationController::class, 'index']
+        );
+
+        Route::post(
+            '/',
+            [DesignationController::class, 'store']
+        );
+
+        Route::get(
+            '/{id}',
+            [DesignationController::class, 'show']
+        );
+
+        Route::put(
+            '/{id}',
+            [DesignationController::class, 'update']
+        );
+
+        Route::patch(
+            '/{id}/status',
+            [DesignationController::class, 'toggleStatus']
+        );
+
+        Route::delete(
+            '/{id}',
+            [DesignationController::class, 'destroy']
+        );
+    
+    });
+});

@@ -1,4 +1,5 @@
 <?php
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -9,11 +10,21 @@ return new class extends Migration
     {
         Schema::create('departments', function (Blueprint $table) {
             $table->id();
-            $table->string('name')->unique();
-            $table->string('code')->unique();
+
+            $table->string('code', 20)->unique();
+
+            $table->string('name', 100);
+
             $table->text('description')->nullable();
-            $table->boolean('status')->default(true);
+
+            $table->enum('status', [
+                '1',
+                '0',
+            ])->default('1');
+
             $table->timestamps();
+
+            $table->softDeletes();
         });
     }
 

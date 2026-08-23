@@ -79,3 +79,26 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
+
+
+// we'll build:
+
+// Department CRUD
+// Designation CRUD
+// Department → Designation relationship
+// Department → Employee relationship
+// Foreign keys
+// Eloquent relationships
+// Repository + Service architecture
+// Form Requests
+// API Resources
+// Search   
+// Pagination
+// Delete protection
+// React dependent dropdown
+// Axios services
+// Postman testing
+
+
+
+

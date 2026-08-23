@@ -13,6 +13,29 @@ import Dashboard from "../pages/Dashboard/Dashboard";
 import EmployeeCreate from "../pages/Employee/EmployeeCreate";
 import EmployeeView from "../pages/Employee/EmployeeView";
 import EmployeeEdit from "../pages/Employee/EmployeeEdit";
+import DepartmentList
+    from "../pages/Department/DepartmentList";
+
+import DepartmentCreate
+    from "../pages/Department/DepartmentCreate";
+
+import DepartmentEdit
+    from "../pages/Department/DepartmentEdit";
+
+import DepartmentView
+    from "../pages/Department/DepartmentView";
+
+import DesignationList
+    from "../pages/Designation/DesignationList";
+
+import DesignationCreate
+    from "../pages/Designation/DesignationCreate";
+
+import DesignationEdit
+    from "../pages/Designation/DesignationEdit";
+
+import DesignationView
+    from "../pages/Designation/DesignationView";
 
 import Profile from "../pages/Profile/Profile";
 import Employees from "../pages/Employees/Employees";
@@ -69,6 +92,57 @@ const AppRoutes = () => {
             />
         {/* </Routes>
     ); */}
+
+            <Route
+                path="/departments"
+                element={<DepartmentList />}
+            />
+
+            <Route
+                path="/departments/create"
+                element={<DepartmentCreate />}
+            />
+
+            <Route
+                path="/departments/:id"
+                element={<DepartmentView />}
+            />
+
+            <Route  
+                path="/departments/:id/edit"
+                element={<DepartmentEdit />}
+            />
+
+            <Route
+    path="/designations"
+    element={
+        <DesignationList />
+    }
+/>
+
+<Route
+    path="/designations/create"
+    element={
+        <DesignationCreate />
+    }
+/>
+
+<Route
+    path="/designations/:id"
+    element={
+        <DesignationView />
+    }
+/>
+
+<Route
+    path="/designations/:id/edit"
+    element={
+        <DesignationEdit />
+    }
+/>
+        {/* </Routes>
+    );
+}; */}
 
           {/* Employees */}
           <Route path="/employees" element={<Employees />} />

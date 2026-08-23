@@ -18,6 +18,7 @@ import {
   ChevronRight,
   LogOut,
   UserCircle,
+  Briefcase,
 } from "lucide-react";
 
 import { NavLink } from "react-router-dom";
@@ -25,6 +26,49 @@ import { useAuth } from "../../hooks/useAuth";
 
 const Sidebar = ({ mobileOpen, setMobileOpen }) => {
   const { user, logout, hasRole, hasPermission } = useAuth();
+const menus = [
+    {
+        title: "Dashboard",
+        path: "/dashboard",
+        icon: LayoutDashboard,
+    },
+    {
+        title: "Employees",
+        path: "/employees",
+        icon: Users,
+    },
+    {
+        title: "Departments",
+        path: "/departments",
+        icon: Building2,
+    },
+
+    {
+        label: "Designations",
+        path: "/designations",
+        icon: Briefcase,
+    },
+    {
+        title: "Attendance",
+        path: "/attendance",
+        icon: CalendarDays,
+    },
+    {
+        title: "Leaves",
+        path: "/leaves",
+        icon: FileText,
+    },
+    {
+        title: "Payroll",
+        path: "/payroll",
+        icon: Wallet,
+    },
+    {
+        title: "Settings",
+        path: "/settings",
+        icon: Settings,
+    },
+];
 
   const [openManagement, setOpenManagement] = useState(true);
   const [openHR, setOpenHR] = useState(true);
