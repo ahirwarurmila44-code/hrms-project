@@ -1,10 +1,17 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
-import { useAuth } from "../../hooks/useAuth";
+
+import { useAuth } from "../../context/AuthContext";
 
 const ProtectedRoute = () => {
   const { user, loading } = useAuth();
 
   const location = useLocation();
+
+  /*
+    |--------------------------------------------------------------------------
+    | Checking Authentication
+    |--------------------------------------------------------------------------
+    */
 
   if (loading) {
     return (
@@ -18,6 +25,12 @@ const ProtectedRoute = () => {
     );
   }
 
+  /*
+    |--------------------------------------------------------------------------
+    | Not Authenticated
+    |--------------------------------------------------------------------------
+    */
+
   if (!user) {
     return (
       <Navigate
@@ -29,6 +42,12 @@ const ProtectedRoute = () => {
       />
     );
   }
+
+  /*
+    |--------------------------------------------------------------------------
+    | Authenticated
+    |--------------------------------------------------------------------------
+    */
 
   return <Outlet />;
 };

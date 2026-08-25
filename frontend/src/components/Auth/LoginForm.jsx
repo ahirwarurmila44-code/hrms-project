@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useAuth } from "../../hooks/useAuth";
-
+// import { useAuth } from "../../hooks/useAuth";
+import { useAuth } from "../../context/AuthContext";
 const LoginForm = () => {
   const { login } = useAuth();
 
@@ -30,7 +30,10 @@ const LoginForm = () => {
     try {
       setLoading(true);
 
-      await login(formData.email, formData.password);
+    await login({
+      email: formData.email,
+      password: formData.password,
+    });
     } catch (error) {
       setError(error.response?.data?.message || "Login failed.");
     } finally {

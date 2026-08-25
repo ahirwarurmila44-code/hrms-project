@@ -1,6 +1,7 @@
 import { Navigate, Outlet } from "react-router-dom";
-import { useAuth } from "../../hooks/useAuth";
+// import { useAuth } from "../../hooks/useAuth";
 
+import { useAuth } from "../../context/AuthContext";
 const GuestRoute = () => {
   const { user, loading } = useAuth();
 

@@ -1,5 +1,5 @@
-import { useAuth } from "../../hooks/useAuth";
-
+// import { useAuth } from "../../hooks/useAuth";
+import { useAuth } from "../../context/AuthContext";
 import SuperAdminDashboard from "./roles/SuperAdminDashboard";
 import HRManagerDashboard from "./roles/HRManagerDashboard";
 import ManagerDashboard from "./roles/ManagerDashboard";

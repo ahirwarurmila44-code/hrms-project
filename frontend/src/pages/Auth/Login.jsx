@@ -1,7 +1,8 @@
 import { Navigate,} from "react-router-dom";
 // import { useAuth } from "../../context/AuthContext";
 import LoginForm from "../../components/Auth/LoginForm";
-import {useAuth,} from "../../hooks/useAuth";
+
+import { useAuth } from "../../context/AuthContext";
 
 const Login = () => {
 

@@ -1,7 +1,6 @@
-import { useAuth } from "./useAuth";
+import { useAuth } from "../context/AuthContext";
 
 export const usePermission = () => {
-
     const {
         hasPermission,
         hasAnyPermission,

@@ -1,103 +1,32 @@
 import { useState } from "react";
-import {
-  LayoutDashboard,
-  Users,
-  Building2,
-  CalendarDays,
-  FileText,
-  Wallet,
-  Settings,
-  Shield,
-  KeyRound,
-  UserPlus,
-  UserCog,
-  CheckCircle,
-  BarChart3,
-  Plus,
-  ChevronDown,
-  ChevronRight,
-  LogOut,
-  UserCircle,
-  Briefcase,
-} from "lucide-react";
+
+import { ChevronDown, ChevronRight, LogOut } from "lucide-react";
 
 import { NavLink } from "react-router-dom";
-import { useAuth } from "../../hooks/useAuth";
+
+import { useAuth } from "../../context/AuthContext";
+
+import { SIDEBAR_MENU } from "../../config/sidebarMenu";
+
+import { canAccessMenuItem } from "../../utils/menuAccess";
 
 const Sidebar = ({ mobileOpen, setMobileOpen }) => {
-  const { user, logout, hasRole, hasPermission } = useAuth();
-const menus = [
-    {
-        title: "Dashboard",
-        path: "/dashboard",
-        icon: LayoutDashboard,
-    },
-    {
-        title: "Employees",
-        path: "/employees",
-        icon: Users,
-    },
-    {
-        title: "Departments",
-        path: "/departments",
-        icon: Building2,
-    },
+  const { user, logout, hasPermission } = useAuth();
 
-    {
-        label: "Designations",
-        path: "/designations",
-        icon: Briefcase,
-    },
-    {
-        title: "Attendance",
-        path: "/attendance",
-        icon: CalendarDays,
-    },
-    {
-        title: "Leaves",
-        path: "/leaves",
-        icon: FileText,
-    },
-    {
-        title: "Payroll",
-        path: "/payroll",
-        icon: Wallet,
-    },
-    {
-        title: "Settings",
-        path: "/settings",
-        icon: Settings,
-    },
-];
-
-  const [openManagement, setOpenManagement] = useState(true);
-  const [openHR, setOpenHR] = useState(true);
-  const [openReports, setOpenReports] = useState(false);
+  const [openMenus, setOpenMenus] = useState({
+    Employees: true,
+    Departments: true,
+    Designations: true,
+    "Leave Management": true,
+    Payroll: true,
+    Reports: false,
+  });
 
   /*
-  |--------------------------------------------------------------------------
-  | Permissions
-  |--------------------------------------------------------------------------
-  */
-
-  const canViewEmployees = hasPermission("employees.view");
-  const canCreateEmployees = hasPermission("employees.create");
-
-  const canViewPayroll = hasPermission("payroll.view");
-  const canCreatePayroll = hasPermission("payroll.create");
-
-  const canViewReports = hasPermission("reports.view");
-
-  const canApplyLeave = hasPermission("leave.apply");
-  const canApproveLeave = hasPermission("leave.approve");
-
-  const canViewAttendance = hasPermission("attendance.view");
-
-  /*
-  |--------------------------------------------------------------------------
-  | Close mobile sidebar after navigation
-  |--------------------------------------------------------------------------
-  */
+    |--------------------------------------------------------------------------
+    | Mobile Navigation
+    |--------------------------------------------------------------------------
+    */
 
   const handleNavigation = () => {
     if (setMobileOpen) {
@@ -106,16 +35,131 @@ const menus = [
   };
 
   /*
-  |--------------------------------------------------------------------------
-  | Sidebar
-  |--------------------------------------------------------------------------
-  */
+    |--------------------------------------------------------------------------
+    | Toggle Menu
+    |--------------------------------------------------------------------------
+    */
+
+  const toggleMenu = (label) => {
+    setOpenMenus((previous) => ({
+      ...previous,
+
+      [label]: !previous[label],
+    }));
+  };
+
+  /*
+    |--------------------------------------------------------------------------
+    | Render Child
+    |--------------------------------------------------------------------------
+    */
+
+ const renderChild = (item) => {
+   if (!canAccessMenuItem(item, hasPermission)) {
+     return null;
+   }
+
+   return (
+     <SidebarLink
+       key={`${item.label}-${item.path}`}
+       to={item.path}
+       label={item.label}
+       icon={item.icon}
+       end={item.end}
+       onClick={handleNavigation}
+     />
+   );
+ };
+
+  /*
+    |--------------------------------------------------------------------------
+    | Render Menu Item
+    |--------------------------------------------------------------------------
+    */
+
+  const renderItem = (item) => {
+    /*
+        |--------------------------------------------------------------------------
+        | Normal Link
+        |--------------------------------------------------------------------------
+        */
+
+    if (!item.children) {
+      if (!canAccessMenuItem(item, hasPermission)) {
+        return null;
+      }
+
+      return (
+        <SidebarLink
+          key={item.path}
+          to={item.path}
+          label={item.label}
+          icon={item.icon}
+          end={item.end}
+          onClick={handleNavigation}
+        />
+      );
+    }
+
+    /*
+        |--------------------------------------------------------------------------
+        | Dropdown
+        |--------------------------------------------------------------------------
+        */
+
+    const visibleChildren = item.children.filter((child) =>
+      canAccessMenuItem(child, hasPermission),
+    );
+
+    /*
+        |--------------------------------------------------------------------------
+        | Hide Parent If No Child Is Accessible
+        |--------------------------------------------------------------------------
+        */
+
+    if (visibleChildren.length === 0) {
+      return null;
+    }
+
+    /*
+        |--------------------------------------------------------------------------
+        | Parent Permission Check
+        |--------------------------------------------------------------------------
+        |
+        | This also respects the parent's
+        | permission / permissions configuration.
+        |
+        */
+
+    if (item.permission || item.permissions?.length) {
+      if (!canAccessMenuItem(item, hasPermission)) {
+        return null;
+      }
+    }
+
+    const isOpen = openMenus[item.label] ?? false;
+
+    return (
+      <div key={item.label}>
+        <SidebarDropdownButton
+          icon={item.icon}
+          label={item.label}
+          open={isOpen}
+          onClick={() => toggleMenu(item.label)}
+        />
+
+        {isOpen && (
+          <div className="ml-4 space-y-1 border-l border-gray-200 pl-3">
+            {visibleChildren.map(renderChild)}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <>
-      {/* =========================================================
-          MOBILE OVERLAY
-      ========================================================== */}
+      {/* Overlay */}
 
       {mobileOpen && (
         <div
@@ -124,25 +168,21 @@ const menus = [
         />
       )}
 
-      {/* =========================================================
-          SIDEBAR
-      ========================================================== */}
+      {/* Sidebar */}
 
       <aside
         className={`
-          fixed inset-y-0 left-0 z-50
-          flex w-72 flex-col
-          border-r border-gray-200
-          bg-white
-          shadow-xl
-          transition-transform duration-300
-          lg:translate-x-0
-          ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
-        `}
+                    fixed inset-y-0 left-0 z-50
+                    flex w-72 flex-col
+                    border-r border-gray-200
+                    bg-white
+                    shadow-xl
+                    transition-transform duration-300
+                    lg:translate-x-0
+                    ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
+                `}
       >
-        {/* =========================================================
-            LOGO
-        ========================================================== */}
+        {/* Logo */}
 
         <div className="flex h-20 items-center justify-between border-b px-5">
           <div className="flex w-full items-center justify-center">
@@ -151,33 +191,24 @@ const menus = [
             </div>
           </div>
 
-          {/* Mobile Close */}
-
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
             className="ml-3 rounded-lg p-2 text-gray-500 hover:bg-gray-100 lg:hidden"
-            aria-label="Close sidebar"
           >
             ✕
           </button>
         </div>
 
-        {/* =========================================================
-            USER
-        ========================================================== */}
+        {/* User */}
 
-        {/* <div className="border-b px-5 py-5">
-          <div className="flex items-center gap-3"> */}
-            {/* Avatar */}
-
-            {/* <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-100 font-bold text-amber-600">
+        <div className="border-b px-5 py-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 font-bold text-amber-700">
               {user?.name?.charAt(0)?.toUpperCase() || "U"}
-            </div> */}
+            </div>
 
-            {/* User information */}
-
-            {/* <div className="min-w-0">
+            <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-gray-800">
                 {user?.name || "User"}
               </p>
@@ -187,262 +218,44 @@ const menus = [
               </p>
             </div>
           </div>
-        </div> */}
+        </div>
 
-        {/* =========================================================
-            NAVIGATION
-        ========================================================== */}
+        {/* Navigation */}
 
         <nav className="flex-1 overflow-y-auto px-4 py-5">
-          {/* =====================================================
-              GENERAL
-          ====================================================== */}
+          {SIDEBAR_MENU.map((section) => {
+            const visibleItems = section.items.filter((item) =>
+              canAccessMenuItem(item, hasPermission),
+            );
 
-          <SidebarSection title="GENERAL">
-            <SidebarLink
-              to="/dashboard"
-              label="Dashboard"
-              icon={LayoutDashboard}
-              end
-              onClick={handleNavigation}
-            />
+            if (visibleItems.length === 0) {
+              return null;
+            }
 
-            <SidebarLink
-              to="/profile"
-              label="My Profile"
-              icon={UserCircle}
-              onClick={handleNavigation}
-            />
-          </SidebarSection>
-
-          {/* =====================================================
-              ADMINISTRATION
-          ====================================================== */}
-
-          {hasRole("super_admin") && (
-            <SidebarSection title="ADMINISTRATION">
-              <SidebarLink
-                to="/users"
-                label="Users"
-                icon={Users}
-                onClick={handleNavigation}
-              />
-
-              <SidebarLink
-                to="/roles"
-                label="Roles"
-                icon={Shield}
-                onClick={handleNavigation}
-              />
-
-              <SidebarLink
-                to="/permissions"
-                label="Permissions"
-                icon={KeyRound}
-                onClick={handleNavigation}
-              />
-
-              <SidebarLink
-                to="/departments"
-                label="Departments"
-                icon={Building2}
-                onClick={handleNavigation}
-              />
-            </SidebarSection>
-          )}
-
-          {/* =====================================================
-              MANAGEMENT
-          ====================================================== */}
-
-          {(canViewEmployees || canCreateEmployees) && (
-            <SidebarSection title="MANAGEMENT">
-              {/* Employees dropdown */}
-
-              <SidebarDropdownButton
-                icon={Users}
-                label="Employees"
-                open={openManagement}
-                onClick={() => setOpenManagement((value) => !value)}
-              />
-
-              {openManagement && (
-                <div className="ml-4 space-y-1 border-l border-gray-200 pl-3">
-                  {canViewEmployees && (
-                    <SidebarLink
-                      to="/employees"
-                      label="All Employees"
-                      icon={Users}
-                      onClick={handleNavigation}
-                    />
-                  )}
-
-                  {canCreateEmployees && (
-                    <SidebarLink
-                      to="/employees/create"
-                      label="Add Employee"
-                      icon={UserPlus}
-                      onClick={handleNavigation}
-                    />
-                  )}
-                </div>
-              )}
-            </SidebarSection>
-          )}
-
-          {/* =====================================================
-              HR
-          ====================================================== */}
-
-          {(canApplyLeave || canApproveLeave || canViewAttendance) && (
-            <SidebarSection title="HR">
-              {(canApplyLeave || canApproveLeave) && (
-                <>
-                  <SidebarDropdownButton
-                    icon={CalendarDays}
-                    label="Leave Management"
-                    open={openHR}
-                    onClick={() => setOpenHR((value) => !value)}
-                  />
-
-                  {openHR && (
-                    <div className="ml-4 space-y-1 border-l border-gray-200 pl-3">
-                      {canApplyLeave && (
-                        <SidebarLink
-                          to="/leaves/apply"
-                          label="Apply Leave"
-                          icon={FileText}
-                          onClick={handleNavigation}
-                        />
-                      )}
-
-                      {canApproveLeave && (
-                        <SidebarLink
-                          to="/leaves/approvals"
-                          label="Leave Approvals"
-                          icon={CheckCircle}
-                          onClick={handleNavigation}
-                        />
-                      )}
-
-                      <SidebarLink
-                        to="/leaves"
-                        label="Leave History"
-                        icon={FileText}
-                        onClick={handleNavigation}
-                      />
-                    </div>
-                  )}
-                </>
-              )}
-
-              {canViewAttendance && (
-                <SidebarLink
-                  to="/attendance"
-                  label="Attendance"
-                  icon={CalendarDays}
-                  onClick={handleNavigation}
-                />
-              )}
-            </SidebarSection>
-          )}
-
-          {/* =====================================================
-              FINANCE
-          ====================================================== */}
-
-          {(canViewPayroll || canCreatePayroll) && (
-            <SidebarSection title="FINANCE">
-              <SidebarLink
-                to="/payroll"
-                label="Payroll"
-                icon={Wallet}
-                onClick={handleNavigation}
-              />
-
-              {canCreatePayroll && (
-                <SidebarLink
-                  to="/payroll/create"
-                  label="Create Payroll"
-                  icon={Plus}
-                  onClick={handleNavigation}
-                />
-              )}
-            </SidebarSection>
-          )}
-
-          {/* =====================================================
-              REPORTS
-          ====================================================== */}
-
-          {canViewReports && (
-            <SidebarSection title="REPORTS">
-              <SidebarDropdownButton
-                icon={BarChart3}
-                label="Reports"
-                open={openReports}
-                onClick={() => setOpenReports((value) => !value)}
-              />
-
-              {openReports && (
-                <div className="ml-4 space-y-1 border-l border-gray-200 pl-3">
-                  <SidebarLink
-                    to="/reports/employees"
-                    label="Employee Reports"
-                    icon={Users}
-                    onClick={handleNavigation}
-                  />
-
-                  <SidebarLink
-                    to="/reports/attendance"
-                    label="Attendance Reports"
-                    icon={CalendarDays}
-                    onClick={handleNavigation}
-                  />
-
-                  <SidebarLink
-                    to="/reports/payroll"
-                    label="Payroll Reports"
-                    icon={Wallet}
-                    onClick={handleNavigation}
-                  />
-                </div>
-              )}
-            </SidebarSection>
-          )}
-
-          {/* =====================================================
-              SETTINGS
-          ====================================================== */}
-
-          {hasRole("super_admin") && (
-            <SidebarSection title="SYSTEM">
-              <SidebarLink
-                to="/settings"
-                label="Settings"
-                icon={Settings}
-                onClick={handleNavigation}
-              />
-            </SidebarSection>
-          )}
+            return (
+              <SidebarSection key={section.section} title={section.section}>
+                {visibleItems.map(renderItem)}
+              </SidebarSection>
+            );
+          })}
         </nav>
 
-        {/* =========================================================
-            LOGOUT
-        ========================================================== */}
+        {/* Logout */}
 
         <div className="border-t p-4">
           <button
             type="button"
             onClick={logout}
             className="
-              flex w-full items-center gap-3
-              rounded-xl px-4 py-3
-              text-sm font-medium
-              text-red-600
-              transition
-              hover:bg-red-50
-            "
+                            flex w-full
+                            items-center gap-3
+                            rounded-xl
+                            px-4 py-3
+                            text-sm font-medium
+                            text-red-600
+                            transition
+                            hover:bg-red-50
+                        "
           >
             <LogOut size={20} />
 
@@ -486,16 +299,16 @@ const SidebarLink = ({ to, label, icon: Icon, end = false, onClick }) => {
       onClick={onClick}
       className={({ isActive }) =>
         `
-          group flex items-center gap-3
-          rounded-xl px-4 py-3
-          text-sm font-medium
-          transition
-          ${
-            isActive
-              ? "bg-amber-400 text-gray-900 shadow-sm"
-              : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-          }
-        `
+                group flex items-center gap-3
+                rounded-xl px-4 py-3
+                text-sm font-medium
+                transition
+                ${
+                  isActive
+                    ? "bg-amber-400 text-gray-900 shadow-sm"
+                    : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                }
+                `
       }
     >
       <Icon size={19} strokeWidth={2} className="shrink-0" />
@@ -507,7 +320,7 @@ const SidebarLink = ({ to, label, icon: Icon, end = false, onClick }) => {
 
 /*
 |--------------------------------------------------------------------------
-| Sidebar Dropdown Button
+| Dropdown Button
 |--------------------------------------------------------------------------
 */
 
@@ -517,14 +330,14 @@ const SidebarDropdownButton = ({ icon: Icon, label, open, onClick }) => {
       type="button"
       onClick={onClick}
       className="
-        mb-1 flex w-full
-        items-center justify-between
-        rounded-xl px-4 py-3
-        text-sm font-medium
-        text-gray-600
-        hover:bg-gray-100
-        hover:text-gray-900
-      "
+                mb-1 flex w-full
+                items-center justify-between
+                rounded-xl px-4 py-3
+                text-sm font-medium
+                text-gray-600
+                hover:bg-gray-100
+                hover:text-gray-900
+            "
     >
       <span className="flex items-center gap-3">
         <Icon size={19} strokeWidth={2} />

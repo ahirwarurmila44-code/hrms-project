@@ -2,7 +2,8 @@ import { Navigate, Outlet } from "react-router-dom";
 
 import { useRole } from "../../hooks/useRole";
 
-import { useAuth } from "../../hooks/useAuth";
+import { useAuth } from "../../context/AuthContext";
+// import { useAuth } from "../../hooks/useAuth";
 
 const RoleRoute = ({ roles }) => {
   const { user, loading } = useAuth();

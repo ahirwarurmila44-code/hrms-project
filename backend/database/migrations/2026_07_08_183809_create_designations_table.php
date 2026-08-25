@@ -27,6 +27,7 @@ return new class extends Migration
                 ->default(true);
 
             $table->timestamps();
+            $table->softDeletes();
 
             $table->unique([
                 'department_id',

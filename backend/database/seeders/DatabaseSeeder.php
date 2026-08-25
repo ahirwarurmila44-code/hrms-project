@@ -12,37 +12,83 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-<<<<<<< HEAD
+        /*
+        |--------------------------------------------------------------------------
+        | Master Data
+        |--------------------------------------------------------------------------
+        */
+
         $this->call([
-            RoleSeeder::class,
-            PermissionSeeder::class,
-=======
-<<<<<<< HEAD
-        // User::factory(10)->create();
-
-        // User::factory()->create([
-        //     'name' => 'Test User',
-        //     'email' => 'test@example.com',
-        // ]);
-
-        //  $this->call([
-        //     DepartmentSeeder::class,
-        //     DesignationSeeder::class,
-        // ]);
-
-         $this->call([
-            RoleSeeder::class,
             DepartmentSeeder::class,
             DesignationSeeder::class,
-=======
-        $this->call([
-            RoleSeeder::class,
             PermissionSeeder::class,
->>>>>>> origin/main
->>>>>>> feature/Employees
+            RoleSeeder::class,
+            LeaveTypeSeeder::class,
         ]);
 
+        /*
+        |--------------------------------------------------------------------------
+        | Employees
+        |--------------------------------------------------------------------------
+        */
+
+        \App\Models\Employee::factory()
+            ->count(20)
+            ->create();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Attendance
+        |--------------------------------------------------------------------------
+        */
+
+        $this->call([
+            AttendanceSeeder::class,
+        ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Leave Requests
+        |--------------------------------------------------------------------------
+        */
+
+        $this->call([
+            LeaveRequestSeeder::class,
+        ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Payroll
+        |--------------------------------------------------------------------------
+        */
+
+        $this->call([
+            PayrollSeeder::class,
+        ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Employee Documents
+        |--------------------------------------------------------------------------
+        */
+
+        $this->call([
+            EmployeeDocumentSeeder::class,
+        ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Permissions
+        |--------------------------------------------------------------------------
+        */
+
         $this->assignPermissions();
+
+        /*
+        |--------------------------------------------------------------------------
+        | Admin User
+        |--------------------------------------------------------------------------
+        */
 
         $adminRole = Role::where(
             'slug',
@@ -51,15 +97,12 @@ class DatabaseSeeder extends Seeder
 
         User::updateOrCreate(
             [
-                'email' =>
-                    'admin@hrms.test',
+                'email' => 'admin@hrms.test',
             ],
             [
                 'name' => 'System Admin',
-                'password' =>
-                    Hash::make('password'),
-                'role_id' =>
-                    $adminRole->id,
+                'password' => Hash::make('password'),
+                'role_id' => $adminRole->id,
                 'is_active' => true,
             ]
         );

@@ -1,5 +1,4 @@
-// import { useAuth } from "../../../context/AuthContext";
-import { useAuth } from "../../../hooks/useAuth";
+import { useAuth } from "../../../context/AuthContext";
 import StatCard from "../../../components/Dashboard/StatCard";
 import DashboardHeader from "../../../components/Dashboard/DashboardHeader";
 import QuickAction from "../../../components/Dashboard/QuickAction";
@@ -10,11 +9,11 @@ const HRManagerDashboard = () => {
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="mx-auto max-w-7xl">
-        <DashboardHeader
+        {/* <DashboardHeader
           user={user}
           title="HR Manager Dashboard"
           description="Manage employees, leave, attendance and HR operations."
-        />
+        /> */}
 
         {/* Stats */}
 

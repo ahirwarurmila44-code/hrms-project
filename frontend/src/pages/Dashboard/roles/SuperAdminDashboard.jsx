@@ -1,5 +1,5 @@
-import { useAuth } from "../../../hooks/useAuth";
-
+// import { useAuth } from "../../../hooks/useAuth";
+import { useAuth } from "../../../context/AuthContext";
 import StatCard from "../../../components/Dashboard/StatCard";
 import QuickAction from "../../../components/Dashboard/QuickAction";
 
@@ -9,18 +9,6 @@ const SuperAdminDashboard = () => {
   return (
     <div className="min-h-screen bg-gray-50 p-6">
       <div className="mx-auto max-w-7xl">
-        {/* Header */}
-
-        {/* <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-900">
-            Super Admin Dashboard
-          </h1>
-
-          <p className="mt-1 text-sm text-gray-500">
-            Complete HRMS system overview and administration.
-          </p>
-        </div> */}
-
         {/* ==========================================
                     STATISTICS
                 ========================================== */}
@@ -31,6 +19,7 @@ const SuperAdminDashboard = () => {
             value="1,248"
             description="+12 this month"
             icon="👥"
+            to="/employees"
           />
 
           <StatCard
@@ -38,6 +27,7 @@ const SuperAdminDashboard = () => {
             value="18"
             description="Across the organization"
             icon="🏢"
+            to="/departments"
           />
 
           <StatCard
@@ -45,6 +35,7 @@ const SuperAdminDashboard = () => {
             value="32"
             description="Require approval"
             icon="📅"
+            to="/leaves/pending"
           />
 
           <StatCard
@@ -52,6 +43,7 @@ const SuperAdminDashboard = () => {
             value="₹24.8L"
             description="Current month"
             icon="💰"
+            to="/payroll"
           />
         </div>
 
@@ -70,6 +62,7 @@ const SuperAdminDashboard = () => {
                 title="Employees"
                 description="Manage employees"
                 icon="👥"
+                to="/employees"
               />
             )}
 
@@ -77,18 +70,21 @@ const SuperAdminDashboard = () => {
               title="Roles"
               description="Manage system roles"
               icon="🛡️"
+              to="/roles"
             />
 
             <QuickAction
               title="Permissions"
               description="Manage permissions"
               icon="🔐"
+              to="/permissions"
             />
 
             <QuickAction
               title="Reports"
               description="View system reports"
               icon="📊"
+              to="/reports"
             />
           </div>
         </div>
