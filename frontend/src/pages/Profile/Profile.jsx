@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
-// import { useAuth } from "../../hooks/useAuth";
+import { useAuth } from "../../context/AuthContext";  
 
 const Profile = () => {
   const { user, loading } = useAuth();

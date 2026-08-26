@@ -45,6 +45,11 @@ class AppServiceProvider extends ServiceProvider
             EmployeeRepositoryInterface::class,
             EmployeeRepository::class
         );
+
+        // $this->app->bind(
+        //     UserRepositoryInterface::class,
+        //     UserRepository::class
+        // );
     }
 
     public function boot(): void

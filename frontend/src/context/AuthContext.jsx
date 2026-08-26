@@ -101,16 +101,20 @@ export const AuthProvider = ({ children }) => {
       return false;
     }
 
-    // Super admin has all permissions
     if (user.role?.slug === "super_admin") {
       return true;
     }
 
-    const permissions = user.permissions || [];
+    const permissions = user.permissions || user.role?.permissions || [];
 
-    return permissions.includes(permission);
+    return permissions.some((item) => {
+      if (typeof item === "string") {
+        return item === permission;
+      }
+
+      return item?.slug === permission;
+    });
   };
-
   const hasAnyPermission = (permissions) => {
     return permissions.some((permission) => hasPermission(permission));
   };

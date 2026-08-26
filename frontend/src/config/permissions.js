@@ -8,6 +8,7 @@ export const PERMISSIONS = {
     },
 
     DEPARTMENTS: {
+        LIST: "departments.list",
         VIEW: "departments.view",
         CREATE: "departments.create",
         UPDATE: "departments.update",
@@ -15,6 +16,7 @@ export const PERMISSIONS = {
     },
 
     DESIGNATIONS: {
+        LIST: "designations.list",
         VIEW: "designations.view",
         CREATE: "designations.create",
         UPDATE: "designations.update",
@@ -22,12 +24,14 @@ export const PERMISSIONS = {
     },
 
     ATTENDANCE: {
+        LIST: "attendance.list",
         VIEW: "attendance.view",
         CREATE: "attendance.create",
         UPDATE: "attendance.update",
     },
 
     LEAVE: {
+        LIST: "leave.list",
         VIEW: "leave.view",
         APPLY: "leave.apply",
         APPROVE: "leave.approve",
@@ -35,6 +39,7 @@ export const PERMISSIONS = {
     },
 
     PAYROLL: {
+        LIST: "payroll.list",
         VIEW: "payroll.view",
         CREATE: "payroll.create",
         UPDATE: "payroll.update",
@@ -42,10 +47,12 @@ export const PERMISSIONS = {
     },
 
     REPORTS: {
+        LIST: "reports.list",
         VIEW: "reports.view",
     },
 
     USERS: {
+        LIST: "users.list",
         VIEW: "users.view",
         CREATE: "users.create",
         UPDATE: "users.update",
@@ -53,6 +60,7 @@ export const PERMISSIONS = {
     },
 
     ROLES: {
+        LIST: "roles.list",
         VIEW: "roles.view",
         CREATE: "roles.create",
         UPDATE: "roles.update",
@@ -60,6 +68,7 @@ export const PERMISSIONS = {
     },
 
     PERMISSIONS: {
+        LIST: "permissions.list",
         VIEW: "permissions.view",
     },
 

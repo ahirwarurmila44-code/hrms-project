@@ -80,31 +80,22 @@ export const SIDEBAR_MENU = [
                 icon: Users,
 
                 permissions: [
-                    PERMISSIONS.EMPLOYEES.LIST,
                     PERMISSIONS.EMPLOYEES.VIEW,
                     PERMISSIONS.EMPLOYEES.CREATE,
                 ],
 
                 children: [
                     {
-                        label: "Employees List",
-                        path: "/employees",
-                        icon: Users,
-                        permission: PERMISSIONS.EMPLOYEES.LIST,
-                    },
-                    {
                         label: "All Employees",
                         path: "/employees",
                         icon: Users,
-                        permission:
-                            PERMISSIONS.EMPLOYEES.VIEW,
+                        permission: PERMISSIONS.EMPLOYEES.VIEW,
                     },
                     {
                         label: "Add Employee",
                         path: "/employees/create",
                         icon: UserPlus,
-                        permission:
-                            PERMISSIONS.EMPLOYEES.CREATE,
+                        permission: PERMISSIONS.EMPLOYEES.CREATE,
                     },
                 ],
             },

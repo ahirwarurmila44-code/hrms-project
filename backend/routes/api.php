@@ -1,18 +1,16 @@
 <?php
 
-use App\Http\Controllers\Api\Auth\AuthController;
 use Illuminate\Support\Facades\Route;
-// use App\Http\Controllers\Api\EmployeeController;
-use App\Http\Controllers\Auth\ForgotPasswordController;
-// use App\Http\Controllers\Auth\ResetPasswordController;
-use App\Http\Controllers\Api\Profile\ProfileController;
+
+use App\Http\Controllers\Api\Auth\AuthController;
 use App\Http\Controllers\Api\Dashboard\DashboardController;
-// use App\Http\Controllers\Auth\ResetPasswordController;
-use App\Http\Controllers\Api\Employees\EmployeeController;
 use App\Http\Controllers\Api\Departments\DepartmentController;
 use App\Http\Controllers\Api\Designations\DesignationController;
-
-// require __DIR__.'/auth.php';
+use App\Http\Controllers\Api\Employees\EmployeeController;
+use App\Http\Controllers\Api\Permissions\PermissionController;
+use App\Http\Controllers\Api\Profile\ProfileController;
+use App\Http\Controllers\Api\Roles\RoleController;
+use App\Http\Controllers\Api\Users\UserController;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,8 +19,11 @@ use App\Http\Controllers\Api\Designations\DesignationController;
 */
 
 Route::prefix('auth')->group(function () {
-    Route::post('/login',[AuthController::class, 'login']);
-    Route::post('/register',[AuthController::class, 'register']);
+
+    Route::post('/login', [AuthController::class, 'login']);
+
+    Route::post('/register', [AuthController::class, 'register']);
+
 });
 
 
@@ -32,13 +33,188 @@ Route::prefix('auth')->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth:sanctum', 'active',])->group(function () {
+Route::middleware([
+    'auth:sanctum',
+    'active',
+])->group(function () {
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authentication
+    |--------------------------------------------------------------------------
+    */
 
     Route::prefix('auth')->group(function () {
-        Route::get('/me',[AuthController::class, 'me']);
-        Route::post('/logout',[AuthController::class, 'logout']);
+
+        Route::get('/me', [AuthController::class, 'me']);
+
+        Route::post('/logout', [AuthController::class, 'logout']);
+
     });
-    Route::get('/dashboard',[DashboardController::class, 'dashboard']);
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Dashboard
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get('/dashboard', [
+        DashboardController::class,
+        'dashboard',
+    ]);
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Profile
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get('/profile', [
+        ProfileController::class,
+        'show',
+    ]);
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Users
+    |--------------------------------------------------------------------------
+    */
+
+    Route::prefix('users')->group(function () {
+
+        Route::get('/', [
+            UserController::class,
+            'index',
+        ])->middleware('permission:users.view');
+
+
+        Route::post('/', [
+            UserController::class,
+            'store',
+        ])->middleware('permission:users.create');
+
+
+        Route::get('/{id}', [
+            UserController::class,
+            'show',
+        ])->middleware('permission:users.view');
+
+
+        Route::put('/{id}', [
+            UserController::class,
+            'update',
+        ])->middleware('permission:users.update');
+
+
+        Route::delete('/{id}', [
+            UserController::class,
+            'destroy',
+        ])->middleware('permission:users.delete');
+
+    });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Roles
+    |--------------------------------------------------------------------------
+    */
+
+    Route::prefix('roles')->group(function () {
+
+        Route::get('/', [
+            RoleController::class,
+            'index',
+        ])->middleware('permission:roles.view');
+
+
+        Route::post('/', [
+            RoleController::class,
+            'store',
+        ])->middleware('permission:roles.create');
+
+
+        Route::get('/{id}', [
+            RoleController::class,
+            'show',
+        ])->middleware('permission:roles.view');
+
+
+        Route::put('/{id}', [
+            RoleController::class,
+            'update',
+        ])->middleware('permission:roles.update');
+
+
+        Route::delete('/{id}', [
+            RoleController::class,
+            'destroy',
+        ])->middleware('permission:roles.delete');
+
+    });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Permissions
+    |--------------------------------------------------------------------------
+    */
+
+    Route::prefix('permissions')->group(function () {
+
+        Route::get('/', [
+            PermissionController::class,
+            'index',
+        ])->middleware('permission:permissions.view');
+
+
+        Route::post('/', [
+            PermissionController::class,
+            'store',
+        ])->middleware('permission:permissions.create');
+
+
+        Route::get('/{id}', [
+            PermissionController::class,
+            'show',
+        ])->middleware('permission:permissions.view');
+
+
+        Route::put('/{id}', [
+            PermissionController::class,
+            'update',
+        ])->middleware('permission:permissions.update');
+
+
+        Route::delete('/{id}', [
+            PermissionController::class,
+            'destroy',
+        ])->middleware('permission:permissions.delete');
+
+    });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Employee Dropdowns
+    |--------------------------------------------------------------------------
+    |
+    | These routes must appear before /{employee}.
+    |
+    */
+
+    Route::get('/departments/dropdown', [
+        DepartmentController::class,
+        'dropdown',
+    ]);
+
+    Route::get('/designations/dropdown', [
+        DesignationController::class,
+        'dropdown',
+    ]);
 
 
     /*
@@ -47,46 +223,135 @@ Route::middleware(['auth:sanctum', 'active',])->group(function () {
     |--------------------------------------------------------------------------
     */
 
-    Route::get('/employees',[EmployeeController::class, 'index']
-            )->middleware( 'permission:employees.view');
-    Route::post('/employees', [EmployeeController::class, 'store']
-            )->middleware('permission:employees.create');
-    Route::get('/employees/{employee}',[EmployeeController::class, 'show']
-            )->middleware('permission:employees.view');
-    Route::put('/employees/{employee}',[EmployeeController::class, 'update']
-            )->middleware('permission:employees.update');
-    Route::delete('/employees/{employee}',[EmployeeController::class, 'destroy']
-            )->middleware('permission:employees.delete');
     Route::prefix('employees')->group(function () {
-        Route::patch('/{id}/status', [EmployeeController::class, 'toggleStatus']);
+
+        Route::get('/', [
+            EmployeeController::class,
+            'index',
+        ])->middleware('permission:employees.view');
+
+
+        Route::post('/', [
+            EmployeeController::class,
+            'store',
+        ])->middleware('permission:employees.create');
+
+
+        Route::get('/{employee}', [
+            EmployeeController::class,
+            'show',
+        ])->middleware('permission:employees.view');
+
+
+        Route::put('/{employee}', [
+            EmployeeController::class,
+            'update',
+        ])->middleware('permission:employees.update');
+
+
+        Route::delete('/{employee}', [
+            EmployeeController::class,
+            'destroy',
+        ])->middleware('permission:employees.delete');
+
+
+        Route::patch('/{employee}/status', [
+            EmployeeController::class,
+            'toggleStatus',
+        ])->middleware('permission:employees.update');
+
     });
+
 
     /*
     |--------------------------------------------------------------------------
-    | Dropdown routes MUST come before /{id}
+    | Departments
     |--------------------------------------------------------------------------
     */
 
-    Route::get('/departments/dropdown', [DepartmentController::class, 'dropdown']);
-    Route::get('/designations/dropdown', [DesignationController::class,'dropdown']);
-
-    // how to use @can?  -- this is my Question?
-
     Route::prefix('departments')->group(function () {
-        Route::get('/', [DepartmentController::class, 'index']);
-        Route::post('/', [DepartmentController::class, 'store']);
-        Route::get('/{id}', [DepartmentController::class, 'show']);
-        Route::put('/{id}', [DepartmentController::class, 'update']);
-        Route::patch('/{id}/status', [DepartmentController::class, 'toggleStatus']);
-        Route::delete('/{id}', [DepartmentController::class, 'destroy']);
+
+        Route::get('/', [
+            DepartmentController::class,
+            'index',
+        ])->middleware('permission:departments.view');
+
+
+        Route::post('/', [
+            DepartmentController::class,
+            'store',
+        ])->middleware('permission:departments.create');
+
+
+        Route::get('/{id}', [
+            DepartmentController::class,
+            'show',
+        ])->middleware('permission:departments.view');
+
+
+        Route::put('/{id}', [
+            DepartmentController::class,
+            'update',
+        ])->middleware('permission:departments.update');
+
+
+        Route::patch('/{id}/status', [
+            DepartmentController::class,
+            'toggleStatus',
+        ])->middleware('permission:departments.update');
+
+
+        Route::delete('/{id}', [
+            DepartmentController::class,
+            'destroy',
+        ])->middleware('permission:departments.delete');
+
     });
 
-     Route::prefix('designations')->group(function () { 
-        Route::get('/',[DesignationController::class, 'index']);
-        Route::post('/',[DesignationController::class, 'store']);
-        Route::get('/{id}',[DesignationController::class, 'show']);
-        Route::put('/{id}',[DesignationController::class, 'update']);
-        Route::patch('/{id}/status',[DesignationController::class, 'toggleStatus']);
-        Route::delete('/{id}',[DesignationController::class, 'destroy']);
+
+    /*
+    |--------------------------------------------------------------------------
+    | Designations
+    |--------------------------------------------------------------------------
+    */
+
+    Route::prefix('designations')->group(function () {
+
+        Route::get('/', [
+            DesignationController::class,
+            'index',
+        ])->middleware('permission:designations.view');
+
+
+        Route::post('/', [
+            DesignationController::class,
+            'store',
+        ])->middleware('permission:designations.create');
+
+
+        Route::get('/{id}', [
+            DesignationController::class,
+            'show',
+        ])->middleware('permission:designations.view');
+
+
+        Route::put('/{id}', [
+            DesignationController::class,
+            'update',
+        ])->middleware('permission:designations.update');
+
+
+        Route::patch('/{id}/status', [
+            DesignationController::class,
+            'toggleStatus',
+        ])->middleware('permission:designations.update');
+
+
+        Route::delete('/{id}', [
+            DesignationController::class,
+            'destroy',
+        ])->middleware('permission:designations.delete');
+
     });
+
 });

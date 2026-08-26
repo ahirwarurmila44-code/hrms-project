@@ -202,7 +202,7 @@ const Sidebar = ({ mobileOpen, setMobileOpen }) => {
 
         {/* User */}
 
-        <div className="border-b px-5 py-4">
+        {/* <div className="border-b px-5 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 font-bold text-amber-700">
               {user?.name?.charAt(0)?.toUpperCase() || "U"}
@@ -218,7 +218,7 @@ const Sidebar = ({ mobileOpen, setMobileOpen }) => {
               </p>
             </div>
           </div>
-        </div>
+        </div> */}
 
         {/* Navigation */}
 
