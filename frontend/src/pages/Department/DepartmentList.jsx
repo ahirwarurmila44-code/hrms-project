@@ -1,16 +1,6 @@
-import {
-    useCallback,
-    useEffect,
-    useState,
-} from "react";
+import { useCallback, useEffect, useState } from "react";
 
-import {
-    FaEye,
-    FaEdit,
-    FaTrash,
-    FaPlus,
-    FaSyncAlt,
-} from "react-icons/fa";
+import { Eye, Pencil, Plus, Trash2 } from "lucide-react";
 
 import { useNavigate } from "react-router-dom";
 
@@ -19,775 +9,355 @@ import DashboardLayout from "../../layouts/DashboardLayout";
 import useDepartments from "../../hooks/useDepartments";
 import useDepartment from "../../hooks/useDepartment";
 
+import Table from "../../components/Commonn/Table";
+
 export default function DepartmentList() {
+  const navigate = useNavigate();
 
-    const navigate = useNavigate();
+  /*
+  |--------------------------------------------------------------------------
+  | Departments
+  |--------------------------------------------------------------------------
+  */
 
-    /*
-    |--------------------------------------------------------------------------
-    | Departments Hook
-    |--------------------------------------------------------------------------
-    */
+  const { departments, pagination, loading, error, fetchDepartments } =
+    useDepartments();
 
-    const {
-        departments,
-        pagination,
-        loading,
-        error,
-        fetchDepartments,
-    } = useDepartments();
+  /*
+  |--------------------------------------------------------------------------
+  | Department Actions
+  |--------------------------------------------------------------------------
+  */
 
-    /*
-    |--------------------------------------------------------------------------
-    | Department Hook
-    |--------------------------------------------------------------------------
-    */
+  const { deleteDepartment, toggleStatus } = useDepartment();
 
-    // const {
-    //     deleteDepartment,
-    // } = useDepartment();
+  /*
+  |--------------------------------------------------------------------------
+  | Filters
+  |--------------------------------------------------------------------------
+  */
 
-    const {
-        deleteDepartment,
-        toggleStatus,
-    } = useDepartment();
+  const [search, setSearch] = useState("");
 
-    /*
-    |--------------------------------------------------------------------------
-    | Filters
-    |--------------------------------------------------------------------------
-    */
+  const [sort, setSort] = useState("name");
 
-    const [search, setSearch] = useState("");
+  const [direction, setDirection] = useState("asc");
 
-    const [sort, setSort] = useState("name");
+  const [page, setPage] = useState(1);
 
-    const [direction, setDirection] = useState("asc");
+  const [perPage, setPerPage] = useState(10);
 
-    const [page, setPage] = useState(1);
+  /*
+  |--------------------------------------------------------------------------
+  | Load Departments
+  |--------------------------------------------------------------------------
+  */
 
-    const [perPage, setPerPage] = useState(10);
+  const loadDepartments = useCallback(() => {
+    fetchDepartments({
+      page,
+      per_page: perPage,
+      search,
+      sort,
+      direction,
+    });
+  }, [page, perPage, search, sort, direction, fetchDepartments]);
 
-    /*
-    |--------------------------------------------------------------------------
-    | Load Departments
-    |--------------------------------------------------------------------------
-    */
+  /*
+  |--------------------------------------------------------------------------
+  | Initial / Filter Load
+  |--------------------------------------------------------------------------
+  */
 
-    const loadDepartments = useCallback(() => {
+  useEffect(() => {
+    loadDepartments();
+  }, [loadDepartments]);
 
-        fetchDepartments({
-            page,
-            per_page: perPage,
-            search,
-            sort,
-            direction,
-        });
+  /*
+  |--------------------------------------------------------------------------
+  | Search
+  |--------------------------------------------------------------------------
+  */
 
-    }, [
-        page,
-        perPage,
-        search,
-        sort,
-        direction,
-        fetchDepartments,
-    ]);
+  const handleSearch = (value) => {
+    setSearch(value);
+    setPage(1);
+  };
 
-    /*
-    |--------------------------------------------------------------------------
-    | Initial / Filter Load
-    |--------------------------------------------------------------------------
-    */
+  /*
+  |--------------------------------------------------------------------------
+  | Sorting
+  |--------------------------------------------------------------------------
+  */
 
-    useEffect(() => {
+  const handleSort = (column) => {
+    if (sort === column) {
+      setDirection((previous) => (previous === "asc" ? "desc" : "asc"));
+    } else {
+      setSort(column);
+      setDirection("asc");
+    }
 
-        loadDepartments();
+    setPage(1);
+  };
 
-    }, [loadDepartments]);
+  /*
+  |--------------------------------------------------------------------------
+  | Status
+  |--------------------------------------------------------------------------
+  */
 
-    /*
-    |--------------------------------------------------------------------------
-    | Search
-    |--------------------------------------------------------------------------
-    */
+  const isActive = (status) => {
+    return Number(status) === 1;
+  };
 
-    const handleSearch = (event) => {
+  const handleStatusToggle = async (department) => {
+    const currentlyActive = isActive(department.status);
 
-        setSearch(event.target.value);
+    const newStatus = currentlyActive ? "inactive" : "active";
 
-        setPage(1);
+    const confirmed = window.confirm(
+      `Are you sure you want to ${newStatus} this department?`,
+    );
 
-    };
+    if (!confirmed) {
+      return;
+    }
 
-    /*
-    |--------------------------------------------------------------------------
-    | Sorting
-    |--------------------------------------------------------------------------
-    */
+    try {
+      await toggleStatus(department.id);
 
-    const handleSort = (column) => {
+      alert(
+        currentlyActive
+          ? "Department deactivated successfully."
+          : "Department activated successfully.",
+      );
 
-        if (sort === column) {
+      await loadDepartments();
+    } catch (error) {
+      console.error("Toggle status error:", error);
 
-            setDirection((previous) =>
-                previous === "asc"
-                    ? "desc"
-                    : "asc"
-            );
+      alert(
+        error.response?.data?.message || "Unable to update department status.",
+      );
+    }
+  };
 
-        } else {
+  /*
+  |--------------------------------------------------------------------------
+  | Delete
+  |--------------------------------------------------------------------------
+  */
 
-            setSort(column);
+  const handleDelete = async (id) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this department?",
+    );
 
-            setDirection("asc");
+    if (!confirmed) {
+      return;
+    }
 
-        }
+    try {
+      await deleteDepartment(id);
 
-        setPage(1);
+      alert("Department deleted successfully.");
 
-    };
+      await loadDepartments();
+    } catch (error) {
+      console.error("Delete department error:", error);
 
-    const isActive = (status) => {
-        return Number(status) === 1;
-    };
+      alert(error.response?.data?.message || "Unable to delete department.");
+    }
+  };
 
-    /**
-     * Toggle department status
-     */
-    const handleStatusToggle = async (department) => {
+  /*
+  |--------------------------------------------------------------------------
+  | Refresh
+  |--------------------------------------------------------------------------
+  */
 
-        const currentlyActive =
-            String(department.status) === "1";
+  const handleRefresh = () => {
+    loadDepartments();
+  };
 
-        const newStatus = currentlyActive
-            ? "inactive"
-            : "active";
+  /*
+  |--------------------------------------------------------------------------
+  | Columns
+  |--------------------------------------------------------------------------
+  */
 
-        const confirmed = window.confirm(
-            `Are you sure you want to ${newStatus} this department?`
+  const columns = [
+    {
+      key: "name",
+      label: "Name",
+      sortable: true,
+
+      render: (department) => (
+        <div>
+          <div className="font-semibold text-slate-800">{department.name}</div>
+
+          <div className="mt-0.5 text-xs text-slate-400">
+            Department #{department.id}
+          </div>
+        </div>
+      ),
+    },
+
+    {
+      key: "status",
+      label: "Status",
+      sortable: true,
+
+      render: (department) => {
+        const active = isActive(department.status);
+
+        return (
+          <div className="flex items-center gap-3">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium ${
+                active
+                  ? "bg-emerald-50 text-emerald-700"
+                  : "bg-red-50 text-red-700"
+              }`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  active ? "bg-emerald-500" : "bg-red-500"
+                }`}
+              />
+
+              {active ? "Active" : "Inactive"}
+            </span>
+
+            {/* Toggle */}
+
+            <button
+              type="button"
+              onClick={() => handleStatusToggle(department)}
+              disabled={loading}
+              className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${
+                active ? "bg-emerald-500" : "bg-slate-300"
+              } disabled:cursor-not-allowed disabled:opacity-50`}
+              title={active ? "Deactivate" : "Activate"}
+            >
+              <span
+                className={`inline-block h-4 w-4 transform rounded-full bg-white transition ${
+                  active ? "translate-x-6" : "translate-x-1"
+                }`}
+              />
+            </button>
+          </div>
         );
-
-        if (!confirmed) {
-            return;
-        }
-
-        try {
-
-            await toggleStatus(department.id);
-
-            alert(
-                currentlyActive
-                    ? "Department deactivated successfully."
-                    : "Department activated successfully."
-            );
-
-            await loadDepartments();
-
-        } catch (error) {
-
-            console.error(
-                "Toggle status error:",
-                error
-            );
-
-            alert(
-                error.response?.data?.message ||
-                "Unable to update department status."
-            );
-
-        }
-    };
-
-    /*
-    |--------------------------------------------------------------------------
-    | Delete
-    |--------------------------------------------------------------------------
-    */
-
-    const handleDelete = async (id) => {
-
-        const confirmed = window.confirm(
-            "Are you sure you want to delete this department?"
-        );
-
-        if (!confirmed) {
-            return;
-        }
-
-        try {
-
-            await deleteDepartment(id);
-
-            alert(
-                "Department deleted successfully."
-            );
-
-            /*
-             * Reload current page
-             */
-            loadDepartments();
-
-        } catch (error) {
-
-            console.error(
-                "Delete department error:",
-                error
-            );
-
-            alert(
-                error.response?.data?.message ||
-                "Unable to delete department."
-            );
-
-        }
-
-    };
-
-    /*
-    |--------------------------------------------------------------------------
-    | Refresh
-    |--------------------------------------------------------------------------
-    */
-
-    const handleRefresh = () => {
-
-        loadDepartments();
-
-    };
-
-    /*
-    |--------------------------------------------------------------------------
-    | Status Label
-    |--------------------------------------------------------------------------
-    */
-
-    const getStatusLabel = (status) => {
-
-        return String(status) === "1"
-            ? "Active"
-            : "Inactive";
-
-    };
-
-    /*
-    |--------------------------------------------------------------------------
-    | Render
-    |--------------------------------------------------------------------------
-    */
-
-    return (
-
-        <DashboardLayout>
-
-            <div className="p-6">
-
-                {/* ============================================================
-                    Header
-                ============================================================ */}
-
-                <div className="flex flex-col md:flex-row justify-between gap-4 mb-6">
-
-                    <div>
-
-                        <h4 className="text-2xl font-bold">
-                            Departments
-                        </h4>
-{/* 
-                        <p className="text-gray-500">
-                            Manage departments
-                        </p> */}
-
-                    </div>
-
-                    <button
-                        type="button"
-                        onClick={() =>
-                            navigate(
-                                "/departments/create"
-                            )
-                        }
-                        className="flex items-center gap-2 px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                    >
-
-                        <FaPlus />
-
-                        Add Department
-
-                    </button>
-
-                </div>
-
-
-                {/* ============================================================
-                    Toolbar
-                ============================================================ */}
-
-                <div className="bg-white rounded-lg shadow p-4 mb-4">
-
-                    <div className="flex flex-col md:flex-row gap-3 justify-between">
-
-                        {/* Search */}
-
-                        <input
-                            type="text"
-                            value={search}
-                            onChange={handleSearch}
-                            placeholder="Search departments..."
-                            className="w-full md:w-96 border rounded-lg px-4 py-2"
-                        />
-
-
-                        {/* Controls */}
-
-                        <div className="flex gap-2">
-
-                            <select
-                                value={perPage}
-                                onChange={(event) => {
-
-                                    setPerPage(
-                                        Number(
-                                            event.target.value
-                                        )
-                                    );
-
-                                    setPage(1);
-
-                                }}
-                                className="border rounded-lg px-3 py-2"
-                            >
-
-                                <option value={10}>
-                                    10
-                                </option>
-
-                                <option value={20}>
-                                    20
-                                </option>
-
-                                <option value={50}>
-                                    50
-                                </option>
-
-                            </select>
-
-
-                            <button
-                                type="button"
-                                onClick={handleRefresh}
-                                disabled={loading}
-                                className="px-4 py-2 border rounded-lg flex items-center gap-2 disabled:opacity-50"
-                            >
-
-                                <FaSyncAlt />
-
-                                Refresh
-
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                {/* ============================================================
-                    Error
-                ============================================================ */}
-
-                {error && (
-
-                    <div className="bg-red-100 text-red-700 p-4 rounded-lg mb-4">
-
-                        {error}
-
-                    </div>
-
-                )}
-
-
-                {/* ============================================================
-                    Table
-                ============================================================ */}
-
-                <div className="bg-white rounded-lg shadow overflow-hidden">
-
-                    {loading ? (
-
-                        <div className="p-10 text-center">
-
-                            Loading departments...
-
-                        </div>
-
-                    ) : (
-
-                        <div className="overflow-x-auto">
-
-                            <table className="w-full">
-
-                                <thead>
-
-                                    <tr className="bg-gray-100 border-b">
-
-                                        {/* <th className="p-3 text-left">
-                                            ID
-                                        </th> */}
-
-                                        <th
-                                            className="p-3 text-left cursor-pointer"
-                                            onClick={() =>
-                                                handleSort("name")
-                                            }
-                                        >
-
-                                            Name
-
-                                            {sort === "name" && (
-
-                                                <span className="ml-2">
-
-                                                    {direction === "asc"
-                                                        ? "↑"
-                                                        : "↓"
-                                                    }
-
-                                                </span>
-
-                                            )}
-
-                                        </th>
-
-                                        {/* <th className="p-3 text-left">
-                                            Description
-                                        </th> */}
-
-                                        <th
-                                            className="p-3 text-left cursor-pointer"
-                                            onClick={() =>
-                                                handleSort("status")
-                                            }
-                                        >
-
-                                            Status
-
-                                            {sort === "status" && (
-
-                                                <span className="ml-2">
-
-                                                    {direction === "asc"
-                                                        ? "↑"
-                                                        : "↓"
-                                                    }
-
-                                                </span>
-
-                                            )}
-
-                                        </th>
-
-                                        <th className="p-3 text-center">
-                                            Actions
-                                        </th>
-
-                                    </tr>
-
-                                </thead>
-
-
-                                <tbody>
-
-                                    {departments.length === 0 ? (
-
-                                        <tr>
-
-                                            <td
-                                                colSpan={5}
-                                                className="p-10 text-center text-gray-500"
-                                            >
-
-                                                No departments found.
-
-                                            </td>
-
-                                        </tr>
-
-                                    ) : (
-
-                                        departments.map(
-                                            (department) => (
-
-                                                <tr
-                                                    key={
-                                                        department.id
-                                                    }
-                                                    className="border-b hover:bg-gray-50"
-                                                >
-
-                                                    {/* ID */}
-
-                                                    {/* <td className="p-3">
-
-                                                        {
-                                                            department.id
-                                                        }
-
-                                                    </td> */}
-
-
-                                                    {/* Name */}
-
-                                                    <td className="p-3 font-medium">
-
-                                                        {
-                                                            department.name
-                                                        }
-
-                                                    </td>
-
-
-                                                    {/* Description */}
-
-                                                    {/* <td className="p-3">
-
-                                                        {
-                                                            department.description ||
-                                                            "-"
-                                                        } */}
-
-                                                    <td className="p-3">
-
-                                                        <div className="flex items-center gap-3">
-
-                                                            {/* Status badge */}
-
-                                                            <span
-                                                                className={`px-3 py-1 rounded-full text-sm font-medium ${
-                                                                     isActive(department.status)
-                                                                        ? "bg-green-100 text-green-700"
-                                                                        : "bg-red-100 text-red-700"
-                                                                }`}
-                                                            >
-                                                                { isActive(department.status)
-                                                                    ? "Active"
-                                                                    : "Inactive"
-                                                                }
-                                                            </span>
-
-
-                                                            {/* Toggle button */}
-
-                                                            <button
-                                                                type="button"
-                                                                onClick={() =>
-                                                                    handleStatusToggle(
-                                                                        department
-                                                                    )
-                                                                }
-                                                                disabled={loading}
-                                                                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                                                                     isActive(department.status)
-                                                                        ? "bg-green-500"
-                                                                        : "bg-gray-300"
-                                                                } ${
-                                                                    loading
-                                                                        ? "opacity-50 cursor-not-allowed"
-                                                                        : "cursor-pointer"
-                                                                }`}
-                                                                title={
-                                                                     isActive(department.status)
-                                                                        ? "Deactivate"
-                                                                        : "Activate"
-                                                                }
-                                                            >
-
-                                                                <span
-                                                                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                                                                        department.status === "1"
-                                                                            ? "translate-x-6"
-                                                                            : "translate-x-1"
-                                                                    }`}
-                                                                />
-
-                                                            </button>
-
-                                                        </div>
-
-                                                    </td>
-
-
-                                                    {/* Actions */}
-
-                                                    <td className="p-3">
-
-                                                        <div className="flex justify-center gap-2">
-
-                                                            {/* View */}
-
-                                                            <button
-                                                                type="button"
-                                                                onClick={() =>
-                                                                    navigate(
-                                                                        `/departments/${department.id}`
-                                                                    )
-                                                                }
-                                                                className="p-2 bg-gray-100 rounded hover:bg-gray-200"
-                                                                title="View"
-                                                            >
-
-                                                                <FaEye />
-
-                                                            </button>
-
-
-                                                            {/* Edit */}
-
-                                                            <button
-                                                                type="button"
-                                                                onClick={() =>
-                                                                    navigate(
-                                                                        `/departments/${department.id}/edit`
-                                                                    )
-                                                                }
-                                                                className="p-2 bg-blue-100 text-blue-600 rounded hover:bg-blue-200"
-                                                                title="Edit"
-                                                            >
-
-                                                                <FaEdit />
-
-                                                            </button>
-
-
-                                                            {/* Delete */}
-
-                                                            <button
-                                                                type="button"
-                                                                onClick={() =>
-                                                                    handleDelete(
-                                                                        department.id
-                                                                    )
-                                                                }
-                                                                className="p-2 bg-red-100 text-red-600 rounded hover:bg-red-200"
-                                                                title="Delete"
-                                                            >
-
-                                                                <FaTrash />
-
-                                                            </button>
-
-                                                        </div>
-
-                                                    </td>
-
-                                                </tr>
-
-                                            )
-                                        )
-
-                                    )}
-
-                                </tbody>
-
-                            </table>
-
-                        </div>
-
-                    )}
-
-                </div>
-
-
-                {/* ============================================================
-                    Pagination
-                ============================================================ */}
-
-                <div className="flex flex-col md:flex-row justify-between items-center gap-4 mt-4">
-
-                    <div className="text-sm text-gray-500">
-
-                        Showing{" "}
-
-                        {pagination.from ?? 0}
-
-                        {" "}to{" "}
-
-                        {pagination.to ?? 0}
-
-                        {" "}of{" "}
-
-                        {pagination.total ?? 0}
-
-                        {" "}departments
-
-                    </div>
-
-
-                    <div className="flex gap-2">
-
-                        <button
-                            type="button"
-                            disabled={
-                                page <= 1 ||
-                                loading
-                            }
-                            onClick={() =>
-                                setPage(
-                                    (previous) =>
-                                        previous - 1
-                                )
-                            }
-                            className="px-4 py-2 border rounded-lg disabled:opacity-50"
-                        >
-
-                            Previous
-
-                        </button>
-
-
-                        <span className="px-4 py-2 border rounded-lg">
-
-                            Page{" "}
-
-                            {pagination.current_page ?? page}
-
-                            {" "}of{" "}
-
-                            {pagination.last_page ?? 1}
-
-                        </span>
-
-
-                        <button
-                            type="button"
-                            disabled={
-                                loading ||
-                                page >=
-                                    (
-                                        pagination.last_page ??
-                                        1
-                                    )
-                            }
-                            onClick={() =>
-                                setPage(
-                                    (previous) =>
-                                        previous + 1
-                                )
-                            }
-                            className="px-4 py-2 border rounded-lg disabled:opacity-50"
-                        >
-
-                            Next
-
-                        </button>
-
-                    </div>
-
-                </div>
-
+      },
+    },
+
+    {
+      key: "actions",
+      label: "Actions",
+
+      headerClassName: "text-right",
+
+      cellClassName: "text-right",
+
+      render: (department) => (
+        <div className="flex justify-end gap-1">
+          <button
+            type="button"
+            onClick={() => navigate(`/departments/${department.id}`)}
+            className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+            title="View"
+          >
+            <Eye size={17} />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate(`/departments/${department.id}/edit`)}
+            className="rounded-lg p-2 text-blue-600 transition hover:bg-blue-50"
+            title="Edit"
+          >
+            <Pencil size={17} />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleDelete(department.id)}
+            className="rounded-lg p-2 text-red-600 transition hover:bg-red-50"
+            title="Delete"
+          >
+            <Trash2 size={17} />
+          </button>
+        </div>
+      ),
+    },
+  ];
+
+  /*
+  |--------------------------------------------------------------------------
+  | Render
+  |--------------------------------------------------------------------------
+  */
+
+  return (
+    <DashboardLayout>
+      <div className="p-4 sm:p-6 lg:p-8">
+        <div className="mx-auto max-w-7xl">
+          {/* ============================================================
+              PAGE HEADER
+          ============================================================ */}
+
+          <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-slate-800">
+                Departments
+              </h1>
+
+              <p className="mt-1 text-sm text-slate-500">
+                Manage organization departments.
+              </p>
             </div>
 
-        </DashboardLayout>
+            <button
+              type="button"
+              onClick={() => navigate("/departments/create")}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+            >
+              <Plus size={18} />
+              Add Department
+            </button>
+          </div>
 
-    );
+          {/* ============================================================
+              REUSABLE TABLE
+          ============================================================ */}
+
+          <Table
+            data={departments}
+            columns={columns}
+            loading={loading}
+            error={error}
+            search={search}
+            onSearch={handleSearch}
+            searchPlaceholder="Search departments..."
+            sortable
+            sort={sort}
+            direction={direction}
+            onSort={handleSort}
+            pagination={pagination}
+            page={page}
+            perPage={perPage}
+            perPageOptions={[10, 20, 50]}
+            onPageChange={setPage}
+            onPerPageChange={(value) => {
+              setPerPage(value);
+              setPage(1);
+            }}
+            onRefresh={handleRefresh}
+            emptyMessage="No departments found."
+          />
+        </div>
+      </div>
+    </DashboardLayout>
+  );
 }

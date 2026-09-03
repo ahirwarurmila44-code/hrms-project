@@ -3,7 +3,8 @@
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\Api\Auth\AuthController;
-use App\Http\Controllers\Api\Dashboard\DashboardController;
+// use App\Http\Controllers\Api\Dashboard\DashboardController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Api\Departments\DepartmentController;
 use App\Http\Controllers\Api\Designations\DesignationController;
 use App\Http\Controllers\Api\Employees\EmployeeController;
@@ -11,6 +12,9 @@ use App\Http\Controllers\Api\Permissions\PermissionController;
 use App\Http\Controllers\Api\Profile\ProfileController;
 use App\Http\Controllers\Api\Roles\RoleController;
 use App\Http\Controllers\Api\Users\UserController;
+use App\Http\Controllers\Api\Attendance\AttendanceController;
+use App\Http\Controllers\Api\Leaves\LeaveController;
+use App\Http\Controllers\Api\Payroll\PayrollController;
 
 /*
 |--------------------------------------------------------------------------
@@ -59,6 +63,11 @@ Route::middleware([
     |--------------------------------------------------------------------------
     */
 
+    Route::get(
+        '/dashboard/super-admin',
+        [DashboardController::class, 'superAdmin']
+    );
+
     Route::get('/dashboard', [
         DashboardController::class,
         'dashboard',
@@ -76,7 +85,52 @@ Route::middleware([
         'show',
     ]);
 
+    Route::put('/auth/profile', [ProfileController::class, 'updateProfile']);
+    Route::put(
+        '/auth/change-password',
+        [ProfileController::class, 'changePassword']
+    );
 
+    Route::get(
+        '/auth/activity',
+        [AuthController::class, 'activity']
+    );
+
+    // leaves
+    Route::get('/leaves/types', [
+        LeaveController::class,
+        'types'
+    ]);
+
+    Route::get('/leaves', [
+        LeaveController::class,
+        'index'
+    ]);
+
+    Route::post('/leaves', [
+        LeaveController::class,
+        'store'
+    ]);
+
+    Route::get('/leaves/{leave}', [
+        LeaveController::class,
+        'show'
+    ]);
+
+    Route::put('/leaves/{leave}', [
+        LeaveController::class,
+        'update'
+    ]);
+
+    Route::patch(
+        '/leaves/{leave}/status',
+        [LeaveController::class, 'updateStatus']
+    )->middleware('permission:leave.approve');
+    
+    Route::delete('/leaves/{leave}', [
+        LeaveController::class,
+        'destroy'
+    ]);
     /*
     |--------------------------------------------------------------------------
     | Users
@@ -156,6 +210,11 @@ Route::middleware([
 
     });
 
+    // Attendance 
+
+    Route::get('/attendance', [ AttendanceController::class, 'index' ]); 
+    Route::post('/attendance/check-in', [ AttendanceController::class, 'checkIn' ]); 
+    Route::post('/attendance/check-out', [ AttendanceController::class, 'checkOut' ]);
 
     /*
     |--------------------------------------------------------------------------
@@ -352,6 +411,54 @@ Route::middleware([
             'destroy',
         ])->middleware('permission:designations.delete');
 
+    });
+
+    // Employee payroll
+    Route::get('/payroll', [
+        PayrollController::class,
+        'myPayroll'
+    ]);
+
+    Route::get('/payroll/{payroll}', [
+        PayrollController::class,
+        'myPayrollDetail'
+    ]);
+
+    Route::get('/payroll', [PayrollController::class, 'index']);
+
+    Route::get('/payroll/{payroll}', [PayrollController::class, 'show']);
+    // HR / Admin payroll
+    Route::prefix('admin')->group(function () {
+
+        Route::get('/payroll', [
+            PayrollManagementController::class,
+            'index'
+        ]);
+
+        Route::get('/payroll/{payroll}', [
+            PayrollManagementController::class,
+            'show'
+        ]);
+
+        Route::post('/payroll', [
+            PayrollManagementController::class,
+            'store'
+        ]);
+
+        Route::put('/payroll/{payroll}', [
+            PayrollManagementController::class,
+            'update'
+        ]);
+
+        Route::patch('/payroll/{payroll}/process', [
+            PayrollManagementController::class,
+            'process'
+        ]);
+
+        Route::patch('/payroll/{payroll}/pay', [
+            PayrollManagementController::class,
+            'markPaid'
+        ]);
     });
 
 });

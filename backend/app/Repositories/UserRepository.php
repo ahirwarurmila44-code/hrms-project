@@ -7,9 +7,6 @@ use App\Repositories\Contracts\UserRepositoryInterface;
 
 class UserRepository implements UserRepositoryInterface
 {
-    /**
-     * Get paginated users.
-     */
     public function getAll()
     {
         return User::with([
@@ -19,21 +16,6 @@ class UserRepository implements UserRepositoryInterface
             ->paginate(10);
     }
 
-    /**
-     * Find user by email.
-     */
-    public function findByEmail(string $email): ?User
-    {
-        return User::with([
-            'role.permissions',
-        ])
-            ->where('email', $email)
-            ->first();
-    }
-
-    /**
-     * Find user by ID.
-     */
     public function findById(int $id): User
     {
         return User::with([
@@ -41,17 +23,22 @@ class UserRepository implements UserRepositoryInterface
         ])->findOrFail($id);
     }
 
-    /**
-     * Create user.
-     */
-    public function create(array $data): User
+    public function findByEmail(string $email): ?User
     {
-        return User::create($data);
+        return User::with([
+            'role.permissions',
+        ])->where('email', $email)->first();
     }
 
-    /**
-     * Update user.
-     */
+    public function create(array $data): User
+    {
+        $user = User::create($data);
+
+        return $user->fresh([
+            'role.permissions',
+        ]);
+    }
+
     public function update(User $user, array $data): User
     {
         $user->update($data);
@@ -61,9 +48,6 @@ class UserRepository implements UserRepositoryInterface
         ]);
     }
 
-    /**
-     * Delete user.
-     */
     public function delete(User $user): bool
     {
         return $user->delete();

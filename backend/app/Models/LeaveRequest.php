@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class LeaveRequest extends Model
 {
@@ -11,51 +11,36 @@ class LeaveRequest extends Model
 
     protected $fillable = [
         'employee_id',
-        'leave_type_id',
-        'start_date',
-        'end_date',
-        'total_days',
+        'leave_type',
+        'from_date',
+        'to_date',
         'reason',
         'status',
         'approved_by',
         'approved_at',
-        'rejection_reason',
     ];
 
     protected $casts = [
-        'start_date' => 'date',
-        'end_date' => 'date',
+        'from_date' => 'date',
+        'to_date' => 'date',
         'approved_at' => 'datetime',
-        'total_days' => 'integer',
     ];
-
-    /*
-    |--------------------------------------------------------------------------
-    | Employee
-    |--------------------------------------------------------------------------
-    */
 
     public function employee()
     {
-        return $this->belongsTo(Employee::class);
+        return $this->belongsTo(
+            Employee::class,
+            'employee_id'
+        );
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Leave Type
-    |--------------------------------------------------------------------------
-    */
 
     public function leaveType()
     {
-        return $this->belongsTo(LeaveType::class);
+        return $this->belongsTo(
+            LeaveType::class,
+            'leave_type'
+        );
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | Approver
-    |--------------------------------------------------------------------------
-    */
 
     public function approver()
     {

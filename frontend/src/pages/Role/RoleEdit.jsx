@@ -27,24 +27,38 @@ const RoleEdit = () => {
           api.get("/permissions"),
         ]);
 
-        const role = roleResponse.data.data || roleResponse.data;
+        // Keep your existing API response structure
+        const role =
+          roleResponse?.data?.data ||
+          roleResponse?.data;
 
         const permissionsData =
-          permissionResponse.data.data || permissionResponse.data;
+          permissionResponse?.data?.data?.data ||
+          permissionResponse?.data?.data ||
+          permissionResponse?.data ||
+          [];
 
-        setPermissions(permissionsData);
+        setPermissions(Array.isArray(permissionsData) ? permissionsData : []);
 
+        // Populate existing role data
         setFormData({
-          name: role.name || "",
-          slug: role.slug || "",
-          description: role.description || "",
+          name: role?.name || "",
+          slug: role?.slug || "",
+          description: role?.description || "",
+
+          // Convert IDs to Number so checkbox matching works
           permission_ids:
-            role.permissions?.map((permission) => permission.id) || [],
+            role?.permissions?.map((permission) =>
+              Number(permission.id)
+            ) || [],
         });
       } catch (error) {
         console.error(error);
 
-        alert(error.response?.data?.message || "Failed to load role.");
+        alert(
+          error.response?.data?.message ||
+            "Failed to load role."
+        );
       } finally {
         setLoading(false);
       }
@@ -63,14 +77,18 @@ const RoleEdit = () => {
   };
 
   const handlePermissionChange = (permissionId) => {
+    const id = Number(permissionId);
+
     setFormData((prev) => {
-      const exists = prev.permission_ids.includes(permissionId);
+      const exists = prev.permission_ids.includes(id);
 
       return {
         ...prev,
         permission_ids: exists
-          ? prev.permission_ids.filter((id) => id !== permissionId)
-          : [...prev.permission_ids, permissionId],
+          ? prev.permission_ids.filter(
+              (permission) => permission !== id
+            )
+          : [...prev.permission_ids, id],
       };
     });
   };
@@ -82,7 +100,12 @@ const RoleEdit = () => {
     setErrors({});
 
     try {
-      await api.put(`/roles/${id}`, formData);
+      await api.put(`/roles/${id}`, {
+        name: formData.name,
+        slug: formData.slug,
+        description: formData.description,
+        permission_ids: formData.permission_ids,
+      });
 
       navigate(`/roles/${id}`);
     } catch (error) {
@@ -91,7 +114,10 @@ const RoleEdit = () => {
       if (error.response?.status === 422) {
         setErrors(error.response.data.errors || {});
       } else {
-        alert(error.response?.data?.message || "Failed to update role.");
+        alert(
+          error.response?.data?.message ||
+            "Failed to update role."
+        );
       }
     } finally {
       setSaving(false);
@@ -112,7 +138,9 @@ const RoleEdit = () => {
       >
         <div className="grid gap-5 md:grid-cols-2">
           <div>
-            <label className="block mb-1 font-medium">Role Name</label>
+            <label className="block mb-1 font-medium">
+              Role Name
+            </label>
 
             <input
               type="text"
@@ -121,10 +149,18 @@ const RoleEdit = () => {
               onChange={handleChange}
               className="w-full px-3 py-2 border rounded"
             />
+
+            {errors.name && (
+              <p className="text-sm text-red-600">
+                {errors.name[0]}
+              </p>
+            )}
           </div>
 
           <div>
-            <label className="block mb-1 font-medium">Slug</label>
+            <label className="block mb-1 font-medium">
+              Slug
+            </label>
 
             <input
               type="text"
@@ -133,10 +169,18 @@ const RoleEdit = () => {
               onChange={handleChange}
               className="w-full px-3 py-2 border rounded"
             />
+
+            {errors.slug && (
+              <p className="text-sm text-red-600">
+                {errors.slug[0]}
+              </p>
+            )}
           </div>
 
           <div className="md:col-span-2">
-            <label className="block mb-1 font-medium">Description</label>
+            <label className="block mb-1 font-medium">
+              Description
+            </label>
 
             <textarea
               name="description"
@@ -149,23 +193,33 @@ const RoleEdit = () => {
         </div>
 
         <div className="mt-6">
-          <h2 className="mb-3 text-lg font-semibold">Permissions</h2>
+          <h2 className="mb-3 text-lg font-semibold">
+            Permissions
+          </h2>
 
           <div className="grid gap-3 md:grid-cols-3">
-            {permissions.map((permission) => (
-              <label
-                key={permission.id}
-                className="flex items-center gap-2 p-3 border rounded"
-              >
-                <input
-                  type="checkbox"
-                  checked={formData.permission_ids.includes(permission.id)}
-                  onChange={() => handlePermissionChange(permission.id)}
-                />
+            {permissions.map((permission) => {
+              const permissionId = Number(permission.id);
 
-                <span>{permission.name}</span>
-              </label>
-            ))}
+              return (
+                <label
+                  key={permissionId}
+                  className="flex items-center gap-2 p-3 border rounded"
+                >
+                  <input
+                    type="checkbox"
+                    checked={formData.permission_ids.includes(
+                      permissionId
+                    )}
+                    onChange={() =>
+                      handlePermissionChange(permissionId)
+                    }
+                  />
+
+                  <span>{permission.name}</span>
+                </label>
+              );
+            })}
           </div>
         </div>
 
@@ -178,7 +232,10 @@ const RoleEdit = () => {
             {saving ? "Updating..." : "Update Role"}
           </button>
 
-          <Link to={`/roles/${id}`} className="px-5 py-2 bg-gray-200 rounded">
+          <Link
+            to={`/roles/${id}`}
+            className="px-5 py-2 bg-gray-200 rounded"
+          >
             Cancel
           </Link>
         </div>

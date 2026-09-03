@@ -20,12 +20,21 @@ class Attendance extends Model
 
     protected $casts = [
         'attendance_date' => 'date',
-        'check_in' => 'datetime',
-        'check_out' => 'datetime',
+        // 'check_in' => 'datetime',
+        // 'check_out' => 'datetime',
     ];
 
     public function employee()
     {
-        return $this->belongsTo(Employee::class);
+        return $this->belongsTo(
+            Employee::class,
+            'employee_id',
+            'id'
+        );
     }
+
+    // public function employee()
+    // {
+    //     return $this->belongsTo(Employee::class);
+    // }
 }

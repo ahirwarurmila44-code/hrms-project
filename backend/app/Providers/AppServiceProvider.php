@@ -10,6 +10,7 @@ use App\Repositories\UserRepository;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use App\Models\Employee;
 use App\Models\Leave;
+use App\Models\User;
 use App\Models\PayrollRun;
 use App\Policies\EmployeePolicy;
 use App\Policies\LeavePolicy;
@@ -21,11 +22,16 @@ use App\Repositories\Contracts\DepartmentRepositoryInterface;
 use App\Repositories\DepartmentRepository;
 use App\Repositories\DesignationRepository;
 use App\Repositories\Contracts\DesignationRepositoryInterface;
+use App\Repositories\DashboardRepository;
+use App\Repositories\Contracts\DashboardRepositoryInterface;
+use App\Repositories\Contracts\PayrollRepositoryInterface;
+use App\Repositories\PayrollRepository;
 
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(DashboardRepositoryInterface::class, DashboardRepository::class);
         $this->app->bind(
             UserRepositoryInterface::class,
             UserRepository::class
@@ -44,6 +50,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             EmployeeRepositoryInterface::class,
             EmployeeRepository::class
+        );
+
+        $this->app->bind(
+            PayrollRepositoryInterface::class,
+            PayrollRepository::class
         );
 
         // $this->app->bind(

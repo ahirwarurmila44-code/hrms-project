@@ -8,6 +8,7 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
+
             if (!Schema::hasColumn('users', 'phone')) {
                 $table->string('phone')
                     ->nullable()
@@ -19,12 +20,25 @@ return new class extends Migration {
                     ->nullable()
                     ->after('is_active');
             }
+
+            if (!Schema::hasColumn('users', 'employee_id')) {
+                $table->foreignId('employee_id')
+                    ->nullable()
+                    ->constrained('employees')
+                    ->nullOnDelete();
+            }
         });
     }
 
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
+
+            if (Schema::hasColumn('users', 'employee_id')) {
+                $table->dropForeign(['employee_id']);
+                $table->dropColumn('employee_id');
+            }
+
             if (Schema::hasColumn('users', 'phone')) {
                 $table->dropColumn('phone');
             }

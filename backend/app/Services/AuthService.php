@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Role;
 use App\Models\User;
+use App\Models\LoginActivity;
 use App\Repositories\UserRepository;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -38,11 +39,13 @@ class AuthService
         });
     }
 
-    public function login(array $data): User
-    {
+    public function login(
+        string $email,
+        string $password
+    ) {
         if (! Auth::attempt([
-            'email' => $data['email'],
-            'password' => $data['password'],
+            'email' => $email,
+            'password' => $password,
         ])) {
 
             throw ValidationException::withMessages([
@@ -66,7 +69,145 @@ class AuthService
             'last_login_at' => now(),
         ]);
 
-        return $user->load('role');
+        /*
+        |--------------------------------------------------------------------------
+        | Record Login Activity
+        |--------------------------------------------------------------------------
+        */
+
+        $userAgent = request()->userAgent();
+
+        LoginActivity::create([
+            'user_id' => $user->id,
+            'action' => 'login',
+            'ip_address' => request()->ip(),
+            'user_agent' => $userAgent,
+            'device' => $this->getDevice($userAgent),
+            'browser' => $this->getBrowser($userAgent),
+            'platform' => $this->getPlatform($userAgent),
+            'created_at' => now(),
+        ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | Create Sanctum Token
+        |--------------------------------------------------------------------------
+        */
+
+        $token = $user
+            ->createToken('hrms-web')
+            ->plainTextToken;
+
+        return [
+            'token' => $token,
+            'user' => $user->load('role'),
+        ];
+    }
+
+    public function updateProfile(
+        User $user,
+        array $data
+    ): User {
+        $user->update([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'phone' => $data['phone'] ?? null,
+        ]);
+
+        return $user->fresh()->load(
+            'role.permissions'
+        );
+    }
+    public function changePassword(
+        User $user,
+        string $password
+    ): void {
+        $user->update([
+            'password' => Hash::make($password),
+        ]);
+
+        $user->tokens()->delete();
+    }
+    private function getDevice(?string $userAgent): string
+    {
+        if (!$userAgent) {
+            return 'Unknown';
+        }
+
+        if (preg_match(
+            '/mobile|android|iphone|ipad/i',
+            $userAgent
+        )) {
+            return 'Mobile';
+        }
+
+        return 'Desktop';
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Detect Browser
+    |--------------------------------------------------------------------------
+    */
+
+    private function getBrowser(?string $userAgent): string
+    {
+        if (!$userAgent) {
+            return 'Unknown';
+        }
+
+        if (preg_match('/edg/i', $userAgent)) {
+            return 'Edge';
+        }
+
+        if (preg_match('/chrome/i', $userAgent)) {
+            return 'Chrome';
+        }
+
+        if (preg_match('/firefox/i', $userAgent)) {
+            return 'Firefox';
+        }
+
+        if (preg_match('/safari/i', $userAgent)) {
+            return 'Safari';
+        }
+
+        return 'Unknown';
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Detect Platform
+    |--------------------------------------------------------------------------
+    */
+
+    private function getPlatform(?string $userAgent): string
+    {
+        if (!$userAgent) {
+            return 'Unknown';
+        }
+
+        if (preg_match('/windows/i', $userAgent)) {
+            return 'Windows';
+        }
+
+        if (preg_match('/macintosh|mac os/i', $userAgent)) {
+            return 'macOS';
+        }
+
+        if (preg_match('/android/i', $userAgent)) {
+            return 'Android';
+        }
+
+        if (preg_match('/iphone|ipad/i', $userAgent)) {
+            return 'iOS';
+        }
+
+        if (preg_match('/linux/i', $userAgent)) {
+            return 'Linux';
+        }
+
+        return 'Unknown';
     }
 
     // public function login(array $data): User

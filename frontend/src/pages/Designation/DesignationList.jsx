@@ -7,6 +7,13 @@ import {
     useNavigate,
 } from "react-router-dom";
 
+import {
+    Plus,
+    Pencil,
+    Eye,
+    Trash2,
+} from "lucide-react";
+
 import DashboardLayout
     from "../../layouts/DashboardLayout";
 
@@ -22,13 +29,20 @@ import departmentService
 import DesignationFilters
     from "../../components/Designation/DesignationFilters";
 
-import DesignationTable
-    from "../../components/Designation/DesignationTable";
+import DataTable
+    from "../../components/Commonn/Table";
 
 
-export default function DesignationList() {
+const DesignationList = () => {
 
     const navigate = useNavigate();
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Designations
+    |--------------------------------------------------------------------------
+    */
 
     const {
         designations,
@@ -38,14 +52,34 @@ export default function DesignationList() {
         fetchDesignations,
     } = useDesignations();
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | Designation Actions
+    |--------------------------------------------------------------------------
+    */
+
     const {
         toggleStatus,
         deleteDesignation,
     } = useDesignation();
 
 
+    /*
+    |--------------------------------------------------------------------------
+    | Departments
+    |--------------------------------------------------------------------------
+    */
+
     const [departments, setDepartments] =
         useState([]);
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Filters
+    |--------------------------------------------------------------------------
+    */
 
     const [search, setSearch] =
         useState("");
@@ -56,11 +90,25 @@ export default function DesignationList() {
     const [status, setStatus] =
         useState("");
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | Sorting
+    |--------------------------------------------------------------------------
+    */
+
     const [sort, setSort] =
         useState("id");
 
     const [direction, setDirection] =
         useState("desc");
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Pagination
+    |--------------------------------------------------------------------------
+    */
 
     const [page, setPage] =
         useState(1);
@@ -114,29 +162,46 @@ export default function DesignationList() {
     |--------------------------------------------------------------------------
     */
 
-    const loadDesignations = () => {
+    const loadDesignations = (
+        requestedPage = page,
+        requestedSearch = search,
+        requestedDepartmentId = departmentId,
+        requestedStatus = status,
+        requestedSort = sort,
+        requestedDirection = direction,
+        requestedPerPage = perPage
+    ) => {
 
-        fetchDesignations({
+        return fetchDesignations({
 
-            page,
+            page: requestedPage,
 
-            per_page: perPage,
+            per_page: requestedPerPage,
 
-            search,
+            search: requestedSearch,
 
             department_id:
-                departmentId,
+                requestedDepartmentId,
 
-            status,
+            status:
+                requestedStatus,
 
-            sort,
+            sort:
+                requestedSort,
 
-            direction,
+            direction:
+                requestedDirection,
 
         }).catch(() => {});
 
     };
 
+
+    /*
+    |--------------------------------------------------------------------------
+    | Initial / Pagination / Sorting Load
+    |--------------------------------------------------------------------------
+    */
 
     useEffect(() => {
 
@@ -160,96 +225,78 @@ export default function DesignationList() {
 
         setPage(1);
 
-        fetchDesignations({
-
-            page: 1,
-
-            per_page: perPage,
-
+        loadDesignations(
+            1,
             search,
-
-            department_id:
-                departmentId,
-
+            departmentId,
             status,
-
             sort,
-
             direction,
-
-        }).catch(() => {});
+            perPage
+        );
 
     };
 
 
     /*
     |--------------------------------------------------------------------------
-    | Reset
+    | Reset Filters
     |--------------------------------------------------------------------------
     */
 
     const handleReset = () => {
 
-        setSearch("");
+        const resetSearch = "";
+        const resetDepartmentId = "";
+        const resetStatus = "";
 
-        setDepartmentId("");
-
-        setStatus("");
-
+        setSearch(resetSearch);
+        setDepartmentId(resetDepartmentId);
+        setStatus(resetStatus);
         setPage(1);
 
-        fetchDesignations({
-
-            page: 1,
-
-            per_page: perPage,
-
-            search: "",
-
-            department_id: "",
-
-            status: "",
-
+        loadDesignations(
+            1,
+            resetSearch,
+            resetDepartmentId,
+            resetStatus,
             sort,
-
             direction,
-
-        }).catch(() => {});
+            perPage
+        );
 
     };
 
 
     /*
     |--------------------------------------------------------------------------
-    | Sort
+    | Sorting
     |--------------------------------------------------------------------------
     */
 
     const handleSort = (column) => {
 
+        let newDirection = "asc";
+
         if (sort === column) {
 
-            setDirection(
+            newDirection =
                 direction === "asc"
                     ? "desc"
-                    : "asc"
-            );
-
-        } else {
-
-            setSort(column);
-
-            setDirection("asc");
+                    : "asc";
 
         }
 
+        setSort(column);
+        setDirection(newDirection);
         setPage(1);
+
     };
 
 
     /*
     |--------------------------------------------------------------------------
-    | Status
+    | Status Toggle
     |--------------------------------------------------------------------------
     */
 
@@ -262,14 +309,17 @@ export default function DesignationList() {
                 ? "deactivate"
                 : "activate";
 
+
         const confirmed =
             window.confirm(
                 `Are you sure you want to ${action} this designation?`
             );
 
+
         if (!confirmed) {
             return;
         }
+
 
         try {
 
@@ -277,7 +327,7 @@ export default function DesignationList() {
                 designation.id
             );
 
-            loadDesignations();
+            await loadDesignations();
 
         } catch (error) {
 
@@ -306,9 +356,11 @@ export default function DesignationList() {
                 `Are you sure you want to delete "${designation.name}"?`
             );
 
+
         if (!confirmed) {
             return;
         }
+
 
         try {
 
@@ -316,7 +368,7 @@ export default function DesignationList() {
                 designation.id
             );
 
-            loadDesignations();
+            await loadDesignations();
 
         } catch (error) {
 
@@ -332,23 +384,234 @@ export default function DesignationList() {
 
     /*
     |--------------------------------------------------------------------------
-    | Pagination
+    | Table Columns
     |--------------------------------------------------------------------------
     */
 
-    const goToPage = (newPage) => {
+    const columns = [
 
-        if (
-            newPage < 1 ||
-            newPage > pagination.last_page
-        ) {
-            return;
-        }
+        {
+            key: "id",
 
-        setPage(newPage);
+            label: "#",
 
-    };
+            sortable: true,
 
+            render: (
+                designation,
+                index
+            ) => {
+
+                const currentPage =
+                    pagination?.current_page ??
+                    page;
+
+                const currentPerPage =
+                    pagination?.per_page ??
+                    perPage;
+
+                return (
+                    <span className="text-gray-500">
+                        {(currentPage - 1) *
+                            currentPerPage +
+                            index +
+                            1}
+                    </span>
+                );
+
+            },
+
+        },
+
+
+        {
+            key: "name",
+
+            label: "Designation",
+
+            sortable: true,
+
+            render: (
+                designation
+            ) => (
+
+                <div>
+
+                    <p className="font-medium text-gray-800">
+                        {designation.name}
+                    </p>
+
+                    {designation.description && (
+
+                        <p className="mt-1 max-w-md truncate text-xs text-gray-500">
+                            {designation.description}
+                        </p>
+
+                    )}
+
+                </div>
+
+            ),
+
+        },
+
+
+        {
+            key: "department.name",
+
+            label: "Department",
+
+            sortable: false,
+
+            render: (
+                designation
+            ) => (
+
+                <span className="text-sm text-gray-600">
+                    {designation.department?.name ??
+                        "N/A"}
+                </span>
+
+            ),
+
+        },
+
+
+        {
+            key: "status",
+
+            label: "Status",
+
+            sortable: true,
+
+            render: (
+                designation
+            ) => {
+
+                const isActive =
+                    Boolean(
+                        designation.status
+                    );
+
+
+                return (
+
+                    <button
+                        type="button"
+                        onClick={() =>
+                            handleStatusToggle(
+                                designation
+                            )
+                        }
+                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${
+                            isActive
+                                ? "bg-green-600"
+                                : "bg-gray-300"
+                        }`}
+                        title={
+                            isActive
+                                ? "Deactivate"
+                                : "Activate"
+                        }
+                    >
+
+                        <span
+                            className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition ${
+                                isActive
+                                    ? "translate-x-6"
+                                    : "translate-x-1"
+                            }`}
+                        />
+
+                    </button>
+
+                );
+
+            },
+
+        },
+
+
+        {
+            key: "actions",
+
+            label: "Actions",
+
+            sortable: false,
+
+            render: (
+                designation
+            ) => (
+
+                <div className="flex items-center gap-2">
+
+                    {/* View */}
+
+                    <button
+                        type="button"
+                        onClick={() =>
+                            navigate(
+                                `/designations/${designation.id}`
+                            )
+                        }
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-600 transition hover:bg-gray-50 hover:text-gray-900"
+                        title="View"
+                    >
+
+                        <Eye size={16} />
+
+                    </button>
+
+
+                    {/* Edit */}
+
+                    <button
+                        type="button"
+                        onClick={() =>
+                            navigate(
+                                `/designations/${designation.id}/edit`
+                            )
+                        }
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-blue-600 transition hover:bg-blue-50"
+                        title="Edit"
+                    >
+
+                        <Pencil size={16} />
+
+                    </button>
+
+
+                    {/* Delete */}
+
+                    <button
+                        type="button"
+                        onClick={() =>
+                            handleDelete(
+                                designation
+                            )
+                        }
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-red-600 transition hover:bg-red-50"
+                        title="Delete"
+                    >
+
+                        <Trash2 size={16} />
+
+                    </button>
+
+                </div>
+
+            ),
+
+        },
+
+    ];
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Render
+    |--------------------------------------------------------------------------
+    */
 
     return (
 
@@ -358,29 +621,35 @@ export default function DesignationList() {
 
                 {/* Header */}
 
-                <div className="flex justify-between items-center mb-6">
+                <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
 
                     <div>
 
-                        <h1 className="text-2xl font-bold">
+                        <h1 className="text-2xl font-bold text-gray-800">
                             Designations
                         </h1>
 
-                        <p className="text-gray-500">
+                        <p className="mt-1 text-sm text-gray-500">
                             Manage employee designations
                         </p>
 
                     </div>
 
+
                     <button
+                        type="button"
                         onClick={() =>
                             navigate(
                                 "/designations/create"
                             )
                         }
-                        className="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700"
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
                     >
-                        + Add Designation
+
+                        <Plus size={18} />
+
+                        Add Designation
+
                     </button>
 
                 </div>
@@ -389,17 +658,35 @@ export default function DesignationList() {
                 {/* Filters */}
 
                 <DesignationFilters
+
                     search={search}
+
                     setSearch={setSearch}
-                    departmentId={departmentId}
+
+                    departmentId={
+                        departmentId
+                    }
+
                     setDepartmentId={
                         setDepartmentId
                     }
+
                     status={status}
+
                     setStatus={setStatus}
-                    departments={departments}
-                    onSearch={handleSearch}
-                    onReset={handleReset}
+
+                    departments={
+                        departments
+                    }
+
+                    onSearch={
+                        handleSearch
+                    }
+
+                    onReset={
+                        handleReset
+                    }
+
                 />
 
 
@@ -407,128 +694,88 @@ export default function DesignationList() {
 
                 {error && (
 
-                    <div className="bg-red-100 text-red-700 p-4 rounded-lg mb-4">
+                    <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+
                         {error}
+
                     </div>
 
                 )}
 
 
-                {/* Table */}
+                {/* Data Table */}
 
-                <DesignationTable
-                    designations={designations}
+                <DataTable
+
+                    data={designations}
+
+                    columns={columns}
+
+                    rowKey="id"
+
                     loading={loading}
-                    onView={(id) =>
-                        navigate(
-                            `/designations/${id}`
-                        )
-                    }
-                    onEdit={(id) =>
-                        navigate(
-                            `/designations/${id}/edit`
-                        )
-                    }
-                    onDelete={
-                        handleDelete
-                    }
-                    onStatusToggle={
-                        handleStatusToggle
-                    }
+
+                    error={null}
+
+                    searchable={false}
+
+                    sortable={true}
+
+                    sort={sort}
+
+                    direction={direction}
+
                     onSort={handleSort}
+
+                    pagination={pagination}
+
+                    page={page}
+
+                    perPage={perPage}
+
+                    onPageChange={setPage}
+
+                    onPerPageChange={(value) => {
+
+                        setPerPage(
+                            Number(value)
+                        );
+
+                        setPage(1);
+
+                    }}
+
+                    perPageOptions={[
+                        10,
+                        25,
+                        50,
+                    ]}
+
+                    refreshable={true}
+
+                    onRefresh={() =>
+                        loadDesignations()
+                    }
+
+                    emptyMessage={
+                        "No designations found."
+                    }
+
+                    title="Designation List"
+
+                    description="Manage employee designations, departments and status."
+
+                    headerActions={null}
+
                 />
-
-
-                {/* Pagination */}
-
-                <div className="bg-white p-4 rounded-lg shadow mt-4 flex flex-col md:flex-row justify-between items-center gap-4">
-
-                    <div className="text-sm text-gray-600">
-
-                        Showing{" "}
-                        {pagination.from ?? 0}
-                        {" "}to{" "}
-                        {pagination.to ?? 0}
-                        {" "}of{" "}
-                        {pagination.total ?? 0}
-
-                    </div>
-
-
-                    <div className="flex items-center gap-2">
-
-                        <button
-                            disabled={
-                                page <= 1
-                            }
-                            onClick={() =>
-                                goToPage(
-                                    page - 1
-                                )
-                            }
-                            className="px-3 py-1 border rounded disabled:opacity-50"
-                        >
-                            Previous
-                        </button>
-
-                        <span className="px-3">
-                            Page {page} of{" "}
-                            {pagination.last_page}
-                        </span>
-
-                        <button
-                            disabled={
-                                page >=
-                                pagination.last_page
-                            }
-                            onClick={() =>
-                                goToPage(
-                                    page + 1
-                                )
-                            }
-                            className="px-3 py-1 border rounded disabled:opacity-50"
-                        >
-                            Next
-                        </button>
-
-                    </div>
-
-
-                    <select
-                        value={perPage}
-                        onChange={(e) => {
-
-                            setPerPage(
-                                Number(
-                                    e.target.value
-                                )
-                            );
-
-                            setPage(1);
-
-                        }}
-                        className="border rounded px-3 py-1"
-                    >
-
-                        <option value="10">
-                            10
-                        </option>
-
-                        <option value="25">
-                            25
-                        </option>
-
-                        <option value="50">
-                            50
-                        </option>
-
-                    </select>
-
-                </div>
 
             </div>
 
         </DashboardLayout>
 
     );
-}
+
+};
+
+
+export default DesignationList;

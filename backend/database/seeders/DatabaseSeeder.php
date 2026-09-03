@@ -93,7 +93,9 @@ class DatabaseSeeder extends Seeder
         $adminRole = Role::where(
             'slug',
             'super_admin'
-        )->first();
+        )->firstOrFail();
+
+        $adminEmployee = \App\Models\Employee::findOrFail(1);
 
         User::updateOrCreate(
             [
@@ -103,6 +105,7 @@ class DatabaseSeeder extends Seeder
                 'name' => 'System Admin',
                 'password' => Hash::make('password'),
                 'role_id' => $adminRole->id,
+                'employee_id' => $adminEmployee->id,
                 'is_active' => true,
             ]
         );

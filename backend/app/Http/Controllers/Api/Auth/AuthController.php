@@ -6,9 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Resources\UserResource;
-use App\Services\Auth\AuthService;
+// use App\Services\Auth\AuthService;
+use App\Services\AuthService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\Request;
+use App\Models\LoginActivity;
+use App\Http\Requests\Auth\UpdateProfileRequest;
+use App\Http\Requests\Auth\ChangePasswordRequest;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
@@ -26,25 +30,22 @@ class AuthController extends Controller
     ) {
     }
 
-    public function login(
-        LoginRequest $request
-    ) {
+public function login(
+    LoginRequest $request
+) {
+    $result = $this->authService->login(
+        $request->email,
+        $request->password
+    );
 
-        $result =
-            $this->authService->login(
-                $request->email,
-                $request->password
-            );
+    return $this->success([
+        'token' => $result['token'],
 
-        return $this->success([
-            'token' => $result['token'],
-
-            'user' =>
-                new UserResource(
-                    $result['user']
-                ),
-        ], 'Login successful');
-    }
+        'user' => new UserResource(
+            $result['user']
+        ),
+    ], 'Login successful');
+}
 
     public function register(
         RegisterRequest $request
@@ -78,6 +79,32 @@ class AuthController extends Controller
         ]);
     }
 
+    public function updateProfile(
+        UpdateProfileRequest $request
+    ) {
+        $user = $this->authService->updateProfile(
+            $request->user(),
+            $request->validated()
+        );
+
+        return $this->success([
+            'user' => new UserResource($user),
+        ], 'Profile updated successfully');
+    }
+
+    public function changePassword(
+        ChangePasswordRequest $request
+    ) {
+        $this->authService->changePassword(
+            $request->user(),
+            $request->password
+        );
+
+        return $this->success(
+            null,
+            'Password changed successfully. Please login again.'
+        );
+    }
     public function logout(Request $request) {
 
         $this->authService->logout(
@@ -88,6 +115,87 @@ class AuthController extends Controller
             null,
             'Logout successful'
         );
+    }
+    public function activity(Request $request)
+    {
+        $activities = LoginActivity::where(
+            'user_id',
+            $request->user()->id
+        )
+            ->latest('created_at')
+            ->limit(20)
+            ->get();
+
+        return response()->json([
+            'activities' => $activities,
+        ]);
+    }
+
+    private function getDevice(?string $userAgent): string
+    {
+        if (!$userAgent) {
+            return 'Unknown';
+        }
+
+        if (preg_match('/mobile|android|iphone|ipad/i', $userAgent)) {
+            return 'Mobile';
+        }
+
+        return 'Desktop';
+    }
+
+    private function getBrowser(?string $userAgent): string
+    {
+        if (!$userAgent) {
+            return 'Unknown';
+        }
+
+        if (preg_match('/edg/i', $userAgent)) {
+            return 'Edge';
+        }
+
+        if (preg_match('/chrome/i', $userAgent)) {
+            return 'Chrome';
+        }
+
+        if (preg_match('/firefox/i', $userAgent)) {
+            return 'Firefox';
+        }
+
+        if (preg_match('/safari/i', $userAgent)) {
+            return 'Safari';
+        }
+
+        return 'Unknown';
+    }
+
+    private function getPlatform(?string $userAgent): string
+    {
+        if (!$userAgent) {
+            return 'Unknown';
+        }
+
+        if (preg_match('/windows/i', $userAgent)) {
+            return 'Windows';
+        }
+
+        if (preg_match('/macintosh|mac os/i', $userAgent)) {
+            return 'macOS';
+        }
+
+        if (preg_match('/android/i', $userAgent)) {
+            return 'Android';
+        }
+
+        if (preg_match('/iphone|ipad/i', $userAgent)) {
+            return 'iOS';
+        }
+
+        if (preg_match('/linux/i', $userAgent)) {
+            return 'Linux';
+        }
+
+        return 'Unknown';
     }
 }
 

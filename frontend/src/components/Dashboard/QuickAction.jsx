@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 
 const QuickAction = ({ title, description, icon, to }) => {
   const content = (
-    <div className="rounded-2xl bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+    <div className="rounded-2xl bg-white p-2 shadow-sm transition hover:-translate-y-1 hover:shadow-md py-12">
       <div className="flex items-center gap-4">
         <div className="text-3xl">{icon}</div>
 

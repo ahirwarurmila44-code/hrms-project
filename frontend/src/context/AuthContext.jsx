@@ -32,8 +32,7 @@ export const AuthProvider = ({ children }) => {
 
       localStorage.setItem("hrms_user", JSON.stringify(currentUser));
     } catch (error) {
-      console.error("Authentication check failed:", error);
-
+      // console.error("Authentication check failed:", error)
       localStorage.removeItem("hrms_token");
       localStorage.removeItem("hrms_user");
 
@@ -71,7 +70,8 @@ export const AuthProvider = ({ children }) => {
     try {
       await authService.logout();
     } catch (error) {
-      console.error("Logout failed:", error);
+      // console.error("Logout failed:", error);
+      alert("Logout failed:", error);
     } finally {
       localStorage.removeItem("hrms_token");
       localStorage.removeItem("hrms_user");
