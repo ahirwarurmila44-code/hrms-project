@@ -9,7 +9,8 @@ import {
 } from "lucide-react";
 
 import userService from "../../services/userService";
-import DataTable from "../../components/Commonn/Table";
+import DataTable from "../../components/Common/Table";
+import Topbar from "../../components/Layout/Topbar";
 
 const UserList = () => {
   const [users, setUsers] = useState([]);
@@ -330,22 +331,18 @@ const UserList = () => {
   */
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
-
-      <div className="mx-auto max-w-7xl">
+    <div className="min-h-screen bg-slate-50">
+      <Topbar/>
+      <div className="mx-auto max-w-7xl p-6">
 
         <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
 
           <div>
 
-            <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-800">
+            <h6 className="flex items-center gap-2 text-2xl font-bold text-slate-800">
               <Users className="h-6 w-6 text-slate-700" />
               Users
-            </h1>
-
-            <p className="mt-1 text-sm text-slate-500">
-              Manage system users and their access.
-            </p>
+            </h6>
 
           </div>
 

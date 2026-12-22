@@ -12,7 +12,7 @@ import {
 
 import { useNavigate } from "react-router-dom";
 import api from "../../api/api";
-import DataTable from "../../components/Commonn/Table";
+import DataTable from "../../components/Common/Table";
 
 const Attendance = () => {
   const navigate = useNavigate();

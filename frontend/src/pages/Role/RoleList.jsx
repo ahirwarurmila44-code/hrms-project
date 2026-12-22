@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 
 import api from "../../api/api";
-import DataTable from "../../components/Commonn/Table";
+import DataTable from "../../components/Common/Table";
 
 const RoleList = () => {
 

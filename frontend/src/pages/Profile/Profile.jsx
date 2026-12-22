@@ -13,14 +13,12 @@ import {
   Pencil,
   Users,
   Building2,
-  FileText,
   Activity,
   Lock,
   ChevronRight,
   BriefcaseBusiness,
   Hash,
   CircleUserRound,
-  BadgeCheck,
   Fingerprint,
   ArrowUpRight,
   UserCheck,
@@ -30,37 +28,102 @@ import {
 
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import Topbar from "../../components/Layout/Topbar";
+
+/* =========================================================
+   HELPERS
+========================================================= */
+
+const getInitials = (name = "") => {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+
+  if (!parts.length) return "U";
+
+  return parts
+    .slice(0, 2)
+    .map((part) => part.charAt(0))
+    .join("")
+    .toUpperCase();
+};
+
+const formatDate = (date) => {
+  if (!date) return "N/A";
+
+  const parsed = new Date(date);
+
+  if (Number.isNaN(parsed.getTime())) {
+    return date;
+  }
+
+  return parsed.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
+
+const formatStatus = (status) => {
+  if (!status) return "N/A";
+
+  return String(status)
+    .replace(/[_-]/g, " ")
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+};
+
+/* =========================================================
+   MAIN COMPONENT
+========================================================= */
 
 const Profile = () => {
   const { user, loading } = useAuth();
 
+  /* -------------------------------------------------------
+     LOADING
+  ------------------------------------------------------- */
+
   if (loading) {
-    return <ProfileSkeleton />;
-  }
-
-  if (!user) {
     return (
-      <div className="min-h-screen bg-slate-50 p-6">
-        <div className="mx-auto max-w-7xl">
-          <div className="flex min-h-[400px] items-center justify-center">
-            <div className="w-full max-w-md rounded-2xl border border-red-100 bg-white p-8 text-center shadow-sm">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-50 text-red-500">
-                <User size={25} />
-              </div>
-
-              <h2 className="mt-4 text-lg font-semibold text-slate-800">
-                Profile unavailable
-              </h2>
-
-              <p className="mt-2 text-sm text-slate-500">
-                User information could not be loaded. Please try again.
-              </p>
-            </div>
-          </div>
-        </div>
+      <div className="min-h-screen bg-slate-50">
+        <Topbar />
+        <ProfileSkeleton />
       </div>
     );
   }
+
+  /* -------------------------------------------------------
+     USER NOT AVAILABLE
+  ------------------------------------------------------- */
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-slate-50">
+        <Topbar />
+
+        <main className="mx-auto flex min-h-[calc(100vh-64px)] w-full max-w-[1600px] items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
+          <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50 text-red-500">
+              <XCircle size={30} />
+            </div>
+
+            <h2 className="mt-5 text-xl font-bold text-slate-900">
+              Profile unavailable
+            </h2>
+            <Link
+              to="/dashboard"
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
+            >
+              Back to Dashboard
+              <ArrowUpRight size={16} />
+            </Link>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  /* =======================================================
+     NORMALIZE USER DATA
+  ======================================================= */
 
   const permissions = Array.isArray(user.role?.permissions)
     ? user.role.permissions
@@ -69,9 +132,15 @@ const Profile = () => {
       : [];
 
   const roleName =
-    user.role?.name || user.role?.slug || user.role_name || "N/A";
+    user.role?.name ||
+    user.role?.slug ||
+    user.role_name ||
+    "N/A";
 
-  const roleSlug = user.role?.slug || user.role?.code || "N/A";
+  const roleSlug =
+    user.role?.slug ||
+    user.role?.code ||
+    "N/A";
 
   const departmentName =
     user.employee?.department?.name ||
@@ -99,7 +168,10 @@ const Profile = () => {
     user.employee_id ||
     "N/A";
 
-  const joiningDate = user.employee?.joining_date || user.joining_date || null;
+  const joiningDate =
+    user.employee?.joining_date ||
+    user.joining_date ||
+    null;
 
   const employmentStatus =
     user.employee?.status ||
@@ -107,604 +179,681 @@ const Profile = () => {
     user.employment_status ||
     "N/A";
 
-  const initials = getInitials(user.name);
+  const accountStatus =
+    user.is_active === false ||
+    user.status === "inactive" ||
+    user.status === 0
+      ? "Inactive"
+      : "Active";
 
-  const formattedJoiningDate = formatDate(joiningDate);
+  const emailVerified = Boolean(
+    user.email_verified_at ||
+      user.email_verified ||
+      user.emailVerified
+  );
+
+  /* =======================================================
+     UI
+  ======================================================= */
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <main className="p-4 sm:p-6 lg:p-8">
-        <div className="mx-auto max-w-7xl">
-          {/* =====================================================
-              PAGE HEADER
-          ===================================================== */}
+      <Topbar />
+      <main className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <PageHeader />
 
-          <div className="mb-7 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <div className="mb-2 flex items-center gap-2 text-xs font-medium text-slate-400">
-                <span>Account</span>
-                <ChevronRight size={13} />
-                <span className="text-slate-600">My Profile</span>
-              </div>
+        {/* =================================================
+            PROFILE HERO
+        ================================================= */}
 
-              <h5 className="text-2xl font-bold tracking-tight text-amber-400 sm:text-4xl">
-                My Profile
-              </h5>
-            </div>
+        <ProfileHero
+          user={user}
+          roleName={roleName}
+          roleSlug={roleSlug}
+          employeeCode={employeeCode}
+          accountStatus={accountStatus}
+          emailVerified={emailVerified}
+          departmentName={departmentName}
+          designationName={designationName}
+          joiningDate={joiningDate}
+        />
 
-            <div className="flex flex-wrap gap-3">
-              <Link
-                to="/settings"
-                className="inline-flex h-11 items-center gap-2 rounded-xl border border-amber-400 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
-              >
-                <Settings size={17} />
-                Settings
-              </Link>
+        {/* =================================================
+            SUMMARY CARDS - FULL WIDTH
+        ================================================= */}
 
+        <div className="mt-6 grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+          <SummaryCard
+            icon={Shield}
+            title="Role"
+            value={roleName}
+            subtitle={roleSlug !== "N/A" ? roleSlug : "Assigned role"}
+            iconClass="bg-amber-50 text-amber-600"
+          />
+
+          <SummaryCard
+            icon={KeyRound}
+            title="Permissions"
+            value={permissions.length}
+            subtitle={
+              permissions.length === 1
+                ? "Permission assigned"
+                : "Permissions assigned"
+            }
+            iconClass="bg-blue-50 text-blue-600"
+          />
+
+          <SummaryCard
+            icon={accountStatus === "Active" ? CheckCircle : XCircle}
+            title="Account Status"
+            value={accountStatus}
+            subtitle="System account"
+            iconClass={
+              accountStatus === "Active"
+                ? "bg-emerald-50 text-emerald-600"
+                : "bg-red-50 text-red-600"
+            }
+          />
+
+          <SummaryCard
+            icon={BriefcaseBusiness}
+            title="Employment"
+            value={formatStatus(employmentStatus)}
+            subtitle={
+              joiningDate
+                ? `Joined ${formatDate(joiningDate)}`
+                : "Employment status"
+            }
+            iconClass="bg-violet-50 text-violet-600"
+          />
+        </div>
+
+        {/* =================================================
+            ALL SECTIONS FULL WIDTH
+        ================================================= */}
+
+        <div className="mt-6 w-full space-y-6">
+
+          {/* =================================================
+              PERSONAL INFORMATION
+          ================================================= */}
+
+          <ProfileSection
+            icon={User}
+            title="Personal Information"
+            // description="Basic personal and contact information"
+            action={
               <Link
                 to="/profile/edit"
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-amber-400 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700"
               >
-                <Pencil size={17} />
+                <Pencil size={15} />
                 Edit Profile
               </Link>
+            }
+          >
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+
+              <ProfileField
+                icon={User}
+                label="Full Name"
+                value={user.name}
+              />
+
+              <ProfileField
+                icon={Mail}
+                label="Email Address"
+                value={user.email}
+                verified={emailVerified}
+              />
+
+              <ProfileField
+                icon={Phone}
+                label="Phone Number"
+                value={user.phone}
+              />
+
+              <ProfileField
+                icon={CircleUserRound}
+                label="Gender"
+                value={user.gender}
+              />
+
+              <ProfileField
+                icon={CalendarDays}
+                label="Date of Birth"
+                value={formatDate(user.dob)}
+              />
+
+              <ProfileField
+                icon={Fingerprint}
+                label="User ID"
+                value={user.id}
+              />
             </div>
-          </div>
+          </ProfileSection>
 
-          {/* =====================================================
-              PROFILE HERO
-          ===================================================== */}
+          {/* =================================================
+              EMPLOYMENT INFORMATION
+          ================================================= */}
 
-          <section className="relative mb-6 overflow-hidden rounded-3xl bg-amber-90 shadow-xl">
-            {/* Decorative background */}
+          <ProfileSection
+            icon={BriefcaseBusiness}
+            title="Employment Information"
+            // description="Your organization and employment details"
+          >
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 
-            <div className="absolute inset-0 overflow-hidden">
-              <div className="absolute -right-20 -top-32 h-80 w-80 rounded-full bg-amber-400/10 blur-3xl" />
-              <div className="absolute -bottom-40 left-1/3 h-80 w-80 rounded-full bg-blue-500/10 blur-3xl" />
-            </div>
+              <ProfileField
+                icon={Hash}
+                label="Employee Code"
+                value={employeeCode}
+              />
 
-            <div className="relative p-6 sm:p-8 lg:p-10">
-              <div className="flex flex-col gap-7 lg:flex-row lg:items-center lg:justify-between">
-                {/* User identity */}
-
-                <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-                  {/* Avatar */}
-
-                  <div className="relative shrink-0">
-                    <div className="flex h-24 w-24 items-center justify-center rounded-3xl border-4 border-white/10 bg-gradient-to-br from-amber-100 to-amber-50 font-semibold text-amber-600 shadow-lg sm:h-28 sm:w-28 sm:text-4xl">
-                      {user.name || "User"}
-                    </div>
-
-                    <div
-                      className={`absolute bottom-1 right-1 flex h-7 w-7 items-center justify-center rounded-full border-4 border-slate-400 ${
-                        user.is_active ? "bg-emerald-500" : "bg-red-500"
-                      }`}
-                    >
-                      {user.is_active ? (
-                        <CheckCircle size={13} className="text-white" />
-                      ) : (
-                        <XCircle size={13} className="text-white" />
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Identity */}
-
-                  <div>
-                    {/* <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-2xl font-bold text-black sm:text-3xl">
-                        {user.name || "User"}
-                      </h2>
-
-                      <BadgeCheck size={21} className="text-amber-400" />
-                    </div> */}
-
-                    <div className="mt-2 flex items-center gap-2 text-sm text-slate-500">
-                      <Mail size={15} />
-                      <span>{user.email || "N/A"}</span>
-                    </div>
-
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-black ring-2 ring-black/10">
-                        <Shield size={13} />
-                        {roleName}
-                      </span>
-
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${
-                          user.is_active
-                            ? "bg-emerald-500/15 text-emerald-500 ring-1 ring-emerald-400/20"
-                            : "bg-red-500/15 text-red-400 ring-1 ring-red-400/20"
-                        }`}
-                      >
-                        {user.is_active ? (
-                          <CheckCircle size={13} />
-                        ) : (
-                          <XCircle size={13} />
-                        )}
-
-                        {user.is_active ? "Active" : "Inactive"}
-                      </span>
-
-                      {employeeCode !== "N/A" && (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-black/10 px-3 py-1.5 text-xs font-semibold text-slate-600 ring-1 ring-black/10">
-                          <Hash size={13} />
-                          {employeeCode}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* User ID */}
-
-                <div className="w-full rounded-2xl border border-black/10 bg-black/5 p-5 sm:w-auto sm:min-w-[190px]">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-black/10 text-black-300">
-                      <Fingerprint size={21} />
-                    </div>
-
-                    <div>
-                      <p className="text-xs font-medium uppercase tracking-wider text-slate-600">
-                        User ID
-                      </p>
-
-                      <p className="mt-1 text-lg font-bold text-amber-400">
-                        #{user.id}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Hero bottom stats */}
-
-            <div className="relative grid border-t border-black/10 sm:grid-cols-3">
-              <HeroStat
-                icon={<Building2 size={17} />}
+              <ProfileField
+                icon={Building2}
                 label="Department"
                 value={departmentName}
               />
 
-              <HeroStat
-                icon={<BriefcaseBusiness size={17} />}
+              <ProfileField
+                icon={BriefcaseBusiness}
                 label="Designation"
                 value={designationName}
               />
 
-              <HeroStat
-                icon={<CalendarDays size={17} />}
-                label="Joined"
-                value={formattedJoiningDate}
-                last
+              <ProfileField
+                icon={Users}
+                label="Reporting Manager"
+                value={managerName}
+              />
+
+              <ProfileField
+                icon={CalendarCheck}
+                label="Joining Date"
+                value={formatDate(joiningDate)}
+              />
+
+              <ProfileField
+                icon={Activity}
+                label="Employment Status"
+                value={formatStatus(employmentStatus)}
               />
             </div>
-          </section>
+          </ProfileSection>
 
-          {/* =====================================================
-              QUICK SUMMARY
-          ===================================================== */}
+          {/* =================================================
+              ROLE & PERMISSIONS
+          ================================================= */}
 
-          <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <SummaryCard
-              icon={<ShieldCheck />}
-              label="Account Role"
-              value={roleName}
-              description={roleSlug}
-            />
+          <ProfileSection
+            icon={ShieldCheck}
+            title="Role & Permissions"
+            // description="Access level and permissions assigned to your account"
+          >
+            {/* Role information */}
 
-            <SummaryCard
-              icon={<KeyRound />}
-              label="Permissions"
-              value={permissions.length}
-              description="Access permissions"
-            />
+            <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2">
 
-            <SummaryCard
-              icon={<UserCheck />}
-              label="Account Status"
-              value={user.is_active ? "Active" : "Inactive"}
-              description="Current account state"
-              positive={user.is_active}
-            />
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                <div className="flex items-start gap-4">
 
-            <SummaryCard
-              icon={<CalendarCheck />}
-              label="Employment"
-              value={employmentStatus}
-              description={
-                joiningDate
-                  ? `Since ${formattedJoiningDate}`
-                  : "Employment status"
-              }
-            />
-          </div>
-
-          {/* =====================================================
-              MAIN CONTENT
-          ===================================================== */}
-
-          <div className="grid gap-6 xl:grid-cols-3">
-            {/* ===================================================
-                LEFT / MAIN COLUMN
-            =================================================== */}
-
-            <div className="space-y-6 xl:col-span-2">
-              {/* PERSONAL INFORMATION */}
-
-              <ProfileSection
-                icon={<User size={18} />}
-                title="Personal Information"
-                description="Basic information associated with your account."
-                action={
-                  <Link
-                    to="/profile/edit"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 transition hover:text-slate-900"
-                  >
-                    Edit
-                    <ArrowUpRight size={14} />
-                  </Link>
-                }
-              >
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <ProfileField
-                    icon={<User />}
-                    label="Full Name"
-                    value={user.name}
-                  />
-
-                  <ProfileField
-                    icon={<Mail />}
-                    label="Email Address"
-                    value={user.email}
-                  />
-
-                  <ProfileField
-                    icon={<Phone />}
-                    label="Phone Number"
-                    value={user.phone}
-                  />
-
-                  <ProfileField
-                    icon={<Shield />}
-                    label="Role"
-                    value={roleName}
-                  />
-
-                  <ProfileField
-                    icon={<Activity />}
-                    label="Account Status"
-                    value={user.is_active ? "Active" : "Inactive"}
-                    status={user.is_active}
-                  />
-
-                  <ProfileField
-                    icon={<Fingerprint />}
-                    label="User ID"
-                    value={`#${user.id}`}
-                  />
-                </div>
-              </ProfileSection>
-
-              {/* EMPLOYMENT INFORMATION */}
-
-              <ProfileSection
-                icon={<Building2 size={18} />}
-                title="Employment Information"
-                description="Organization and employment details."
-              >
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <ProfileField
-                    icon={<Building2 />}
-                    label="Department"
-                    value={departmentName}
-                  />
-
-                  <ProfileField
-                    icon={<BriefcaseBusiness />}
-                    label="Designation"
-                    value={designationName}
-                  />
-
-                  <ProfileField
-                    icon={<Users />}
-                    label="Manager"
-                    value={managerName}
-                  />
-
-                  <ProfileField
-                    icon={<Hash />}
-                    label="Employee ID"
-                    value={employeeCode}
-                  />
-
-                  <ProfileField
-                    icon={<CalendarDays />}
-                    label="Joining Date"
-                    value={formattedJoiningDate}
-                  />
-
-                  <ProfileField
-                    icon={<Activity />}
-                    label="Employment Status"
-                    value={employmentStatus}
-                  />
-                </div>
-              </ProfileSection>
-
-              {/* ROLE & PERMISSIONS */}
-
-              <ProfileSection
-                icon={<Shield size={18} />}
-                title="Role & Permissions"
-                description="Access rights currently assigned to your account."
-              >
-                {/* Current role */}
-
-                <div className="mb-5 rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-center gap-4">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-900 text-white shadow-sm">
-                        <Shield size={21} />
-                      </div>
-
-                      <div>
-                        <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
-                          Current Role
-                        </p>
-
-                        <h3 className="mt-1 font-semibold text-slate-800">
-                          {roleName}
-                        </h3>
-
-                        <p className="mt-0.5 text-xs text-slate-500">
-                          {roleSlug}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-100">
-                      <CheckCircle size={13} />
-                      Assigned
-                    </div>
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+                    <Shield size={21} />
                   </div>
-                </div>
 
-                {/* Permission heading */}
-
-                <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <h3 className="text-sm font-semibold text-slate-800">
-                      Permissions
-                    </h3>
-
-                    <p className="mt-1 text-xs text-slate-500">
-                      Access available through your current role.
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                      Assigned Role
                     </p>
-                  </div>
 
-                  <span className="w-fit rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-                    {permissions.length}{" "}
-                    {permissions.length === 1 ? "permission" : "permissions"}
-                  </span>
-                </div>
+                    <p className="mt-1 text-lg font-bold text-slate-900">
+                      {roleName}
+                    </p>
 
-                {permissions.length === 0 ? (
-                  <EmptyState
-                    icon={<Lock size={20} />}
-                    title="No permissions assigned"
-                    description="Your account currently has no explicit permissions."
-                  />
-                ) : (
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {permissions.map((permission, index) => (
-                      <PermissionItem
-                        key={
-                          permission?.id ||
-                          permission?.slug ||
-                          permission ||
-                          index
-                        }
-                        permission={permission}
-                      />
-                    ))}
-                  </div>
-                )}
-              </ProfileSection>
-            </div>
-
-            {/* ===================================================
-                RIGHT COLUMN
-            =================================================== */}
-
-            <div className="space-y-6">
-              {/* SECURITY */}
-
-              <ProfileSection
-                icon={<Lock size={18} />}
-                title="Account & Security"
-                description="Manage your account security."
-              >
-                <div className="space-y-3">
-                  <SecurityLink
-                    to="/profile/edit"
-                    icon={<Pencil />}
-                    title="Edit Profile"
-                    description="Update personal information."
-                  />
-
-                  <SecurityLink
-                    to="/change-password"
-                    icon={<KeyRound />}
-                    title="Change Password"
-                    description="Update your account password."
-                  />
-
-                  <SecurityLink
-                    to="/settings"
-                    icon={<Settings />}
-                    title="Account Settings"
-                    description="Manage account preferences."
-                  />
-
-                  <SecurityLink
-                    to="/activity"
-                    icon={<Activity />}
-                    title="Login Activity"
-                    description="Review recent account activity."
-                  />
-                </div>
-              </ProfileSection>
-
-              {/* ACCOUNT STATUS */}
-
-              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <div className="border-b border-slate-100 p-5">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                      <Activity size={18} />
-                    </div>
-
-                    <div>
-                      <h2 className="font-semibold text-slate-800">
-                        Account Status
-                      </h2>
-
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        Current account health
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-5">
-                  <div
-                    className={`rounded-2xl p-4 ${
-                      user.is_active ? "bg-emerald-50" : "bg-red-50"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`flex h-11 w-11 items-center justify-center rounded-full ${
-                          user.is_active
-                            ? "bg-emerald-100 text-emerald-600"
-                            : "bg-red-100 text-red-600"
-                        }`}
-                      >
-                        {user.is_active ? (
-                          <CheckCircle size={21} />
-                        ) : (
-                          <XCircle size={21} />
-                        )}
-                      </div>
-
-                      <div>
-                        <p
-                          className={`font-semibold ${
-                            user.is_active ? "text-emerald-800" : "text-red-800"
-                          }`}
-                        >
-                          {user.is_active
-                            ? "Account is active"
-                            : "Account is inactive"}
-                        </p>
-
-                        <p
-                          className={`mt-1 text-xs ${
-                            user.is_active ? "text-emerald-600" : "text-red-600"
-                          }`}
-                        >
-                          {user.is_active
-                            ? "You have access to the HRMS system."
-                            : "Please contact an administrator."}
-                        </p>
-                      </div>
-                    </div>
+                    <p className="mt-1 text-sm text-slate-500">
+                      {roleSlug !== "N/A"
+                        ? `Role code: ${roleSlug}`
+                        : "System assigned role"}
+                    </p>
                   </div>
                 </div>
               </div>
 
-              {/* HRMS LINKS */}
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                <div className="flex items-start gap-4">
 
-              <ProfileSection
-                icon={<Activity size={18} />}
-                title="HRMS Modules"
-                description="Quick access to frequently used modules."
-              >
-                <div className="space-y-3">
-                  <ModuleLink
-                    to="/attendance"
-                    icon={<Clock3 />}
-                    title="Attendance"
-                    description="View your attendance"
-                  />
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
+                    <KeyRound size={21} />
+                  </div>
 
-                  <ModuleLink
-                    to="/leaves"
-                    icon={<CalendarDays />}
-                    title="Leaves"
-                    description="Apply and track leaves"
-                  />
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                      Total Permissions
+                    </p>
 
-                  <ModuleLink
-                    to="/payroll"
-                    icon={<Wallet />}
-                    title="Payroll"
-                    description="View salary and payroll"
-                  />
+                    <p className="mt-1 text-lg font-bold text-slate-900">
+                      {permissions.length}
+                    </p>
 
-                  <ModuleLink
-                    to="/employees"
-                    icon={<Users />}
-                    title="Employees"
-                    description="Employee directory"
-                  />
+                    <p className="mt-1 text-sm text-slate-500">
+                      Access permissions assigned
+                    </p>
+                  </div>
                 </div>
-              </ProfileSection>
-            </div>
-          </div>
-
-          {/* =====================================================
-              FOOTER INFORMATION
-          ===================================================== */}
-
-          <div className="mt-6 flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-xs text-slate-400 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-2">
-              <CircleUserRound size={14} />
-              <span>HRMS Account Profile</span>
+              </div>
             </div>
 
-            <span>User ID #{user.id}</span>
-          </div>
+            {/* Permissions */}
+
+            {permissions.length > 0 ? (
+              <div>
+                <div className="mb-4 flex items-center justify-between gap-4">
+                  <div>
+                    <h4 className="text-sm font-bold text-slate-900">
+                      Permission List
+                    </h4>
+
+                    <p className="mt-1 text-xs text-slate-500">
+                      Permissions available for your account
+                    </p>
+                  </div>
+
+                  <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+                    {permissions.length} total
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {permissions.map((permission, index) => {
+                    const permissionName =
+                      typeof permission === "string"
+                        ? permission
+                        : permission?.name ||
+                          permission?.slug ||
+                          permission?.code ||
+                          "Permission";
+
+                    return (
+                      <PermissionItem
+                        key={
+                          permission?.id ||
+                          permission?.slug ||
+                          permissionName ||
+                          index
+                        }
+                        name={permissionName}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <EmptyState
+                icon={Lock}
+                title="No permissions assigned"
+                // description="No specific permissions are currently assigned to this account."
+              />
+            )}
+          </ProfileSection>
+
+          {/* =================================================
+              ACCOUNT & SECURITY
+          ================================================= */}
+
+          <ProfileSection
+            icon={Lock}
+            title="Account & Security"
+            // description="Manage your account settings and security"
+          >
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+
+              <SecurityLink
+                to="/settings"
+                icon={Settings}
+                title="Account Settings"
+                // description="Manage preferences"
+              />
+
+              <SecurityLink
+                to="/profile/edit"
+                icon={Pencil}
+                title="Edit Profile"
+                // description="Update information"
+              />
+
+              <SecurityLink
+                to="/change-password"
+                icon={KeyRound}
+                title="Change Password"
+                // description="Update your password"
+              />
+
+              <SecurityLink
+                to="/activity"
+                icon={Activity}
+                title="Login Activity"
+                // description="Review account activity"
+              />
+            </div>
+          </ProfileSection>
+
+          {/* =================================================
+              ACCOUNT STATUS
+          ================================================= */}
+
+          <ProfileSection
+            icon={Activity}
+            title="Account Status"
+            // description="Current status and account verification"
+          >
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+
+              <AccountStatus
+                icon={
+                  accountStatus === "Active"
+                    ? CheckCircle
+                    : XCircle
+                }
+                title="Account"
+                value={accountStatus}
+                active={accountStatus === "Active"}
+              />
+
+              <AccountStatus
+                icon={emailVerified ? CheckCircle : XCircle}
+                title="Email Verification"
+                value={
+                  emailVerified
+                    ? "Verified"
+                    : "Not Verified"
+                }
+                active={emailVerified}
+              />
+
+              <AccountStatus
+                icon={UserCheck}
+                title="Employment"
+                value={formatStatus(employmentStatus)}
+                active={
+                  String(employmentStatus).toLowerCase() ===
+                  "active"
+                }
+              />
+            </div>
+          </ProfileSection>
+
+          {/* =================================================
+              HRMS MODULES
+          ================================================= */}
+
+          <ProfileSection
+            icon={Building2}
+            title="HRMS Modules"
+            // description="Quick access to commonly used HRMS modules"
+          >
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+
+              <ModuleLink
+                to="/attendance"
+                icon={Clock3}
+                title="Attendance"
+                // description="View attendance"
+              />
+
+              <ModuleLink
+                to="/leaves"
+                icon={CalendarDays}
+                title="Leaves"
+                // description="Manage leave requests"
+              />
+
+              <ModuleLink
+                to="/payroll"
+                icon={Wallet}
+                title="Payroll"
+                // description="View payroll information"
+              />
+
+              <ModuleLink
+                to="/employees"
+                icon={Users}
+                title="Employees"
+                // description="Employee directory"
+              />
+            </div>
+          </ProfileSection>
+        </div>
+
+        {/* =================================================
+            FOOTER
+        ================================================= */}
+
+        <div className="mt-8 border-t border-slate-200 py-6 text-center">
+          <p className="text-xs text-slate-400">
+            HRMS Portal • Profile & Account Management
+          </p>
         </div>
       </main>
     </div>
   );
 };
 
-/* ================================================================
-   HERO STAT
-================================================================ */
+/* =========================================================
+   PAGE HEADER
+========================================================= */
 
-const HeroStat = ({ icon, label, value, last = false }) => {
+const PageHeader = () => {
   return (
-    <div
-      className={`p-4 sm:p-5 ${
-        !last ? "border-b border-white/10 sm:border-b-0 sm:border-r" : ""
-      }`}
-    >
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+
+      <div>
+        {/* <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-600">
+          <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+          Account
+        </div> */}
+
+        <h6 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          My Profile
+        </h6>
+      </div>
+
+      <Link
+        to="/settings"
+        className="inline-flex w-fit items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700"
+      >
+        <Settings size={17} />
+        Settings
+      </Link>
+    </div>
+  );
+};
+
+/* =========================================================
+   PROFILE HERO
+========================================================= */
+
+const ProfileHero = ({
+  user,
+  roleName,
+  roleSlug,
+  employeeCode,
+  accountStatus,
+  emailVerified,
+  departmentName,
+  designationName,
+  joiningDate,
+}) => {
+  return (
+    <section className="relative mt-6 w-full overflow-hidden rounded-3xl border border-amber-100/70 bg-gradient-to-br from-white via-amber-50/70 to-slate-100 shadow-[0_20px_60px_-20px_rgba(15,23,42,0.25)]">
+      {/* =================================================
+          BLURRED DECORATIVE BACKGROUND
+      ================================================= */}
+
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        {/* Top-right amber glow */}
+        <div className="absolute -right-20 -top-28 h-80 w-80 rounded-full bg-amber-300/30 blur-3xl" />
+
+        {/* Bottom-left slate glow */}
+        <div className="absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-slate-300/30 blur-3xl" />
+
+        {/* Center soft glow */}
+        <div className="absolute left-1/3 top-1/2 h-64 w-64 -translate-y-1/2 rounded-full bg-yellow-100/30 blur-3xl" />
+
+        {/* Subtle gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-r from-white/60 via-transparent to-amber-100/20" />
+      </div>
+
+      {/* =================================================
+          HERO CONTENT
+      ================================================= */}
+
+      <div className="relative p-5 sm:p-7 lg:p-8">
+        <div className="flex flex-col gap-7 xl:flex-row xl:items-center xl:justify-between">
+          {/* =================================================
+              USER IDENTITY
+          ================================================= */}
+
+          <div className="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-center">
+            {/* Avatar */}
+
+            <div className="relative shrink-0">
+              {/* Avatar glow */}
+              <div className="absolute inset-0 rounded-3xl bg-amber-400/30 blur-xl" />
+
+              <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl border-4 border-white/80 bg-gradient-to-br from-amber-200 via-amber-100 to-white text-3xl font-bold text-amber-700 shadow-[0_12px_30px_-10px_rgba(245,158,11,0.5)] sm:h-28 sm:w-28 sm:text-4xl">
+                {getInitials(user.name)}
+              </div>
+
+              {/* Online status */}
+              <span
+                className={`absolute bottom-1 right-1 h-5 w-5 rounded-full border-4 border-white shadow-sm ${
+                  accountStatus === "Active" ? "bg-emerald-500" : "bg-red-500"
+                }`}
+              />
+            </div>
+
+            {/* User information */}
+
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="truncate text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                  {user.name || "User"}
+                </h2>
+
+                <StatusBadge status={accountStatus} />
+              </div>
+
+              {/* Email + Phone */}
+
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-500">
+                <span className="inline-flex items-center gap-2">
+                  <Mail size={15} className="text-slate-400" />
+
+                  <span className="break-all">{user.email || "N/A"}</span>
+                </span>
+
+                {user.phone && (
+                  <span className="inline-flex items-center gap-2">
+                    <Phone size={15} className="text-slate-400" />
+                    {user.phone}
+                  </span>
+                )}
+              </div>
+
+              {/* Tags */}
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                {/* Role */}
+                <span className="inline-flex items-center gap-2 rounded-full border border-amber-200/70 bg-white/70 px-3 py-1.5 text-xs font-semibold text-amber-700 shadow-sm backdrop-blur-sm">
+                  <Shield size={13} />
+                  {roleName}
+                </span>
+
+                {/* Employee Code */}
+                <span className="inline-flex items-center gap-2 rounded-full border border-slate-200/70 bg-white/70 px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-sm backdrop-blur-sm">
+                  <Hash size={13} />
+                  {employeeCode}
+                </span>
+
+                {/* Verified */}
+                {emailVerified && (
+                  <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200/70 bg-white/70 px-3 py-1.5 text-xs font-semibold text-emerald-700 shadow-sm backdrop-blur-sm">
+                    <CheckCircle size={13} />
+                    Email Verified
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* =================================================
+              HERO STATS
+          ================================================= */}
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:min-w-[540px]">
+            <HeroStat
+              icon={Fingerprint}
+              label="User ID"
+              value={user.id || "N/A"}
+            />
+
+            <HeroStat
+              icon={Building2}
+              label="Department"
+              value={departmentName}
+            />
+
+            <HeroStat
+              icon={BriefcaseBusiness}
+              label="Designation"
+              value={designationName}
+            />
+
+            <HeroStat
+              icon={CalendarCheck}
+              label="Joined"
+              value={formatDate(joiningDate)}
+            />
+
+            <HeroStat icon={Shield} label="Role Code" value={roleSlug} />
+
+            <HeroStat
+              icon={Activity}
+              label="Employment"
+              value={formatStatus(
+                user.employee?.status ||
+                  user.employee?.employment_status ||
+                  "N/A",
+              )}
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/* =========================================================
+   HERO STAT
+========================================================= */
+
+const HeroStat = ({ icon: Icon, label, value }) => {
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white/80 p-4 backdrop-blur-sm">
       <div className="flex items-center gap-3">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-slate-300">
-          {icon}
+
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+          <Icon size={17} />
         </div>
 
         <div className="min-w-0">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
             {label}
           </p>
 
-          <p className="mt-0.5 truncate text-sm font-semibold text-slate-200">
+          <p className="mt-0.5 truncate text-sm font-bold text-slate-800">
             {value || "N/A"}
           </p>
         </div>
@@ -713,57 +862,100 @@ const HeroStat = ({ icon, label, value, last = false }) => {
   );
 };
 
-/* ================================================================
-   SUMMARY CARD
-================================================================ */
+/* =========================================================
+   STATUS BADGE
+========================================================= */
 
-const SummaryCard = ({ icon, label, value, description, positive }) => {
+const StatusBadge = ({ status }) => {
+  const active = status === "Active";
+
   return (
-    <div className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
+        active
+          ? "bg-emerald-50 text-emerald-700"
+          : "bg-red-50 text-red-700"
+      }`}
+    >
+      <span
+        className={`h-1.5 w-1.5 rounded-full ${
+          active ? "bg-emerald-500" : "bg-red-500"
+        }`}
+      />
+
+      {status}
+    </span>
+  );
+};
+
+/* =========================================================
+   SUMMARY CARD
+========================================================= */
+
+const SummaryCard = ({
+  icon: Icon,
+  title,
+  value,
+  subtitle,
+  iconClass,
+}) => {
+  return (
+    <div className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md">
+
       <div className="flex items-start justify-between gap-4">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-600 transition group-hover:bg-slate-900 group-hover:text-white">
-          {icon}
+
+        <div className="min-w-0">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            {title}
+          </p>
+    
+          <p className="mt-2 truncate text-xl font-bold text-slate-900">
+            {value}
+          </p>
+
+          {/* <p className="mt-1 truncate text-xs text-slate-500">
+            {subtitle}
+          </p> */}
         </div>
 
-        {positive !== undefined && (
-          <span
-            className={`h-2.5 w-2.5 rounded-full ${
-              positive ? "bg-emerald-500" : "bg-red-500"
-            }`}
-          />
-        )}
+        <div
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconClass}`}
+        >
+          <Icon size={20} />
+        </div>
       </div>
-
-      <p className="mt-4 text-xs font-medium uppercase tracking-wider text-slate-400">
-        {label}
-      </p>
-
-      <p className="mt-1 truncate text-xl font-bold text-slate-800">
-        {value || "N/A"}
-      </p>
-
-      <p className="mt-1 truncate text-xs text-slate-500">{description}</p>
     </div>
   );
 };
 
-/* ================================================================
+/* =========================================================
    PROFILE SECTION
-================================================================ */
+========================================================= */
 
-const ProfileSection = ({ icon, title, description, action, children }) => {
+const ProfileSection = ({
+  icon: Icon,
+  title,
+  description,
+  action,
+  children,
+}) => {
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div className="flex flex-col gap-3 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-        <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
-            {icon}
+    <section className="w-full overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+
+      <div className="flex flex-col gap-4 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-7">
+
+        <div className="flex min-w-0 items-center gap-3">
+
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+            <Icon size={20} />
           </div>
 
-          <div>
-            <h2 className="font-semibold text-slate-800">{title}</h2>
+          <div className="min-w-0">
+            <h3 className="text-base font-bold text-slate-900 sm:text-lg">
+              {title}
+            </h3>
 
-            <p className="mt-1 text-xs leading-5 text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
               {description}
             </p>
           </div>
@@ -772,243 +964,307 @@ const ProfileSection = ({ icon, title, description, action, children }) => {
         {action}
       </div>
 
-      <div className="p-5 sm:p-6">{children}</div>
+      <div className="p-5 sm:p-6 lg:p-7">
+        {children}
+      </div>
     </section>
   );
 };
 
-/* ================================================================
+/* =========================================================
    PROFILE FIELD
-================================================================ */
+========================================================= */
 
-const ProfileField = ({ icon, label, value, status }) => {
+const ProfileField = ({
+  icon: Icon,
+  label,
+  value,
+  verified = false,
+}) => {
   return (
-    <div className="group">
-      <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-        {label}
-      </p>
+    <div className="group rounded-2xl border border-slate-200 bg-slate-50/60 p-4 transition hover:border-amber-200 hover:bg-amber-50/30">
 
-      <div className="flex min-h-[58px] items-center gap-3 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 transition group-hover:border-slate-300 group-hover:bg-white">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-slate-400 shadow-sm">
-          {icon}
+      <div className="flex items-start gap-3">
+
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-slate-500 shadow-sm ring-1 ring-slate-200">
+          <Icon size={16} />
         </div>
 
         <div className="min-w-0 flex-1">
-          {status !== undefined ? (
-            <div className="flex items-center gap-2">
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  status ? "bg-emerald-500" : "bg-red-500"
-                }`}
-              />
 
-              <span className="truncate text-sm font-semibold text-slate-800">
-                {value || "N/A"}
-              </span>
-            </div>
-          ) : (
-            <span className="block truncate text-sm font-semibold text-slate-800">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            {label}
+          </p>
+
+          <div className="mt-1 flex items-center gap-2">
+            <p className="break-words text-sm font-semibold text-slate-800">
               {value || "N/A"}
-            </span>
-          )}
+            </p>
+
+            {verified && (
+              <CheckCircle
+                size={15}
+                className="shrink-0 text-emerald-500"
+              />
+            )}
+          </div>
         </div>
       </div>
     </div>
   );
 };
 
-/* ================================================================
+/* =========================================================
    PERMISSION ITEM
-================================================================ */
+========================================================= */
 
-const PermissionItem = ({ permission }) => {
-  const name =
-    typeof permission === "string"
-      ? permission
-      : permission?.name || permission?.slug || "Permission";
-
-  const slug =
-    typeof permission === "string" ? permission : permission?.slug || "";
-
+const PermissionItem = ({ name }) => {
   return (
-    <div className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-slate-300 hover:bg-slate-50">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+    <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-emerald-200 hover:bg-emerald-50/30">
+
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
         <CheckCircle size={17} />
       </div>
 
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-slate-700">{name}</p>
+      <div className="min-w-0">
+        <p className="break-words text-sm font-semibold text-slate-800">
+          {name}
+        </p>
 
-        {slug && slug !== name && (
-          <p className="mt-0.5 truncate text-[11px] text-slate-400">{slug}</p>
-        )}
+        <p className="mt-0.5 text-[11px] text-slate-400">
+          Access granted
+        </p>
       </div>
     </div>
   );
 };
 
-/* ================================================================
+/* =========================================================
    SECURITY LINK
-================================================================ */
+========================================================= */
 
-const SecurityLink = ({ to, icon, title, description }) => {
+const SecurityLink = ({
+  to,
+  icon: Icon,
+  title,
+  description,
+}) => {
   return (
     <Link
       to={to}
-      className="group flex items-center gap-3 rounded-xl border border-slate-200 p-3 transition hover:border-slate-300 hover:bg-slate-50"
+      className="group flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-amber-300 hover:bg-amber-50/40 hover:shadow-sm"
     >
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 transition group-hover:bg-slate-900 group-hover:text-white">
-        {icon}
-      </div>
+      <div className="flex min-w-0 items-center gap-3">
 
-      <div className="min-w-0 flex-1">
-        <h3 className="text-sm font-semibold text-slate-700">{title}</h3>
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 transition group-hover:bg-amber-100 group-hover:text-amber-700">
+          <Icon size={18} />
+        </div>
 
-        <p className="mt-0.5 truncate text-xs text-slate-400">{description}</p>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-bold text-slate-800">
+            {title}
+          </p>
+
+          <p className="mt-0.5 truncate text-xs text-slate-500">
+            {description}
+          </p>
+        </div>
       </div>
 
       <ChevronRight
         size={17}
-        className="shrink-0 text-slate-300 transition group-hover:translate-x-1 group-hover:text-slate-600"
+        className="shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-amber-600"
       />
     </Link>
   );
 };
 
-/* ================================================================
-   MODULE LINK
-================================================================ */
+/* =========================================================
+   ACCOUNT STATUS
+========================================================= */
 
-const ModuleLink = ({ to, icon, title, description }) => {
+const AccountStatus = ({
+  icon: Icon,
+  title,
+  value,
+  active,
+}) => {
+  return (
+    <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-slate-50/60 p-5">
+
+      <div
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+          active
+            ? "bg-emerald-50 text-emerald-600"
+            : "bg-red-50 text-red-600"
+        }`}
+      >
+        <Icon size={20} />
+      </div>
+
+      <div className="min-w-0">
+        <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+          {title}
+        </p>
+
+        <p
+          className={`mt-1 truncate text-sm font-bold ${
+            active
+              ? "text-emerald-700"
+              : "text-red-700"
+          }`}
+        >
+          {value}
+        </p>
+      </div>
+    </div>
+  );
+};
+
+/* =========================================================
+   MODULE LINK
+========================================================= */
+
+const ModuleLink = ({
+  to,
+  icon: Icon,
+  title,
+  description,
+}) => {
   return (
     <Link
       to={to}
-      className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-slate-300 hover:bg-slate-50"
+      className="group flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-amber-300 hover:bg-amber-50/40 hover:shadow-sm"
     >
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 transition group-hover:bg-amber-100 group-hover:text-amber-600">
-        {icon}
-      </div>
+      <div className="flex min-w-0 items-center gap-3">
 
-      <div className="min-w-0 flex-1">
-        <h3 className="text-sm font-semibold text-slate-700">{title}</h3>
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 transition group-hover:bg-amber-100">
+          <Icon size={18} />
+        </div>
 
-        <p className="mt-0.5 text-xs text-slate-400">{description}</p>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-bold text-slate-800">
+            {title}
+          </p>
+
+          <p className="mt-0.5 truncate text-xs text-slate-500">
+            {description}
+          </p>
+        </div>
       </div>
 
       <ArrowUpRight
-        size={16}
-        className="shrink-0 text-slate-300 transition group-hover:text-slate-600"
+        size={17}
+        className="shrink-0 text-slate-300 transition group-hover:text-amber-600"
       />
     </Link>
   );
 };
 
-/* ================================================================
+/* =========================================================
    EMPTY STATE
-================================================================ */
+========================================================= */
 
-const EmptyState = ({ icon, title, description }) => {
+const EmptyState = ({
+  icon: Icon,
+  title,
+  description,
+}) => {
   return (
-    <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center">
-      <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-white text-slate-400 shadow-sm">
-        {icon}
+    <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 p-8 text-center">
+
+      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-sm ring-1 ring-slate-200">
+        <Icon size={21} />
       </div>
 
-      <h3 className="mt-3 text-sm font-semibold text-slate-700">{title}</h3>
+      <h4 className="mt-4 text-sm font-bold text-slate-800">
+        {title}
+      </h4>
 
-      <p className="mx-auto mt-1 max-w-sm text-xs leading-5 text-slate-400">
+      <p className="mx-auto mt-1 max-w-md text-xs leading-5 text-slate-500">
         {description}
       </p>
     </div>
   );
 };
 
-/* ================================================================
-   LOADING SKELETON
-================================================================ */
+/* =========================================================
+   PROFILE SKELETON
+========================================================= */
 
 const ProfileSkeleton = () => {
   return (
-    <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-7xl animate-pulse">
-        <div className="mb-7">
-          <div className="h-4 w-28 rounded bg-slate-200" />
-          <div className="mt-3 h-9 w-56 rounded bg-slate-200" />
-          <div className="mt-3 h-4 w-96 max-w-full rounded bg-slate-200" />
-        </div>
+    <main className="mx-auto w-full max-w-[1600px] animate-pulse px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
 
-        <div className="overflow-hidden rounded-3xl bg-slate-800">
-          <div className="p-8">
-            <div className="flex items-center gap-5">
-              <div className="h-28 w-28 rounded-3xl bg-slate-700" />
+      {/* Header */}
 
-              <div>
-                <div className="h-7 w-56 rounded bg-slate-700" />
-                <div className="mt-3 h-4 w-48 rounded bg-slate-700" />
-                <div className="mt-4 h-7 w-36 rounded-full bg-slate-700" />
-              </div>
+      <div className="space-y-3">
+        <div className="h-3 w-20 rounded bg-slate-200" />
+        <div className="h-8 w-48 rounded bg-slate-200" />
+        <div className="h-4 w-full max-w-xl rounded bg-slate-200" />
+      </div>
+
+      {/* Hero */}
+
+      <div className="mt-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex flex-col gap-6 xl:flex-row">
+
+          <div className="flex items-center gap-5">
+            <div className="h-28 w-28 shrink-0 rounded-3xl bg-slate-200" />
+
+            <div className="space-y-3">
+              <div className="h-7 w-56 rounded bg-slate-200" />
+              <div className="h-4 w-72 rounded bg-slate-200" />
+              <div className="h-7 w-48 rounded-full bg-slate-200" />
             </div>
           </div>
 
-          <div className="h-20 border-t border-slate-700" />
-        </div>
-
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[1, 2, 3, 4].map((item) => (
-            <div key={item} className="h-36 rounded-2xl bg-white" />
-          ))}
-        </div>
-
-        <div className="mt-6 grid gap-6 xl:grid-cols-3">
-          <div className="space-y-6 xl:col-span-2">
-            <div className="h-80 rounded-2xl bg-white" />
-            <div className="h-80 rounded-2xl bg-white" />
-          </div>
-
-          <div className="space-y-6">
-            <div className="h-80 rounded-2xl bg-white" />
-            <div className="h-60 rounded-2xl bg-white" />
+          <div className="grid flex-1 grid-cols-2 gap-3 sm:grid-cols-3">
+            {[1, 2, 3, 4, 5, 6].map((item) => (
+              <div
+                key={item}
+                className="h-20 rounded-2xl bg-slate-100"
+              />
+            ))}
           </div>
         </div>
       </div>
-    </div>
+
+      {/* Summary */}
+
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {[1, 2, 3, 4].map((item) => (
+          <div
+            key={item}
+            className="h-32 rounded-2xl bg-white ring-1 ring-slate-200"
+          />
+        ))}
+      </div>
+
+      {/* Sections */}
+
+      <div className="mt-6 space-y-6">
+
+        {[1, 2, 3, 4, 5, 6].map((item) => (
+          <div
+            key={item}
+            className="rounded-3xl bg-white p-6 ring-1 ring-slate-200"
+          >
+            <div className="h-6 w-48 rounded bg-slate-200" />
+
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3].map((subItem) => (
+                <div
+                  key={subItem}
+                  className="h-20 rounded-2xl bg-slate-100"
+                />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </main>
   );
-};
-
-/* ================================================================
-   HELPERS
-================================================================ */
-
-const getInitials = (name) => {
-  if (!name) {
-    return "U";
-  }
-
-  return name
-    .trim()
-    .split(/\s+/)
-    .map((part) => part.charAt(0))
-    .join("")
-    .substring(0, 2)
-    .toUpperCase();
-};
-
-const formatDate = (date) => {
-  if (!date) {
-    return "N/A";
-  }
-
-  const parsed = new Date(date);
-
-  if (Number.isNaN(parsed.getTime())) {
-    return date;
-  }
-
-  return parsed.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
 };
 
 export default Profile;

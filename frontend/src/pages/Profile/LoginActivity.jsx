@@ -13,6 +13,7 @@ import {
 
 import { useNavigate } from "react-router-dom";
 import api from "../../api/api";
+import Topbar from "../../components/Layout/Topbar";
 
 const LoginActivity = () => {
   const navigate = useNavigate();
@@ -110,34 +111,37 @@ const LoginActivity = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="mx-auto max-w-5xl">
-
+    <div className="min-h-screen bg-gray-50 ">
+      <Topbar />
+      <div className="mx-auto max-w-5xl mt-5">
         {/* =====================================================
             BACK BUTTON
         ===================================================== */}
 
-        <button
+        {/* <button
           type="button"
           onClick={() => navigate("/profile")}
           className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-gray-600 transition hover:text-gray-900"
         >
           <ArrowLeft size={16} />
           Back to Profile
-        </button>
+        </button> */}
 
         {/* =====================================================
             PAGE HEADER
         ===================================================== */}
 
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold text-gray-800">
-            Login Activity
-          </h1>
+        <div className="flex justify-between mb-6">
+          <h5 className="text-2xl font-bold text-gray-800">Login Activity</h5>
 
-          <p className="mt-1 text-sm text-gray-500">
-            Review recent login activity for your account.
-          </p>
+          <button
+            type="button"
+            onClick={() => navigate("/profile")}
+            className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-gray-600 transition hover:text-gray-900"
+          >
+            <ArrowLeft size={16} />
+            Back to Profile
+          </button>
         </div>
 
         {/* =====================================================
@@ -145,28 +149,19 @@ const LoginActivity = () => {
         ===================================================== */}
 
         <div className="overflow-hidden rounded-2xl bg-white shadow-sm">
-
           {/* =====================================================
               CARD HEADER
           ===================================================== */}
 
           <div className="border-b p-6">
             <div className="flex items-center gap-3">
-
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-100 text-gray-600">
                 <Activity size={20} />
               </div>
 
               <div>
-                <h2 className="font-semibold text-gray-800">
-                  Recent Activity
-                </h2>
-
-                <p className="text-xs text-gray-500">
-                  Recent authentication events.
-                </p>
+                <h2 className="font-semibold text-gray-800">Recent Activity</h2>
               </div>
-
             </div>
           </div>
 
@@ -177,7 +172,6 @@ const LoginActivity = () => {
           {loading && (
             <div className="flex min-h-[300px] items-center justify-center">
               <div className="text-center">
-
                 <Loader2
                   size={32}
                   className="mx-auto animate-spin text-gray-500"
@@ -186,7 +180,6 @@ const LoginActivity = () => {
                 <p className="mt-3 text-sm text-gray-500">
                   Loading login activity...
                 </p>
-
               </div>
             </div>
           )}
@@ -197,11 +190,8 @@ const LoginActivity = () => {
 
           {!loading && error && (
             <div className="p-6">
-
               <div className="rounded-xl border border-red-200 bg-red-50 p-5">
-
                 <div className="flex items-start gap-3">
-
                   <Activity
                     size={20}
                     className="mt-0.5 shrink-0 text-red-500"
@@ -212,11 +202,8 @@ const LoginActivity = () => {
                       Unable to load login activity
                     </p>
 
-                    <p className="mt-1 text-sm text-red-600">
-                      {error}
-                    </p>
+                    <p className="mt-1 text-sm text-red-600">{error}</p>
                   </div>
-
                 </div>
 
                 <button
@@ -226,7 +213,6 @@ const LoginActivity = () => {
                 >
                   Try Again
                 </button>
-
               </div>
             </div>
           )}
@@ -235,142 +221,108 @@ const LoginActivity = () => {
               EMPTY STATE
           ===================================================== */}
 
-          {!loading &&
-            !error &&
-            activities.length === 0 && (
-              <div className="p-10 text-center">
-
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gray-100 text-gray-400">
-                  <Activity size={28} />
-                </div>
-
-                <p className="mt-4 text-sm font-semibold text-gray-600">
-                  No login activity found.
-                </p>
-
-                <p className="mt-1 text-xs text-gray-400">
-                  Recent login activity will appear here.
-                </p>
-
+          {!loading && !error && activities.length === 0 && (
+            <div className="p-10 text-center">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-gray-100 text-gray-400">
+                <Activity size={28} />
               </div>
-            )}
+
+              <p className="mt-4 text-sm font-semibold text-gray-600">
+                No login activity found.
+              </p>
+
+              <p className="mt-1 text-xs text-gray-400">
+                Recent login activity will appear here.
+              </p>
+            </div>
+          )}
 
           {/* =====================================================
               ACTIVITY LIST
           ===================================================== */}
 
-          {!loading &&
-            !error &&
-            activities.length > 0 && (
-              <div className="divide-y">
+          {!loading && !error && activities.length > 0 && (
+            <div className="divide-y">
+              {activities.map((activity, index) => (
+                <div
+                  key={activity.id || index}
+                  className="p-5 transition hover:bg-gray-50"
+                >
+                  <div className="flex items-start gap-4">
+                    {/* Device Icon */}
 
-                {activities.map((activity, index) => (
-                  <div
-                    key={activity.id || index}
-                    className="p-5 transition hover:bg-gray-50"
-                  >
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-600">
+                      {getDeviceIcon(activity.device)}
+                    </div>
 
-                    <div className="flex items-start gap-4">
+                    {/* Activity Content */}
 
-                      {/* Device Icon */}
+                    <div className="min-w-0 flex-1">
+                      {/* Action */}
 
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-600">
-                        {getDeviceIcon(activity.device)}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="inline-flex items-center gap-2 text-sm font-semibold text-gray-800">
+                          <LogIn size={15} />
+                          {getActionLabel(
+                            activity.action || activity.event || "login",
+                          )}
+                        </h3>
+
+                        <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2.5 py-1 text-xs font-medium text-green-700">
+                          <CheckCircle size={12} />
+                          Successful
+                        </span>
                       </div>
 
-                      {/* Activity Content */}
+                      {/* Activity Information */}
 
-                      <div className="min-w-0 flex-1">
+                      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        {/* IP Address */}
 
-                        {/* Action */}
+                        <ActivityInfo
+                          icon={<Globe size={14} />}
+                          label="IP Address"
+                          value={activity.ip_address || "N/A"}
+                        />
 
-                        <div className="flex flex-wrap items-center gap-2">
+                        {/* Device */}
 
-                          <h3 className="inline-flex items-center gap-2 text-sm font-semibold text-gray-800">
-                            <LogIn size={15} />
-                            {getActionLabel(
-                              activity.action ||
-                                activity.event ||
-                                "login"
-                            )}
-                          </h3>
+                        <ActivityInfo
+                          icon={getDeviceIcon(activity.device)}
+                          label="Device"
+                          value={activity.device || "N/A"}
+                        />
 
-                          <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2.5 py-1 text-xs font-medium text-green-700">
-                            <CheckCircle size={12} />
-                            Successful
-                          </span>
+                        {/* Browser */}
 
-                        </div>
+                        <ActivityInfo
+                          icon={<Monitor size={14} />}
+                          label="Browser"
+                          value={activity.browser || "N/A"}
+                        />
 
-                        {/* Activity Information */}
+                        {/* Platform */}
 
-                        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        <ActivityInfo
+                          icon={<Monitor size={14} />}
+                          label="Platform"
+                          value={activity.platform || "N/A"}
+                        />
+                      </div>
 
-                          {/* IP Address */}
+                      {/* Login Time */}
 
-                          <ActivityInfo
-                            icon={<Globe size={14} />}
-                            label="IP Address"
-                            value={
-                              activity.ip_address || "N/A"
-                            }
-                          />
+                      <div className="mt-4 flex items-center gap-2 text-xs text-gray-500">
+                        <Clock size={14} />
 
-                          {/* Device */}
-
-                          <ActivityInfo
-                            icon={getDeviceIcon(
-                              activity.device
-                            )}
-                            label="Device"
-                            value={
-                              activity.device || "N/A"
-                            }
-                          />
-
-                          {/* Browser */}
-
-                          <ActivityInfo
-                            icon={<Monitor size={14} />}
-                            label="Browser"
-                            value={
-                              activity.browser || "N/A"
-                            }
-                          />
-
-                          {/* Platform */}
-
-                          <ActivityInfo
-                            icon={<Monitor size={14} />}
-                            label="Platform"
-                            value={
-                              activity.platform || "N/A"
-                            }
-                          />
-
-                        </div>
-
-                        {/* Login Time */}
-
-                        <div className="mt-4 flex items-center gap-2 text-xs text-gray-500">
-
-                          <Clock size={14} />
-
-                          <span>
-                            {formatDate(
-                              activity.created_at
-                            )}
-                          </span>
-
-                        </div>
-
+                        <span>{formatDate(activity.created_at)}</span>
                       </div>
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
-
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

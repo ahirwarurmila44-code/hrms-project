@@ -18,8 +18,6 @@ const Topbar = ({ onMenuClick }) => {
         </button>
 
         <div>
-          <p className="text-sm text-gray-400">Welcome back</p>
-
           <p className="font-semibold text-gray-800">{user?.name}</p>
         </div>
       </div>
@@ -45,7 +43,7 @@ const Topbar = ({ onMenuClick }) => {
           </div>
 
           <div>
-            <p className="text-sm font-semibold text-gray-800">{user?.name}</p>
+            {/* <p className="text-sm font-semibold text-gray-800">{user?.name}</p> */}
 
             <p className="text-xs text-gray-400">
               {user?.role?.name || user?.role?.slug}

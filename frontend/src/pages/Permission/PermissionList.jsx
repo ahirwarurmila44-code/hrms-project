@@ -8,7 +8,7 @@ import {
 
 import { Link } from "react-router-dom";
 
-import DataTable from "../../components/Commonn/Table";
+import DataTable from "../../components/Common/Table";
 import api from "../../api/api";
 
 const PermissionList = () => {

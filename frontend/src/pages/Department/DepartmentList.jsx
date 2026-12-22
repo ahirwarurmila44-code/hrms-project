@@ -9,7 +9,7 @@ import DashboardLayout from "../../layouts/DashboardLayout";
 import useDepartments from "../../hooks/useDepartments";
 import useDepartment from "../../hooks/useDepartment";
 
-import Table from "../../components/Commonn/Table";
+import Table from "../../components/Common/Table";
 
 export default function DepartmentList() {
   const navigate = useNavigate();

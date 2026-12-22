@@ -11,7 +11,7 @@ import DashboardLayout
     from "../../layouts/DashboardLayout";
 
 import DataTable
-    from "../../components/Commonn/Table";
+    from "../../components/Common/Table";
 
 import EmployeeFilters
     from "../../components/Employee/EmployeeFilters";

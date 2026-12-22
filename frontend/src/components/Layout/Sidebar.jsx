@@ -222,7 +222,7 @@ const Sidebar = ({ mobileOpen, setMobileOpen }) => {
 
         {/* Navigation */}
 
-        <nav className="flex-1 overflow-y-auto px-4 py-5">
+        <nav className="flex-1 overflow-y-auto px-4 ">
           {SIDEBAR_MENU.map((section) => {
             const visibleItems = section.items.filter((item) =>
               canAccessMenuItem(item, hasPermission),

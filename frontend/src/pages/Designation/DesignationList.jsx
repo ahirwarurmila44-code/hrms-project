@@ -30,7 +30,7 @@ import DesignationFilters
     from "../../components/Designation/DesignationFilters";
 
 import DataTable
-    from "../../components/Commonn/Table";
+    from "../../components/Common/Table";
 
 
 const DesignationList = () => {
